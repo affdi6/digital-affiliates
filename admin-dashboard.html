@@ -1,0 +1,1138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Admin Panel – Digital Affiliate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#070a10;color:#e5e7eb;min-height:100vh;padding-bottom:48px;
+      -webkit-font-smoothing:antialiased;
+    }
+    .top{
+      background:#0d121c;border-bottom:1px solid #1f2937;
+      padding:14px 16px;padding-top:max(14px,env(safe-area-inset-top));
+      display:flex;justify-content:space-between;align-items:center;
+      position:sticky;top:0;z-index:50;
+    }
+    .top h1{font-size:16px;font-weight:800;color:#fbbf24}
+    .top .sub{font-size:11px;color:#9ca3af;margin-top:2px}
+    .logout{
+      background:#1c2128;border:1px solid #30363d;color:#e5e7eb;
+      font-family:inherit;font-size:12px;font-weight:600;padding:8px 12px;border-radius:8px;cursor:pointer;
+    }
+    .tabs{display:flex;gap:8px;padding:14px 16px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{
+      flex-shrink:0;background:#1c2128;border:1px solid #30363d;color:#9ca3af;
+      font-family:inherit;font-size:12px;font-weight:600;padding:8px 14px;border-radius:20px;cursor:pointer;
+    }
+    .tab.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.45);color:#fbbf24}
+    .panel{display:none;padding:8px 16px 24px}
+    .panel.active{display:block}
+    .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+    .stat{background:#0d121c;border:1px solid #1f2937;border-radius:14px;padding:14px}
+    .stat .l{font-size:11px;color:#9ca3af;margin-bottom:4px}
+    .stat .v{font-size:18px;font-weight:800;color:#f3f4f6}
+    .search{
+      width:100%;background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:10px 12px;border-radius:10px;font-family:inherit;font-size:13px;margin-bottom:12px;
+    }
+    .card{background:#0d121c;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:10px}
+    .card .name{font-size:14px;font-weight:700;color:#f3f4f6}
+    .card .meta{font-size:11px;color:#9ca3af;margin-top:3px;word-break:break-all}
+    .bal-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .bal-box{background:#0a0e14;border:1px solid #252b36;border-radius:10px;padding:10px 12px}
+    .bal-box .bl{font-size:10px;color:#9ca3af;font-weight:600;margin-bottom:4px}
+    .bal-box .bv{font-size:15px;font-weight:800;color:#f3f4f6}
+    .bal-box.main .bv{color:#fbbf24}
+    .bal-box.profit .bv{color:#4ade80}
+    .ref-line{font-size:11px;color:#9ca3af;margin-top:10px}
+    .row-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+    .btn{
+      font-family:inherit;font-size:11px;font-weight:700;padding:7px 10px;border-radius:8px;
+      border:1px solid #30363d;background:#1c2128;color:#e5e7eb;cursor:pointer;
+    }
+    .btn.gold{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.4);color:#fbbf24}
+    .btn.green{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.35);color:#4ade80}
+    .btn.red{background:rgba(239,68,68,0.12);border-color:rgba(239,68,68,0.35);color:#f87171}
+    .btn.purple{background:rgba(124,58,237,0.15);border-color:rgba(124,58,237,0.4);color:#a78bfa}
+    .tag{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;margin-left:6px}
+    .tag.pending{background:rgba(251,191,36,0.15);color:#fbbf24}
+    .tag.success{background:rgba(34,197,94,0.12);color:#4ade80}
+    .tag.failed{background:rgba(239,68,68,0.12);color:#f87171}
+    .tag.inst{background:rgba(124,58,237,0.18);color:#a78bfa}
+    .tx-amount{font-size:14px;font-weight:700;margin-top:8px;color:#e5e7eb}
+    .empty{text-align:center;color:#6b7280;font-size:13px;padding:28px 10px}
+    .promo-form{background:#0d121c;border:1px solid #1f2937;border-radius:14px;padding:14px;margin-bottom:12px}
+    .promo-form .title{font-size:14px;font-weight:700;color:#f3f4f6;margin-bottom:12px}
+    .promo-form label{display:block;font-size:11px;color:#9ca3af;margin:0 0 5px;font-weight:600}
+    .promo-form .field{margin-bottom:10px}
+    .promo-form input{
+      width:100%;background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:10px 12px;border-radius:10px;font-family:inherit;font-size:13px;
+    }
+    .promo-pill{display:inline-block;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;margin-top:6px}
+    .promo-pill.open{background:rgba(34,197,94,0.12);color:#4ade80}
+    .promo-pill.used{background:rgba(107,114,128,0.2);color:#9ca3af}
+    .toast{
+      position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);
+      background:#161b22;border:1px solid #30363d;color:#e5e7eb;padding:10px 16px;border-radius:10px;
+      font-size:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;z-index:200;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .toast.err{border-color:rgba(239,68,68,0.45);color:#f87171}
+    .modal-bg{
+      position:fixed;inset:0;background:rgba(0,0,0,0.65);display:none;align-items:flex-end;
+      justify-content:center;z-index:100;padding:16px;
+    }
+    .modal-bg.show{display:flex}
+    .modal{
+      width:100%;max-width:420px;background:#0d121c;border:1px solid #1f2937;border-radius:18px;
+      padding:18px;max-height:88vh;overflow-y:auto;
+    }
+    .modal h3{font-size:15px;font-weight:800;margin-bottom:6px}
+    .modal .hint{font-size:11px;color:#9ca3af;margin-bottom:12px;line-height:1.4}
+    .modal label{display:block;font-size:11px;color:#9ca3af;margin:10px 0 5px;font-weight:600}
+    .modal input,.modal select{
+      width:100%;background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:10px 12px;border-radius:10px;font-family:inherit;font-size:13px;
+    }
+    .modal .actions{display:flex;gap:8px;margin-top:16px}
+    .modal .actions .btn{flex:1;padding:11px;font-size:13px}
+    #chatView{display:none;position:fixed;inset:0;background:#070a10;z-index:90;flex-direction:column}
+    #chatView.show{display:flex}
+    .chat-head{
+      background:#0d121c;border-bottom:1px solid #1f2937;padding:12px 16px;
+      padding-top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:10px;
+    }
+    .chat-head .back{
+      background:#1c2128;border:1px solid #30363d;color:#e5e7eb;border-radius:8px;
+      padding:8px 10px;font-family:inherit;font-size:12px;cursor:pointer;
+    }
+    .chat-body{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
+    .bubble{max-width:85%;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4}
+    .bubble.user{align-self:flex-start;background:#1c2128;border:1px solid #30363d}
+    .bubble.admin{align-self:flex-end;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3)}
+    .chat-time{display:block;font-size:10px;color:#6b7280;margin-top:5px}
+    .chat-input-row{
+      display:flex;gap:8px;padding:12px 16px;padding-bottom:max(12px,env(safe-area-inset-bottom));
+      border-top:1px solid #1f2937;background:#0d121c;
+    }
+    .chat-input-row input{
+      flex:1;background:#0d1117;border:1px solid #30363d;color:#e5e7eb;padding:11px 12px;
+      border-radius:10px;font-family:inherit;font-size:13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h1>Admin Panel</h1>
+      <div class="sub" id="adminSub">Digital Affiliate</div>
+    </div>
+    <button class="logout" onclick="logout()">Logout</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-tab="users" onclick="switchTab('users')">Users</button>
+    <button class="tab" data-tab="pending" onclick="switchTab('pending')">Pending</button>
+    <button class="tab" data-tab="tx" onclick="switchTab('tx')">Transactions</button>
+    <button class="tab" data-tab="refs" onclick="switchTab('refs')">Referrals</button>
+    <button class="tab" data-tab="promos" onclick="switchTab('promos')">Promos</button>
+    <button class="tab" data-tab="support" onclick="switchTab('support')">Support</button>
+  </div>
+
+  <div class="panel active" id="panel-users">
+    <div class="stats">
+      <div class="stat"><div class="l">Total Users</div><div class="v" id="statUsers">0</div></div>
+      <div class="stat"><div class="l">Total Main $</div><div class="v" id="statMain">$0.00</div></div>
+    </div>
+    <input class="search" id="userSearch" placeholder="Search name or email..." oninput="filterUsers()">
+    <div id="userList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div class="panel" id="panel-pending">
+    <div id="pendingList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div class="panel" id="panel-tx">
+    <input class="search" id="txSearch" placeholder="Search tx id, title, email..." oninput="filterTx()">
+    <div id="txList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div class="panel" id="panel-refs">
+    <div id="refList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div class="panel" id="panel-promos">
+    <div class="promo-form">
+      <div class="title">Create promo</div>
+      <div class="field">
+        <label>Code</label>
+        <input id="promoCodeInput" placeholder="Optional" autocomplete="off">
+      </div>
+      <div class="field">
+        <label>Amount ($)</label>
+        <input id="promoAmountInput" type="number" step="0.01" placeholder="0.00">
+      </div>
+      <button class="btn gold" style="width:100%;padding:11px;font-size:13px" onclick="createPromo()">Create</button>
+    </div>
+    <div id="promoList"></div>
+  </div>
+
+  <div class="panel" id="panel-support">
+    <input class="search" id="supportSearch" placeholder="Search email / name..." oninput="filterSupport()">
+    <div id="supportList"><div class="empty">Loading...</div></div>
+  </div>
+
+  <div id="chatView">
+    <div class="chat-head">
+      <button class="back" onclick="closeChatView()">← Back</button>
+      <div style="flex:1;min-width:0">
+        <div id="chatTitle" style="font-size:14px;font-weight:700">Chat</div>
+        <div id="chatSub" style="font-size:11px;color:#9ca3af"></div>
+      </div>
+      <button class="btn red" onclick="closeSupportThread()">Close</button>
+    </div>
+    <div class="chat-body" id="chatBody"></div>
+    <div class="chat-input-row">
+      <input id="adminReplyInput" placeholder="Reply...">
+      <button class="btn gold" id="adminReplyBtn" onclick="sendAdminReply()">Send</button>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="addModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>Add balance</h3>
+      <div class="meta" id="addUserLabel" style="font-size:11px;color:#9ca3af"></div>
+      <label>Wallet</label>
+      <select id="addWallet">
+        <option value="main">Main</option>
+        <option value="profit">Profit</option>
+      </select>
+      <label>Amount ($)</label>
+      <input type="number" step="0.01" id="addAmount" placeholder="0.00">
+      <label>Note</label>
+      <input id="addNote" placeholder="Optional">
+      <div class="actions">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn green" onclick="saveAdd()">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="removeModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>Remove balance</h3>
+      <div class="meta" id="removeUserLabel" style="font-size:11px;color:#9ca3af"></div>
+      <label>Wallet</label>
+      <select id="removeWallet">
+        <option value="main">Main</option>
+        <option value="profit">Profit</option>
+      </select>
+      <label>Amount ($)</label>
+      <input type="number" step="0.01" id="removeAmount" placeholder="0.00">
+      <div class="actions">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn red" onclick="saveRemove()">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="statsModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>Edit stats</h3>
+      <div class="meta" id="statsUserLabel" style="font-size:11px;color:#9ca3af"></div>
+      <label>Total deposit</label>
+      <input type="number" step="0.01" id="statsDeposit">
+      <label>Total investment</label>
+      <input type="number" step="0.01" id="statsInvest">
+      <label>Total transfer</label>
+      <input type="number" step="0.01" id="statsTransfer">
+      <div class="actions">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn gold" onclick="saveStats()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="installmentModal" onclick="if(event.target===this)closeModals()">
+    <div class="modal">
+      <h3>Installment</h3>
+      <div class="meta" id="installmentUser" style="font-size:11px;color:#9ca3af"></div>
+      <p class="hint">Type every value yourself. Nothing is calculated.</p>
+
+      <label>Transaction amount ($)</label>
+      <input type="number" step="0.01" id="instTxAmount" placeholder="0.00">
+
+      <label>Fee total ($)</label>
+      <input type="number" step="0.01" min="0" id="instFeeTotal" placeholder="0.00">
+
+      <label>Total parts</label>
+      <input type="number" min="1" max="50" id="instParts" placeholder="e.g. 2">
+
+      <label>Amount per part ($)</label>
+      <input type="number" step="0.01" id="instPerPart" placeholder="0.00">
+
+      <label>Amount already paid ($)</label>
+      <input type="number" step="0.01" min="0" id="instAmountPaid" placeholder="0">
+
+      <label>Parts already paid</label>
+      <input type="number" min="0" id="instPartsPaid" placeholder="0">
+
+      <label>Remaining ($)</label>
+      <input type="number" step="0.01" id="instRemaining" placeholder="0.00">
+
+      <div class="actions">
+        <button class="btn" onclick="closeModals()">Cancel</button>
+        <button class="btn purple" onclick="saveInstallment()">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+  var SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  var SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  var supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var ADMIN_EMAILS = [
+    'globalprime.office.de@gmail.com',
+    'alerudestiny1@gmail.com'
+  ];
+
+  var HOURS_24 = 24 * 60 * 60 * 1000;
+  var allUsers = [];
+  var allTxs = [];
+  var allPromos = [];
+  var allSupport = [];
+  var busy = false;
+  var supportBusy = false;
+  var activeThread = null;
+  var currentUserId = null;
+  var installmentTx = null;
+
+  function isAdminEmail(email) {
+    if (!email) return false;
+    return ADMIN_EMAILS.indexOf(String(email).toLowerCase().trim()) !== -1;
+  }
+
+  function formatMoney(n) {
+    n = Number(n);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function round2(n) {
+    return Math.round((Number(n) || 0) * 100) / 100;
+  }
+
+  function toast(msg, isErr) {
+    var el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'toast show' + (isErr ? ' err' : '');
+    setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  function generatePromoCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = '';
+    for (var i = 0; i < 6; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+
+  function generateTxId() {
+    return 'TRX' + Math.random().toString(36).substring(2, 10).toUpperCase() + Date.now().toString(36).toUpperCase().slice(-4);
+  }
+
+  function parseMeta(raw) {
+    if (!raw) return {};
+    if (typeof raw === 'object') return raw;
+    try { return JSON.parse(raw); } catch (e) { return {}; }
+  }
+
+  function isInstallmentMeta(meta) {
+    meta = parseMeta(meta);
+    return !!(meta.installment || meta.fee_installment || meta.never_auto_fail);
+  }
+
+  function isInstallmentPaymentTx(tx) {
+    if (!tx) return false;
+    if (String(tx.type || '').toLowerCase() === 'installment_payment') return true;
+    var meta = parseMeta(tx.meta);
+    return !!(meta.installment_payment || meta.parent_tx_id);
+  }
+
+  function isProtectedPending(tx) {
+    if (!tx) return false;
+    if (String(tx.status || '').toLowerCase() !== 'pending') return false;
+    return isInstallmentMeta(tx.meta) || isInstallmentPaymentTx(tx);
+  }
+
+  function shouldShowOnAdmin(tx) {
+    if (!tx) return false;
+    if (String(tx.status || '').toLowerCase() === 'pending') return true;
+    var t = new Date(tx.created_at || 0).getTime();
+    if (isNaN(t)) return false;
+    return (Date.now() - t) < HOURS_24;
+  }
+
+  async function guard() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user || !isAdminEmail(user.email)) {
+        window.location.replace('admin-login.html');
+        return null;
+      }
+      document.getElementById('adminSub').textContent = user.email;
+      return user;
+    } catch (e) {
+      window.location.replace('admin-login.html');
+      return null;
+    }
+  }
+
+  function switchTab(name) {
+    document.querySelectorAll('.tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === name);
+    });
+    document.querySelectorAll('.panel').forEach(function (p) {
+      p.classList.toggle('active', p.id === 'panel-' + name);
+    });
+    if (name === 'pending') renderPending();
+    if (name === 'tx') renderTx();
+    if (name === 'refs') renderReferrals();
+    if (name === 'support') loadSupport();
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-bg').forEach(function (m) { m.classList.remove('show'); });
+    installmentTx = null;
+  }
+
+  async function logout() {
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+    localStorage.removeItem('isAdmin');
+    localStorage.removeItem('adminEmail');
+    window.location.href = 'admin-login.html';
+  }
+
+  async function loadUsers() {
+    try {
+      var res = await supabaseClient.from('profiles').select('*').order('created_at', { ascending: false });
+      if (res.error) throw res.error;
+      allUsers = res.data || [];
+      var totalMain = 0;
+      allUsers.forEach(function (u) { totalMain += Number(u.main_wallet) || 0; });
+      document.getElementById('statUsers').textContent = String(allUsers.length);
+      document.getElementById('statMain').textContent = formatMoney(totalMain);
+      renderUsers(allUsers);
+    } catch (err) {
+      document.getElementById('userList').innerHTML = '<div class="empty">' + (err.message || 'Error') + '</div>';
+      toast(err.message || 'Users failed', true);
+    }
+  }
+
+  function renderUsers(list) {
+    var box = document.getElementById('userList');
+    if (!list.length) {
+      box.innerHTML = '<div class="empty">No users</div>';
+      return;
+    }
+    var html = '';
+    list.forEach(function (u) {
+      html += '<div class="card">' +
+        '<div class="name">' + (u.first_name || '') + ' ' + (u.last_name || '') + '</div>' +
+        '<div class="meta">' + (u.email || '') + '</div>' +
+        '<div class="bal-grid">' +
+          '<div class="bal-box main"><div class="bl">Main</div><div class="bv">' + formatMoney(u.main_wallet) + '</div></div>' +
+          '<div class="bal-box profit"><div class="bl">Profit</div><div class="bv">' + formatMoney(u.profit_wallet) + '</div></div>' +
+        '</div>' +
+        '<div class="ref-line">Ref ' + (u.referral_code || '—') + ' · ' + (u.total_referrals || 0) + ' referrals</div>' +
+        '<div class="row-btns">' +
+          '<button class="btn green" onclick="openAdd(\'' + u.id + '\')">Add $</button>' +
+          '<button class="btn red" onclick="openRemove(\'' + u.id + '\')">Remove $</button>' +
+          '<button class="btn" onclick="openStats(\'' + u.id + '\')">Stats</button>' +
+        '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function filterUsers() {
+    var q = (document.getElementById('userSearch').value || '').toLowerCase().trim();
+    if (!q) { renderUsers(allUsers); return; }
+    renderUsers(allUsers.filter(function (u) {
+      return String(u.email || '').toLowerCase().indexOf(q) !== -1 ||
+        String(u.first_name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(u.last_name || '').toLowerCase().indexOf(q) !== -1;
+    }));
+  }
+
+  function findUser(id) {
+    for (var i = 0; i < allUsers.length; i++) if (allUsers[i].id === id) return allUsers[i];
+    return null;
+  }
+
+  function openAdd(id) {
+    var u = findUser(id);
+    if (!u) return;
+    currentUserId = id;
+    document.getElementById('addUserLabel').textContent = (u.first_name || '') + ' · ' + (u.email || '');
+    document.getElementById('addAmount').value = '';
+    document.getElementById('addNote').value = '';
+    document.getElementById('addModal').classList.add('show');
+  }
+
+  function openRemove(id) {
+    var u = findUser(id);
+    if (!u) return;
+    currentUserId = id;
+    document.getElementById('removeUserLabel').textContent = (u.first_name || '') + ' · ' + (u.email || '');
+    document.getElementById('removeAmount').value = '';
+    document.getElementById('removeModal').classList.add('show');
+  }
+
+  function openStats(id) {
+    var u = findUser(id);
+    if (!u) return;
+    currentUserId = id;
+    document.getElementById('statsUserLabel').textContent = (u.first_name || '') + ' · ' + (u.email || '');
+    document.getElementById('statsDeposit').value = u.total_deposit || 0;
+    document.getElementById('statsInvest').value = u.total_investment || 0;
+    document.getElementById('statsTransfer').value = u.total_transfer || 0;
+    document.getElementById('statsModal').classList.add('show');
+  }
+
+  async function saveAdd() {
+    if (busy || !currentUserId) return;
+    var amount = parseFloat(document.getElementById('addAmount').value);
+    if (isNaN(amount) || amount <= 0) { toast('Enter amount', true); return; }
+    var wallet = document.getElementById('addWallet').value;
+    var note = (document.getElementById('addNote').value || '').trim() || 'Admin credit';
+    busy = true;
+    try {
+      var u = findUser(currentUserId);
+      var main = Number(u.main_wallet) || 0;
+      var profit = Number(u.profit_wallet) || 0;
+      var inv = Number(u.investable_balance);
+      if (isNaN(inv)) inv = main;
+      var patch = {};
+      if (wallet === 'main') {
+        patch.main_wallet = round2(main + amount);
+        patch.investable_balance = round2(inv + amount);
+      } else {
+        patch.profit_wallet = round2(profit + amount);
+      }
+      var upd = await supabaseClient.from('profiles').update(patch).eq('id', currentUserId);
+      if (upd.error) throw upd.error;
+      await supabaseClient.from('transactions').insert({
+        user_id: currentUserId,
+        type: 'system_deposit',
+        title: note,
+        amount: amount,
+        tx_id: generateTxId(),
+        status: 'Success',
+        meta: JSON.stringify({ wallet: wallet })
+      });
+      toast('Added ' + formatMoney(amount));
+      closeModals();
+      await loadUsers();
+      await loadTransactions();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    busy = false;
+  }
+
+  async function saveRemove() {
+    if (busy || !currentUserId) return;
+    var amount = parseFloat(document.getElementById('removeAmount').value);
+    if (isNaN(amount) || amount <= 0) { toast('Enter amount', true); return; }
+    var wallet = document.getElementById('removeWallet').value;
+    busy = true;
+    try {
+      var u = findUser(currentUserId);
+      var main = Number(u.main_wallet) || 0;
+      var profit = Number(u.profit_wallet) || 0;
+      var inv = Number(u.investable_balance);
+      if (isNaN(inv)) inv = main;
+      var patch = {};
+      if (wallet === 'main') {
+        if (amount > main) { toast('Not enough main', true); busy = false; return; }
+        patch.main_wallet = round2(main - amount);
+        patch.investable_balance = round2(Math.max(0, inv - amount));
+      } else {
+        if (amount > profit) { toast('Not enough profit', true); busy = false; return; }
+        patch.profit_wallet = round2(profit - amount);
+      }
+      var upd = await supabaseClient.from('profiles').update(patch).eq('id', currentUserId);
+      if (upd.error) throw upd.error;
+      await supabaseClient.from('transactions').insert({
+        user_id: currentUserId,
+        type: 'system_debit',
+        title: 'System debit',
+        amount: -amount,
+        tx_id: generateTxId(),
+        status: 'Success',
+        meta: JSON.stringify({ wallet: wallet })
+      });
+      toast('Removed ' + formatMoney(amount));
+      closeModals();
+      await loadUsers();
+      await loadTransactions();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    busy = false;
+  }
+
+  async function saveStats() {
+    if (busy || !currentUserId) return;
+    busy = true;
+    try {
+      var patch = {
+        total_deposit: parseFloat(document.getElementById('statsDeposit').value) || 0,
+        total_investment: parseFloat(document.getElementById('statsInvest').value) || 0,
+        total_transfer: parseFloat(document.getElementById('statsTransfer').value) || 0
+      };
+      var upd = await supabaseClient.from('profiles').update(patch).eq('id', currentUserId);
+      if (upd.error) throw upd.error;
+      toast('Saved');
+      closeModals();
+      await loadUsers();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    busy = false;
+  }
+
+  async function loadTransactions() {
+    try {
+      var res = await supabaseClient.from('transactions').select('*')
+        .order('created_at', { ascending: false }).limit(500);
+      if (res.error) throw res.error;
+      allTxs = res.data || [];
+      renderPending();
+      renderTx();
+    } catch (err) {
+      toast(err.message || 'Tx failed', true);
+    }
+  }
+
+  function userLabel(userId) {
+    var u = findUser(userId);
+    if (!u) return userId ? String(userId).slice(0, 8) + '…' : '—';
+    return (u.first_name || 'User') + ' · ' + (u.email || '');
+  }
+
+  function statusTag(tx) {
+    var st = String(tx.status || '').toLowerCase();
+    if (isInstallmentMeta(tx.meta) && st === 'pending') return '<span class="tag inst">Installment</span>';
+    if (isInstallmentPaymentTx(tx) && st === 'pending') return '<span class="tag inst">Inst. pay</span>';
+    if (st === 'pending') return '<span class="tag pending">Pending</span>';
+    if (st === 'success') return '<span class="tag success">Success</span>';
+    return '<span class="tag failed">' + (tx.status || 'Failed') + '</span>';
+  }
+
+  function txCardHtml(tx, showActions) {
+    var meta = parseMeta(tx.meta);
+    var extra = '';
+    if (isInstallmentMeta(meta)) {
+      extra = '<div class="meta">Fee ' + formatMoney(meta.fee_total) +
+        ' · Parts ' + (meta.parts_paid || 0) + '/' + (meta.parts || 0) +
+        ' · Paid ' + formatMoney(meta.amount_paid || 0) + '</div>';
+    }
+    if (isInstallmentPaymentTx(tx)) {
+      extra += '<div class="meta">Parent ' + (meta.parent_tx_id || '—') + '</div>';
+    }
+    var actions = '';
+    if (showActions && String(tx.status || '').toLowerCase() === 'pending') {
+      actions = '<div class="row-btns">' +
+        '<button class="btn green" onclick="setTxStatus(\'' + tx.id + '\',\'Success\')">Approve</button>' +
+        '<button class="btn red" onclick="setTxStatus(\'' + tx.id + '\',\'Failed\')">Decline</button>';
+      if (!isInstallmentPaymentTx(tx)) {
+        actions += '<button class="btn purple" onclick="openInstallment(\'' + tx.id + '\')">Installment</button>';
+      }
+      actions += '</div>';
+    }
+    return '<div class="card">' +
+      '<div class="name">' + (tx.title || tx.type || 'Transaction') + statusTag(tx) + '</div>' +
+      '<div class="meta">' + userLabel(tx.user_id) + '</div>' +
+      '<div class="meta">' + (tx.tx_id || '') + ' · ' + (tx.created_at ? new Date(tx.created_at).toLocaleString() : '') + '</div>' +
+      '<div class="tx-amount">' + formatMoney(tx.amount) + '</div>' +
+      extra + actions + '</div>';
+  }
+
+  function renderPending() {
+    var list = allTxs.filter(function (t) {
+      return String(t.status || '').toLowerCase() === 'pending';
+    });
+    var box = document.getElementById('pendingList');
+    box.innerHTML = list.length
+      ? list.map(function (t) { return txCardHtml(t, true); }).join('')
+      : '<div class="empty">No pending</div>';
+  }
+
+  function renderTx() {
+    var q = (document.getElementById('txSearch').value || '').toLowerCase().trim();
+    var list = allTxs.filter(shouldShowOnAdmin);
+    if (q) {
+      list = list.filter(function (t) {
+        return String(t.tx_id || '').toLowerCase().indexOf(q) !== -1 ||
+          String(t.title || '').toLowerCase().indexOf(q) !== -1 ||
+          String(t.type || '').toLowerCase().indexOf(q) !== -1 ||
+          userLabel(t.user_id).toLowerCase().indexOf(q) !== -1;
+      });
+    }
+    var box = document.getElementById('txList');
+    box.innerHTML = list.length
+      ? list.slice(0, 100).map(function (t) { return txCardHtml(t, true); }).join('')
+      : '<div class="empty">No recent transactions</div>';
+  }
+
+  function filterTx() { renderTx(); }
+
+  /* ========== INSTALLMENT — 100% MANUAL ========== */
+  function openInstallment(id) {
+    var tx = null;
+    for (var i = 0; i < allTxs.length; i++) {
+      if (allTxs[i].id === id) { tx = allTxs[i]; break; }
+    }
+    if (!tx) return;
+    installmentTx = tx;
+    var meta = parseMeta(tx.meta);
+
+    document.getElementById('installmentUser').textContent =
+      userLabel(tx.user_id) + ' · ' + (tx.tx_id || '');
+
+    document.getElementById('instTxAmount').value =
+      Math.abs(Number(tx.amount) || 0) || '';
+
+    document.getElementById('instFeeTotal').value =
+      meta.fee_total != null && meta.fee_total !== '' ? meta.fee_total : '';
+
+    document.getElementById('instParts').value =
+      meta.parts != null && meta.parts !== '' ? meta.parts : '';
+
+    document.getElementById('instPerPart').value =
+      meta.amount_per_part != null && meta.amount_per_part !== '' ? meta.amount_per_part : '';
+
+    document.getElementById('instAmountPaid').value =
+      meta.amount_paid != null && meta.amount_paid !== '' ? meta.amount_paid : '0';
+
+    document.getElementById('instPartsPaid').value =
+      meta.parts_paid != null && meta.parts_paid !== '' ? meta.parts_paid : '0';
+
+    document.getElementById('instRemaining').value =
+      meta.remaining != null && meta.remaining !== '' ? meta.remaining : '';
+
+    document.getElementById('installmentModal').classList.add('show');
+  }
+
+  function recalcInstallment() {
+    /* intentionally empty — no auto math */
+  }
+
+  async function saveInstallment() {
+    if (busy || !installmentTx) return;
+
+    var txAmount = parseFloat(document.getElementById('instTxAmount').value);
+    var fee = parseFloat(document.getElementById('instFeeTotal').value);
+    var parts = parseInt(document.getElementById('instParts').value, 10);
+    var per = parseFloat(document.getElementById('instPerPart').value);
+    var paid = parseFloat(document.getElementById('instAmountPaid').value);
+    var partsPaid = parseInt(document.getElementById('instPartsPaid').value, 10);
+    var remainingRaw = document.getElementById('instRemaining').value;
+    var remaining = parseFloat(String(remainingRaw).replace(/[^0-9.-]/g, ''));
+
+    if (isNaN(txAmount) || txAmount <= 0) {
+      toast('Enter transaction amount', true);
+      return;
+    }
+    if (isNaN(fee)) fee = 0;
+    if (isNaN(parts) || parts < 1) parts = 1;
+    if (isNaN(per)) per = 0;
+    if (isNaN(paid)) paid = 0;
+    if (isNaN(partsPaid) || partsPaid < 0) partsPaid = 0;
+    if (isNaN(remaining)) remaining = 0;
+
+    busy = true;
+    try {
+      var meta = parseMeta(installmentTx.meta);
+      meta.installment = true;
+      meta.fee_installment = true;
+      meta.never_auto_fail = true;
+      meta.fee_total = round2(fee);
+      meta.parts = parts;
+      meta.amount_per_part = round2(per);
+      meta.amount_paid = round2(paid);
+      meta.parts_paid = partsPaid;
+      meta.remaining = round2(remaining);
+
+      var wasNegative = Number(installmentTx.amount) < 0;
+      var newAmount = wasNegative ? -Math.abs(txAmount) : Math.abs(txAmount);
+
+      var upd = await supabaseClient.from('transactions').update({
+        amount: newAmount,
+        status: 'Pending',
+        meta: JSON.stringify(meta)
+      }).eq('id', installmentTx.id);
+
+      if (upd.error) throw upd.error;
+
+      toast('Saved ' + partsPaid + '/' + parts);
+      closeModals();
+      await loadTransactions();
+      await loadUsers();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    busy = false;
+  }
+
+  async function applyInstallmentPaymentApproval(paymentTx) {
+    var meta = parseMeta(paymentTx.meta);
+    var parentId = meta.parent_tx_id || meta.parent_id;
+    if (!parentId) return;
+
+    var parent = null;
+    for (var i = 0; i < allTxs.length; i++) {
+      if (allTxs[i].tx_id === parentId || allTxs[i].id === parentId) {
+        parent = allTxs[i];
+        break;
+      }
+    }
+    if (!parent) {
+      var res = await supabaseClient.from('transactions').select('*')
+        .or('tx_id.eq.' + parentId + ',id.eq.' + parentId).maybeSingle();
+      parent = res.data;
+    }
+    if (!parent) return;
+
+    var pMeta = parseMeta(parent.meta);
+    var payAmt = Math.abs(Number(paymentTx.amount) || 0);
+
+    pMeta.amount_paid = round2((Number(pMeta.amount_paid) || 0) + payAmt);
+    pMeta.installment = true;
+    pMeta.never_auto_fail = true;
+    /* parts_paid is NOT changed here — only you change it in the modal */
+
+    await supabaseClient.from('transactions').update({
+      status: 'Pending',
+      meta: JSON.stringify(pMeta)
+    }).eq('id', parent.id);
+  }
+
+  async function setTxStatus(id, status) {
+    if (busy) return;
+    busy = true;
+    try {
+      var tx = null;
+      for (var i = 0; i < allTxs.length; i++) {
+        if (allTxs[i].id === id) { tx = allTxs[i]; break; }
+      }
+      if (!tx) throw new Error('Not found');
+
+      var upd = await supabaseClient.from('transactions').update({ status: status }).eq('id', id);
+      if (upd.error) throw upd.error;
+
+      if (status === 'Success' && isInstallmentPaymentTx(tx)) {
+        await applyInstallmentPaymentApproval(tx);
+      }
+
+      if (status === 'Success' && String(tx.type || '').toLowerCase() === 'deposit') {
+        var u = findUser(tx.user_id);
+        if (u) {
+          var add = Math.abs(Number(tx.amount) || 0);
+          var main = Number(u.main_wallet) || 0;
+          var inv = Number(u.investable_balance);
+          if (isNaN(inv)) inv = main;
+          await supabaseClient.from('profiles').update({
+            main_wallet: round2(main + add),
+            investable_balance: round2(inv + add),
+            total_deposit: (Number(u.total_deposit) || 0) + add
+          }).eq('id', tx.user_id);
+        }
+      }
+
+      if ((status === 'Failed' || status === 'Cancelled') &&
+          String(tx.type || '').toLowerCase() === 'withdraw' &&
+          !isInstallmentMeta(tx.meta)) {
+        var u2 = findUser(tx.user_id);
+        if (u2) {
+          var refund = Math.abs(Number(tx.amount) || 0);
+          var m2 = Number(u2.main_wallet) || 0;
+          var i2 = Number(u2.investable_balance);
+          if (isNaN(i2)) i2 = m2;
+          await supabaseClient.from('profiles').update({
+            main_wallet: round2(m2 + refund),
+            investable_balance: round2(i2 + refund)
+          }).eq('id', tx.user_id);
+        }
+      }
+
+      toast(status === 'Success' ? 'Approved' : 'Declined');
+      await loadTransactions();
+      await loadUsers();
+    } catch (err) {
+      toast(err.message || 'Error', true);
+    }
+    busy = false;
+  }
+
+  async function runAutoCleanup() {
+    try {
+      var now = Date.now();
+      for (var i = 0; i < allTxs.length; i++) {
+        var t = allTxs[i];
+        if (String(t.status || '').toLowerCase() !== 'pending') continue;
+        if (isProtectedPending(t)) continue;
+        var created = new Date(t.created_at).getTime();
+        if (isNaN(created) || now - created < HOURS_24) continue;
+        await supabaseClient.from('transactions').update({ status: 'Failed' }).eq('id', t.id);
+      }
+    } catch (e) {}
+  }
+
+  function renderReferrals() {
+    var box = document.getElementById('refList');
+    var html = '';
+    allUsers.forEach(function (u) {
+      var refs = allUsers.filter(function (x) {
+        return x.referred_by && u.referral_code &&
+          String(x.referred_by).toUpperCase() === String(u.referral_code).toUpperCase();
+      });
+      if (!refs.length && !Number(u.total_referrals || 0)) return;
+      html += '<div class="card"><div class="name">' + (u.first_name || 'User') + ' · ' + (u.referral_code || '—') + '</div>' +
+        '<div class="meta">' + (u.email || '') + '</div>' +
+        '<div class="ref-line">Bonus ' + formatMoney(u.referral_bonus) + ' · ' + (u.total_referrals || refs.length) + ' refs</div>';
+      refs.forEach(function (r) {
+        html += '<div class="meta">• ' + (r.first_name || 'User') + ' (' + (r.email || '') + ')</div>';
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html || '<div class="empty">No referrals</div>';
+  }
+
+  async function loadPromos() {
+    try {
+      var res = await supabaseClient.from('promo_codes').select('*').order('created_at', { ascending: false });
+      allPromos = res.data || [];
+      var box = document.getElementById('promoList');
+      var now = Date.now();
+      var visible = allPromos.filter(function (p) {
+        if (!p.is_used) return true;
+        var t = new Date(p.used_at || p.created_at || 0).getTime();
+        if (isNaN(t)) return true;
+        return (now - t) < HOURS_24;
+      });
+      if (!visible.length) {
+        box.innerHTML = '<div class="empty">No promos</div>';
+        return;
+      }
+      box.innerHTML = visible.map(function (p) {
+        return '<div class="card"><div class="name">' + (p.code || '—') + '</div>' +
+          '<div class="tx-amount">' + formatMoney(p.amount) +
+          '<span class="promo-pill ' + (p.is_used ? 'used' : 'open') + '">' +
+          (p.is_used ? 'Used' : 'Open') + '</span></div></div>';
+      }).join('');
+    } catch (e) {}
+  }
+
+  async function createPromo() {
+    if (busy) return;
+    var code = (document.getElementById('promoCodeInput').value || '').trim().toUpperCase();
+    var amount = parseFloat(document.getElementById('promoAmountInput').value);
+    if (isNaN(amount) || amount <= 0) { toast('Enter amount', true); return; }
+    if (!code) code = generatePromoCode();
+    busy = true;
+    try {
+      var ins = await supabaseClient.from('promo_codes').insert({ code: code, amount: amount, is_used: false });
+      if (ins.error) throw ins.error;
+      document.getElementById('promoCodeInput').value = '';
+      document.getElementById('promoAmountInput').value = '';
+      toast('Created ' + code);
+      await loadPromos();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    busy = false;
+  }
+
+  async function loadSupport() {
+    try {
+      var res = await supabaseClient.from('support_messages').select('*')
+        .order('created_at', { ascending: false }).limit(300);
+      allSupport = res.data || [];
+      renderSupportList(allSupport);
+    } catch (e) {
+      document.getElementById('supportList').innerHTML = '<div class="empty">Could not load</div>';
+    }
+  }
+
+  function threadKey(m) {
+    return m.user_id || m.email || m.session_id || m.id;
+  }
+
+  function renderSupportList(list) {
+    var map = {};
+    list.forEach(function (m) {
+      var k = threadKey(m);
+      if (!map[k]) map[k] = [];
+      map[k].push(m);
+    });
+    var keys = Object.keys(map);
+    var box = document.getElementById('supportList');
+    if (!keys.length) {
+      box.innerHTML = '<div class="empty">No chats</div>';
+      return;
+    }
+    var html = '';
+    keys.forEach(function (k) {
+      var msgs = map[k].sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+      var last = msgs[msgs.length - 1];
+      html += '<div class="card" style="cursor:pointer" onclick="openThread(\'' + String(k).replace(/'/g, "\\'") + '\')">' +
+        '<div class="name">' + (last.user_name || last.email || k) + '</div>' +
+        '<div class="meta">' + (last.message || '').slice(0, 90) + '</div>' +
+        '<div class="meta">' + (last.created_at ? new Date(last.created_at).toLocaleString() : '') + '</div></div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function filterSupport() {
+    var q = (document.getElementById('supportSearch').value || '').toLowerCase().trim();
+    if (!q) { renderSupportList(allSupport); return; }
+    renderSupportList(allSupport.filter(function (m) {
+      return String(m.email || '').toLowerCase().indexOf(q) !== -1 ||
+        String(m.user_name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(m.message || '').toLowerCase().indexOf(q) !== -1;
+    }));
+  }
+
+  function openThread(key) {
+    activeThread = key;
+    var msgs = allSupport.filter(function (m) { return threadKey(m) === key; })
+      .sort(function (a, b) { return new Date(a.created_at) - new Date(b.created_at); });
+    var last = msgs[msgs.length - 1] || {};
+    document.getElementById('chatTitle').textContent = last.user_name || last.email || 'Chat';
+    document.getElementById('chatSub').textContent = last.email || key;
+    var body = document.getElementById('chatBody');
+    body.innerHTML = msgs.map(function (m) {
+      var cls = (m.sender === 'admin' || m.is_admin) ? 'admin' : 'user';
+      var time = '';
+      if (m.created_at) {
+        try { time = new Date(m.created_at).toLocaleString(); } catch (e) {}
+      }
+      return '<div class="bubble ' + cls + '">' + (m.message || '') +
+        (time ? '<span class="chat-time">' + time + '</span>' : '') + '</div>';
+    }).join('');
+    body.scrollTop = body.scrollHeight;
+    document.getElementById('chatView').classList.add('show');
+  }
+
+  function closeChatView() {
+    document.getElementById('chatView').classList.remove('show');
+    activeThread = null;
+  }
+
+  async function sendAdminReply() {
+    if (supportBusy || !activeThread) return;
+    var input = document.getElementById('adminReplyInput');
+    var text = (input.value || '').trim();
+    if (!text) return;
+    supportBusy = true;
+    document.getElementById('adminReplyBtn').disabled = true;
+    try {
+      var sample = allSupport.filter(function (m) { return threadKey(m) === activeThread; })[0] || {};
+      var ins = await supabaseClient.from('support_messages').insert({
+        user_id: sample.user_id || null,
+        email: sample.email || null,
+        user_name: sample.user_name || null,
+        session_id: sample.session_id || null,
+        message: text,
+        sender: 'admin',
+        is_admin: true
+      });
+      if (ins.error) throw ins.error;
+      input.value = '';
+      toast('Sent');
+      await loadSupport();
+      openThread(activeThread);
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    supportBusy = false;
+    document.getElementById('adminReplyBtn').disabled = false;
+  }
+
+  async function closeSupportThread() {
+    if (!activeThread || supportBusy) return;
+    if (!confirm('Close this chat?')) return;
+    supportBusy = true;
+    try {
+      var msgs = allSupport.filter(function (m) { return threadKey(m) === activeThread; });
+      for (var i = 0; i < msgs.length; i++) {
+        await supabaseClient.from('support_messages').delete().eq('id', msgs[i].id);
+      }
+      toast('Closed');
+      closeChatView();
+      await loadSupport();
+    } catch (err) {
+      toast(err.message || 'Failed', true);
+    }
+    supportBusy = false;
+  }
+
+  document.getElementById('adminReplyInput').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') sendAdminReply();
+  });
+
+  try {
+    supabaseClient.channel('admin-support')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'support_messages' }, function () { loadSupport(); })
+      .on('postgres_changes', { event: 'DELETE', schema: 'public', table: 'support_messages' }, function () { loadSupport(); })
+      .subscribe();
+  } catch (e) {}
+
+  window.openAdd = openAdd;
+  window.openRemove = openRemove;
+  window.openStats = openStats;
+  window.saveAdd = saveAdd;
+  window.saveRemove = saveRemove;
+  window.saveStats = saveStats;
+  window.setTxStatus = setTxStatus;
+  window.openInstallment = openInstallment;
+  window.saveInstallment = saveInstallment;
+  window.recalcInstallment = recalcInstallment;
+  window.switchTab = switchTab;
+  window.closeModals = closeModals;
+  window.filterUsers = filterUsers;
+  window.filterTx = filterTx;
+  window.logout = logout;
+  window.createPromo = createPromo;
+  window.filterSupport = filterSupport;
+  window.openThread = openThread;
+  window.closeChatView = closeChatView;
+  window.sendAdminReply = sendAdminReply;
+  window.closeSupportThread = closeSupportThread;
+
+  (async function init() {
+    var admin = await guard();
+    if (!admin) return;
+    await loadUsers();
+    await loadTransactions();
+    await runAutoCleanup();
+    await loadTransactions();
+    await loadPromos();
+    await loadSupport();
+  })();
+</script>
+</body>
+</html>

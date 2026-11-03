@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Investment Logs – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:95px;-webkit-font-smoothing:antialiased;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;
+      padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+
+    .header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 16px 10px;gap:12px;
+    }
+    .header-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back-btn{
+      width:36px;height:36px;border-radius:10px;background:#1c2128;
+      border:1px solid #30363d;display:flex;align-items:center;justify-content:center;
+      color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .page-title{font-size:16px;font-weight:800;color:#f3f4f6;line-height:1.25}
+    .page-sub{font-size:12px;color:#9ca3af;margin-top:2px;line-height:1.3}
+
+    .stats{
+      display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;
+      padding:0 16px 16px;
+    }
+    .stat{
+      background:rgba(22,27,34,0.9);border:1px solid #30363d;
+      border-radius:14px;padding:12px 10px;min-width:0;
+    }
+    .stat .l{font-size:10px;color:#9ca3af;font-weight:500;margin-bottom:6px;line-height:1.25;word-break:break-word}
+    .stat .v{font-size:15px;font-weight:800;color:#f3f4f6}
+    .stat .v.gold{color:#fbbf24}
+    .stat .v.green{color:#4ade80}
+
+    .filters{
+      display:flex;gap:8px;padding:0 16px 14px;overflow-x:auto;
+      scrollbar-width:none;
+    }
+    .filters::-webkit-scrollbar{display:none}
+    .chip{
+      flex-shrink:0;background:#1c2128;border:1px solid #30363d;
+      color:#9ca3af;font-family:inherit;font-size:12px;font-weight:600;
+      padding:8px 14px;border-radius:20px;cursor:pointer;
+    }
+    .chip.active{
+      background:rgba(251,191,36,0.15);
+      border-color:rgba(251,191,36,0.45);color:#fbbf24;
+    }
+
+    .list{padding:0 16px 20px}
+
+    .log-card{
+      background:rgba(22,27,34,0.9);border:1px solid #30363d;
+      border-radius:16px;padding:14px;margin-bottom:12px;
+      position:relative;overflow:hidden;
+    }
+    .log-card::before{
+      content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+      background:linear-gradient(180deg,#fbbf24,#f59e0b);
+    }
+    .log-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .log-title{font-size:14px;font-weight:700;color:#f3f4f6;line-height:1.3}
+    .log-meta{font-size:11.5px;color:#9ca3af;margin-top:5px;line-height:1.45}
+    .log-amount{font-size:15px;font-weight:800;color:#f87171;white-space:nowrap}
+    .log-return{font-size:12px;font-weight:700;color:#4ade80;margin-top:4px;text-align:right}
+
+    .log-bottom{
+      display:flex;justify-content:space-between;align-items:center;
+      margin-top:12px;padding-top:11px;border-top:1px solid #30363d;gap:8px;
+    }
+    .log-id{font-size:11px;color:#6b7280;word-break:break-all}
+    .tag{
+      font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;
+      display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
+    }
+    .tag.ok{background:rgba(34,197,94,0.12);color:#4ade80}
+    .tag.ok::before{content:'';width:6px;height:6px;background:#4ade80;border-radius:50%}
+    .tag.active{background:rgba(59,130,246,0.12);color:#60a5fa}
+    .tag.active::before{content:'';width:6px;height:6px;background:#60a5fa;border-radius:50%}
+    .tag.pending{background:rgba(251,191,36,0.12);color:#fbbf24}
+    .tag.pending::before{content:'';width:6px;height:6px;background:#fbbf24;border-radius:50%}
+    .tag.fail{background:rgba(239,68,68,0.12);color:#f87171}
+    .tag.fail::before{content:'';width:6px;height:6px;background:#f87171;border-radius:50%}
+
+    .plan-badge{
+      display:inline-block;font-size:10px;font-weight:700;
+      color:#fbbf24;background:rgba(251,191,36,0.12);
+      border:1px solid rgba(251,191,36,0.25);
+      padding:2px 8px;border-radius:6px;margin-top:6px;
+    }
+
+    .empty{
+      text-align:center;padding:48px 20px;color:#6b7280;
+    }
+    .empty svg{width:48px;height:48px;opacity:0.4;margin-bottom:12px}
+    .empty p{font-size:14px;margin-bottom:16px;line-height:1.5}
+    .empty a{
+      display:inline-block;background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      color:#111;font-weight:800;font-size:13px;padding:12px 22px;
+      border-radius:30px;text-decoration:none;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;
+      background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;
+      padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;
+      text-decoration:none;text-align:center;line-height:1.15;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <a href="dashboard.html" class="back-btn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+      </a>
+      <div>
+        <div class="page-title" data-i18n="title">Investment Logs</div>
+        <div class="page-sub" data-i18n="subtitle">All your active & past plans</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="l" data-i18n="totalInvested">Invested</div>
+      <div class="v gold" id="totalInvested">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="l" data-i18n="expected">Expected</div>
+      <div class="v green" id="totalExpected">$0.00</div>
+    </div>
+    <div class="stat">
+      <div class="l" data-i18n="totalPlans">Plans</div>
+      <div class="v" id="totalPlans">0</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="chip active" data-filter="all" type="button" onclick="setFilter('all')" data-i18n="all">All</button>
+    <button class="chip" data-filter="active" type="button" onclick="setFilter('active')" data-i18n="active">Active</button>
+    <button class="chip" data-filter="success" type="button" onclick="setFilter('success')" data-i18n="success">Completed</button>
+  </div>
+
+  <div class="list" id="logList">
+    <div class="empty">
+      <p data-i18n="empty">No investments yet</p>
+      <a href="invest.html" data-i18n="investNow">Invest Now</a>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="invest-logs.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>
+      <span data-i18n="navLogs">Logs</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var allLogs = [];
+  var currentFilter = 'all';
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      title: 'Investment Logs',
+      subtitle: 'All your active & past plans',
+      totalInvested: 'Invested',
+      expected: 'Expected',
+      totalPlans: 'Plans',
+      all: 'All',
+      active: 'Active',
+      success: 'Completed',
+      empty: 'No investments yet',
+      emptyHint: 'Start with a plan from Invest.',
+      investNow: 'Invest Now',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navLogs: 'Logs',
+      navSettings: 'Settings',
+      returns: 'Returns',
+      statusActive: 'Active',
+      statusCompleted: 'Completed',
+      statusPending: 'Pending',
+      statusFailed: 'Failed'
+    },
+    de: {
+      language: 'SPRACHE',
+      title: 'Investitionsprotokolle',
+      subtitle: 'Aktive und frühere Pläne',
+      totalInvested: 'Investiert',
+      expected: 'Erwartet',
+      totalPlans: 'Pläne',
+      all: 'Alle',
+      active: 'Aktiv',
+      success: 'Abgeschlossen',
+      empty: 'Noch keine Investitionen',
+      emptyHint: 'Starten Sie mit einem Plan unter Investieren.',
+      investNow: 'Jetzt investieren',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navLogs: 'Protokoll',
+      navSettings: 'Einstellungen',
+      returns: 'Rückgabe',
+      statusActive: 'Aktiv',
+      statusCompleted: 'Abgeschlossen',
+      statusPending: 'Ausstehend',
+      statusFailed: 'Fehlgeschlagen'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    renderList();
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + Math.abs(n).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function formatDate(date) {
+    if (!date) return '—';
+    var d = new Date(date);
+    if (isNaN(d.getTime())) return '—';
+    var months = currentLang() === 'de'
+      ? ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
+      : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var hours = d.getHours();
+    var minutes = String(d.getMinutes()).padStart(2, '0');
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() +
+      '  ·  ' + hours + ':' + minutes + ' ' + ampm;
+  }
+
+  function parseMeta(meta) {
+    if (!meta) return {};
+    if (typeof meta === 'object') return meta;
+    try { return JSON.parse(meta); } catch (e) { return { raw: String(meta) }; }
+  }
+
+  function isActive(tx) {
+    var m = parseMeta(tx.meta);
+    var ret = m.return_at || m.end;
+    if (!ret) {
+      var c = new Date(tx.created_at).getTime();
+      if (!c) return false;
+      return Date.now() < c + 24 * 60 * 60 * 1000;
+    }
+    return Date.now() < new Date(ret).getTime();
+  }
+
+  function statusTag(tx) {
+    var s = String(tx.status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) {
+      return '<span class="tag pending">' + t('statusPending') + '</span>';
+    }
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) {
+      return '<span class="tag fail">' + t('statusFailed') + '</span>';
+    }
+    if (isActive(tx)) {
+      return '<span class="tag active">' + t('statusActive') + '</span>';
+    }
+    return '<span class="tag ok">' + t('statusCompleted') + '</span>';
+  }
+
+  function productName(tx) {
+    var m = parseMeta(tx.meta);
+    if (m.product_name) return m.product_name;
+    var title = String(tx.title || '');
+    if (title.indexOf('·') !== -1) {
+      return title.split('·').slice(1).join('·').trim() || title;
+    }
+    return title || 'Investment';
+  }
+
+  function productId(tx) {
+    var m = parseMeta(tx.meta);
+    return m.product_id || '';
+  }
+
+  function expectedReturn(tx) {
+    var m = parseMeta(tx.meta);
+    if (m.expected_return != null) return Number(m.expected_return);
+    var amt = Math.abs(Number(tx.amount) || 0);
+    return Math.round(amt * 8.0157 * 100) / 100;
+  }
+
+  function returnDate(tx) {
+    var m = parseMeta(tx.meta);
+    if (m.return_at) return formatDate(m.return_at);
+    if (m.end) return formatDate(m.end);
+    var c = new Date(tx.created_at);
+    if (!isNaN(c.getTime())) {
+      return formatDate(new Date(c.getTime() + 24 * 60 * 60 * 1000));
+    }
+    return '—';
+  }
+
+  function setFilter(name) {
+    currentFilter = name;
+    document.querySelectorAll('.chip').forEach(function (c) {
+      c.classList.toggle('active', c.getAttribute('data-filter') === name);
+    });
+    renderList();
+  }
+
+  function renderList() {
+    var box = document.getElementById('logList');
+    var list = allLogs.filter(function (tx) {
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'active') return isActive(tx);
+      if (currentFilter === 'success') return !isActive(tx);
+      return true;
+    });
+
+    if (!list.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">' +
+            '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>' +
+            '<path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>' +
+          '</svg>' +
+          '<p><strong>' + t('empty') + '</strong><br>' + t('emptyHint') + '</p>' +
+          '<a href="invest.html">' + t('investNow') + '</a>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    list.forEach(function (tx) {
+      var amt = Math.abs(Number(tx.amount) || 0);
+      var exp = expectedReturn(tx);
+      var pid = productId(tx);
+      html +=
+        '<div class="log-card">' +
+          '<div class="log-top">' +
+            '<div>' +
+              '<div class="log-title">' + productName(tx) + '</div>' +
+              (pid ? '<div class="plan-badge">' + pid + '</div>' : '') +
+              '<div class="log-meta">' + formatDate(tx.created_at) + '</div>' +
+              '<div class="log-meta">' + t('returns') + ': ' + returnDate(tx) + '</div>' +
+            '</div>' +
+            '<div style="text-align:right">' +
+              '<div class="log-amount">- ' + formatMoney(amt) + '</div>' +
+              '<div class="log-return">+ ' + formatMoney(exp) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="log-bottom">' +
+            '<div class="log-id">' + (tx.tx_id || '—') + '</div>' +
+            statusTag(tx) +
+          '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function updateStats() {
+    var total = 0;
+    var expected = 0;
+    allLogs.forEach(function (tx) {
+      total += Math.abs(Number(tx.amount) || 0);
+      expected += expectedReturn(tx);
+    });
+    document.getElementById('totalInvested').textContent = formatMoney(total);
+    document.getElementById('totalExpected').textContent = formatMoney(expected);
+    document.getElementById('totalPlans').textContent = String(allLogs.length);
+  }
+
+  async function loadLogs() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var res = await supabaseClient
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(150);
+
+      var rows = res.data || [];
+      allLogs = rows.filter(function (tx) {
+        var type = String(tx.type || '').toLowerCase();
+        var title = String(tx.title || '').toLowerCase();
+        return type === 'investment' || type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1;
+      });
+
+      updateStats();
+      renderList();
+    } catch (err) {
+      console.error(err);
+      allLogs = [];
+      updateStats();
+      renderList();
+    }
+  }
+
+  window.setFilter = setFilter;
+  loadLogs();
+</script>
+</body>
+</html>

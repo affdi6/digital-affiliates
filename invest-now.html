@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Confirm Investment – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;padding-bottom:40px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 90% 80%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+      z-index:-1;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6;line-height:1.2}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .wrap{padding:16px}
+
+    .product-card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:20px;padding:22px 16px;text-align:center;margin-bottom:14px;
+    }
+    .p-icon{
+      width:64px;height:64px;border-radius:16px;margin:0 auto 14px;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(251,191,36,0.15);color:#fbbf24;
+    }
+    .p-icon svg{width:30px;height:30px}
+    .p-name{font-size:18px;font-weight:800;color:#f3f4f6;line-height:1.3;margin-bottom:6px}
+    .p-meta{font-size:12.5px;color:#9ca3af;font-weight:500}
+
+    .card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:18px;padding:16px;margin-bottom:14px;
+    }
+    .card-label{
+      font-size:11px;font-weight:700;color:#fbbf24;letter-spacing:1px;
+      text-transform:uppercase;margin-bottom:14px;
+    }
+
+    .row{
+      display:flex;align-items:center;gap:12px;padding:12px 0;
+      border-bottom:1px solid #30363d;
+    }
+    .row:last-child{border-bottom:none;padding-bottom:0}
+    .row:first-of-type{padding-top:0}
+    .row-ico{
+      width:38px;height:38px;border-radius:11px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .row-ico svg{width:18px;height:18px}
+    .row-ico.gold{background:rgba(251,191,36,0.15);color:#fbbf24}
+    .row-ico.green{background:rgba(34,197,94,0.15);color:#4ade80}
+    .row-ico.purple{background:rgba(168,85,247,0.15);color:#c084fc}
+    .row-ico.blue{background:rgba(59,130,246,0.15);color:#60a5fa}
+    .row-ico.orange{background:rgba(249,115,22,0.15);color:#fb923c}
+    .row-body{flex:1;min-width:0}
+    .row-l{font-size:11.5px;color:#9ca3af;margin-bottom:3px;line-height:1.25}
+    .row-v{font-size:15px;font-weight:800;color:#f3f4f6}
+    .row-v.green{color:#4ade80}
+    .row-v.gold{color:#fbbf24}
+
+    .receive{
+      background:linear-gradient(135deg,rgba(251,191,36,0.18),rgba(245,158,11,0.08));
+      border:1px solid rgba(251,191,36,0.35);
+      border-radius:20px;padding:22px 16px;text-align:center;margin-bottom:14px;
+    }
+    .receive .lbl{font-size:12px;color:#9ca3af;font-weight:600;margin-bottom:8px}
+    .receive .amt{
+      font-size:32px;font-weight:800;color:#fbbf24;letter-spacing:-0.5px;line-height:1.1;
+    }
+    .receive .amt .sym{font-size:18px;opacity:0.9}
+    .receive .sub{font-size:12.5px;color:#9ca3af;margin-top:8px;line-height:1.35}
+    .badge{
+      display:inline-flex;align-items:center;gap:6px;margin-top:14px;
+      background:rgba(251,191,36,0.15);color:#fbbf24;
+      font-size:11px;font-weight:700;padding:6px 12px;border-radius:20px;
+    }
+
+    .bal-note{text-align:center;font-size:12px;color:#9ca3af;margin-bottom:14px;line-height:1.35}
+    .bal-note strong{color:#fbbf24}
+
+    .confirm-btn{
+      width:100%;border:none;border-radius:14px;padding:16px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      color:#111;font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+    }
+    .confirm-btn:disabled{opacity:0.55;cursor:not-allowed}
+    .confirm-btn svg{width:18px;height:18px;flex-shrink:0}
+    .terms{text-align:center;font-size:11px;color:#6b7280;margin-top:12px;line-height:1.4}
+
+    .err-modal{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+      z-index:100;align-items:center;justify-content:center;padding:20px;
+    }
+    .err-modal.show{display:flex}
+    .err-box{
+      width:100%;max-width:320px;background:#0d121c;border:1px solid #30363d;
+      border-radius:18px;padding:22px;text-align:center;
+    }
+    .err-box h3{font-size:16px;font-weight:800;margin-bottom:8px;color:#f87171}
+    .err-box p{font-size:13px;color:#9ca3af;margin-bottom:16px;line-height:1.45}
+    .err-box button,.err-box a{
+      display:block;width:100%;border:none;border-radius:12px;padding:12px;margin-top:8px;
+      font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;
+    }
+    .btn-gold{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111}
+    .btn-gray{background:#1c2128;color:#e5e7eb;border:1px solid #30363d !important}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="invest.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Invest</div>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">EN</option>
+      <option value="de">DE</option>
+    </select>
+  </div>
+
+  <div class="wrap">
+    <div class="product-card">
+      <div class="p-icon" id="pIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="p-name" id="pName">Product</div>
+      <div class="p-meta" id="pMeta">Affiliate · Digital Plan</div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" data-i18n="details">Investment details</div>
+
+      <div class="row">
+        <div class="row-ico gold">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="amount">Investment Amount</div>
+          <div class="row-v gold" id="dAmount">$0.00</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-ico green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 5-6"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="expected">Expected Return</div>
+          <div class="row-v green" id="dReturn">$0.00</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-ico purple">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="profit">Total Profit</div>
+          <div class="row-v green" id="dProfit">$0.00</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-ico orange">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="duration">Duration</div>
+          <div class="row-v" id="dDuration">24 Hours</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-label" data-i18n="timeline">Timeline</div>
+
+      <div class="row">
+        <div class="row-ico blue">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="start">Start Date</div>
+          <div class="row-v" id="dStart">—</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row-ico green">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </div>
+        <div class="row-body">
+          <div class="row-l" data-i18n="end">Return Date</div>
+          <div class="row-v" id="dEnd">—</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="receive">
+      <div class="lbl" data-i18n="youReceive">You will receive</div>
+      <div class="amt" id="receiveAmt"><span class="sym">$</span>0.00</div>
+      <div class="sub" data-i18n="after24">after 24 hours · Profit Wallet</div>
+      <div class="badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        <span data-i18n="highReturn">High Return Opportunity</span>
+      </div>
+    </div>
+
+    <div class="bal-note">
+      <span data-i18n="fromMain">Debited from Main Wallet</span> ·
+      <strong id="mainBalText">$0.00</strong>
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn" type="button" onclick="confirmInvest()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      <span data-i18n="confirm">Confirm Investment</span>
+    </button>
+    <div class="terms" data-i18n="terms">By confirming, you agree to the investment terms. Returns cannot be reinvested.</div>
+  </div>
+
+  <div class="err-modal" id="errModal">
+    <div class="err-box">
+      <h3 id="errTitle">Error</h3>
+      <p id="errText">Something went wrong</p>
+      <a class="btn-gold" id="errAction" href="deposit.html" style="display:none" data-i18n="depositTopup">Deposit / Top up</a>
+      <a class="btn-gray" id="errWithdraw" href="withdraw.html" style="display:none" data-i18n="withdraw">Withdraw</a>
+      <button class="btn-gray" type="button" onclick="closeErr()" data-i18n="close">Close</button>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: true,
+      storage: window.localStorage
+    }
+  });
+
+  var RETURN_MULTIPLIER = 8.0157;
+  var DURATION_HOURS = 19;
+
+  var product = null;
+  var amount = 0;
+  var expectedReturn = 0;
+  var totalProfit = 0;
+  var mainBalance = Number(localStorage.getItem('userMainWallet') || 0);
+  var investableBalance = Number(localStorage.getItem('userInvestable') || localStorage.getItem('userMainWallet') || 0);
+  var busy = false;
+
+  var translations = {
+    en: {
+      title: 'Invest',
+      details: 'Investment details',
+      amount: 'Investment Amount',
+      expected: 'Expected Return',
+      profit: 'Total Profit',
+      duration: 'Duration',
+      timeline: 'Timeline',
+      start: 'Start Date',
+      end: 'Return Date',
+      youReceive: 'You will receive',
+      after24: 'after 24 hours · Profit Wallet',
+      highReturn: 'High Return Opportunity',
+      fromMain: 'Debited from Main Wallet',
+      confirm: 'Confirm Investment',
+      terms: 'By confirming, you agree to the investment terms. Returns cannot be reinvested.',
+      hours: '24 Hours',
+      insufficient: 'Cannot invest with this balance',
+      insText: 'Investment returns cannot be used to invest again. Withdraw, then deposit. Promo and deposits can be invested.',
+      processing: 'Processing...',
+      depositTopup: 'Deposit / Top up',
+      withdraw: 'Withdraw',
+      close: 'Close',
+      error: 'Error',
+      digitalPlan: 'Digital Plan',
+      days: ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],
+      months: ['January','February','March','April','May','June','July','August','September','October','November','December']
+    },
+    de: {
+      title: 'Investieren',
+      details: 'Investitionsdetails',
+      amount: 'Investitionsbetrag',
+      expected: 'Erwartete Rendite',
+      profit: 'Gesamtgewinn',
+      duration: 'Dauer',
+      timeline: 'Zeitplan',
+      start: 'Startdatum',
+      end: 'Rückgabedatum',
+      youReceive: 'Sie erhalten',
+      after24: 'nach 24 Stunden · Gewinn-Wallet',
+      highReturn: 'Hohe Rendite',
+      fromMain: 'Abbuchung von Haupt-Wallet',
+      confirm: 'Investition bestätigen',
+      terms: 'Mit der Bestätigung akzeptieren Sie die Bedingungen. Renditen können nicht reinvestiert werden.',
+      hours: '24 Stunden',
+      insufficient: 'Mit diesem Guthaben nicht möglich',
+      insText: 'Investitionsgewinne können nicht erneut investiert werden. Heben Sie ab und zahlen Sie erneut ein. Promo und Einzahlungen können investiert werden.',
+      processing: 'Wird verarbeitet...',
+      depositTopup: 'Einzahlen / Aufladen',
+      withdraw: 'Abheben',
+      close: 'Schließen',
+      error: 'Fehler',
+      digitalPlan: 'Digitaler Plan',
+      days: ['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'],
+      months: ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember']
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    if (product) {
+      document.getElementById('dDuration').textContent = t('hours');
+      document.getElementById('pMeta').textContent = (product.cat || 'Affiliate') + ' · ' + t('digitalPlan');
+      var start = new Date();
+      var end = new Date(start.getTime() + DURATION_HOURS * 60 * 60 * 1000);
+      document.getElementById('dStart').innerHTML = formatDateTime(start);
+      document.getElementById('dEnd').innerHTML = formatDateTime(end);
+    }
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatMoneyHtml(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    var parts = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '<span class="sym">$</span>' + parts;
+  }
+
+  function generateTxId() {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = 'TRX';
+    for (var i = 0; i < 12; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+
+  function formatDateTime(d) {
+    var days = t('days');
+    var months = t('months');
+    var h = d.getHours();
+    var m = d.getMinutes();
+    var ampm = h >= 12 ? 'PM' : 'AM';
+    h = h % 12; if (h === 0) h = 12;
+    var mm = m < 10 ? '0' + m : String(m);
+    return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' ' + d.getFullYear() +
+      '<br><span style="font-size:12px;color:#9ca3af;font-weight:600">' + h + ':' + mm + ' ' + ampm + '</span>';
+  }
+
+  function loadProduct() {
+    try {
+      product = JSON.parse(localStorage.getItem('selectedProduct') || 'null');
+    } catch (e) { product = null; }
+
+    if (!product || !product.price) {
+      window.location.href = 'invest.html';
+      return;
+    }
+
+    amount = Number(product.price) || 0;
+    expectedReturn = Math.round(amount * RETURN_MULTIPLIER * 100) / 100;
+    totalProfit = Math.round((expectedReturn - amount) * 100) / 100;
+
+    document.getElementById('pName').textContent = product.name || 'Product';
+    document.getElementById('pMeta').textContent = (product.cat || 'Affiliate') + ' · ' + t('digitalPlan');
+    document.getElementById('dAmount').textContent = formatMoney(amount);
+    document.getElementById('dReturn').textContent = formatMoney(expectedReturn);
+    document.getElementById('dProfit').textContent = formatMoney(totalProfit);
+    document.getElementById('dDuration').textContent = t('hours');
+    document.getElementById('receiveAmt').innerHTML = formatMoneyHtml(expectedReturn);
+
+    var start = new Date();
+    var end = new Date(start.getTime() + DURATION_HOURS * 60 * 60 * 1000);
+    document.getElementById('dStart').innerHTML = formatDateTime(start);
+    document.getElementById('dEnd').innerHTML = formatDateTime(end);
+    document.getElementById('mainBalText').textContent = formatMoney(mainBalance);
+  }
+
+  function showErr(title, text, showActions) {
+    document.getElementById('errTitle').textContent = title;
+    document.getElementById('errText').textContent = text;
+    document.getElementById('errAction').style.display = showActions ? 'block' : 'none';
+    document.getElementById('errWithdraw').style.display = showActions ? 'block' : 'none';
+    document.getElementById('errModal').classList.add('show');
+  }
+
+  function closeErr() {
+    document.getElementById('errModal').classList.remove('show');
+  }
+
+  async function getLoggedInUser() {
+    // 1) session
+    var sessionRes = await supabaseClient.auth.getSession();
+    var user = sessionRes.data && sessionRes.data.session && sessionRes.data.session.user;
+    if (user) return user;
+
+    // 2) refresh
+    var refreshed = await supabaseClient.auth.refreshSession();
+    user = refreshed.data && refreshed.data.session && refreshed.data.session.user;
+    if (user) return user;
+
+    // 3) getUser
+    var auth = await supabaseClient.auth.getUser();
+    user = auth.data && auth.data.user;
+    if (user) return user;
+
+    // 4) fallback from login storage
+    var savedId = localStorage.getItem('userId');
+    if (savedId) return { id: savedId };
+
+    return null;
+  }
+
+  async function confirmInvest() {
+    if (busy || !product) return;
+    busy = true;
+    var btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+    btn.querySelector('span').textContent = t('processing');
+
+    try {
+      var user = await getLoggedInUser();
+
+      // DO NOT go to login — show error instead
+      if (!user || !user.id) {
+        showErr(t('error'), 'Session expired. Go to Login, sign in again, then invest.', false);
+        return;
+      }
+
+      var res = await supabaseClient
+        .from('profiles')
+        .select('main_wallet, investable_balance, total_investment')
+        .eq('id', user.id)
+        .single();
+
+      if (res.error) throw res.error;
+
+      var main = Number((res.data && res.data.main_wallet) || 0);
+      var inv = Number(res.data && res.data.investable_balance);
+      if (res.data == null || res.data.investable_balance === null || res.data.investable_balance === undefined || isNaN(inv)) {
+        inv = main;
+      }
+      var totalInv = Number((res.data && res.data.total_investment) || 0);
+
+      mainBalance = main;
+      investableBalance = inv;
+      localStorage.setItem('userMainWallet', String(main));
+      localStorage.setItem('userInvestable', String(inv));
+      document.getElementById('mainBalText').textContent = formatMoney(main);
+
+      if (main < amount || inv < amount) {
+        showErr(t('insufficient'), t('insText'), true);
+        return;
+      }
+
+      var newMain = Math.round((main - amount) * 100) / 100;
+      var newInvBal = Math.round((Math.max(0, inv - amount)) * 100) / 100;
+      var newTotInv = Math.round((totalInv + amount) * 100) / 100;
+      var txId = generateTxId();
+      var start = new Date();
+      var end = new Date(start.getTime() + DURATION_HOURS * 60 * 60 * 1000);
+
+      var upd = await supabaseClient.from('profiles').update({
+        main_wallet: newMain,
+        investable_balance: newInvBal,
+        total_investment: newTotInv
+      }).eq('id', user.id);
+
+      if (upd.error) throw upd.error;
+
+      var ins = await supabaseClient.from('transactions').insert({
+        user_id: user.id,
+        type: 'investment',
+        title: 'Invest · ' + (product.name || product.id),
+        amount: -Math.abs(amount),
+        tx_id: txId,
+        status: 'Success',
+        meta: JSON.stringify({
+          product_id: product.id,
+          product_name: product.name,
+          expected_return: expectedReturn,
+          profit: totalProfit,
+          duration_hours: DURATION_HOURS,
+          return_at: end.toISOString(),
+          paid: false
+        })
+      });
+
+      if (ins.error) throw ins.error;
+
+      localStorage.setItem('userMainWallet', String(newMain));
+      localStorage.setItem('userInvestable', String(newInvBal));
+      localStorage.setItem('userId', user.id);
+      localStorage.removeItem('userTransactions');
+
+      localStorage.setItem('lastInvestment', JSON.stringify({
+        id: product.id,
+        name: product.name,
+        cat: product.cat,
+        amount: amount,
+        expected_return: expectedReturn,
+        profit: totalProfit,
+        tx_id: txId,
+        start: start.toISOString(),
+        end: end.toISOString(),
+        main_after: newMain
+      }));
+
+      // ONLY success page — never login
+      window.location.replace('invest-success.html');
+    } catch (err) {
+      console.error(err);
+      showErr(t('error'), err.message || 'Could not complete investment', false);
+    } finally {
+      busy = false;
+      btn.disabled = false;
+      btn.querySelector('span').textContent = t('confirm');
+    }
+  }
+
+  window.confirmInvest = confirmInvest;
+  window.closeErr = closeErr;
+
+  loadProduct();
+
+  (async function () {
+    try {
+      var user = await getLoggedInUser();
+      if (!user || !user.id) return;
+      var res = await supabaseClient
+        .from('profiles')
+        .select('main_wallet, investable_balance')
+        .eq('id', user.id)
+        .single();
+      if (res.data) {
+        mainBalance = Number(res.data.main_wallet) || 0;
+        var inv = Number(res.data.investable_balance);
+        if (res.data.investable_balance === null || res.data.investable_balance === undefined || isNaN(inv)) inv = mainBalance;
+        investableBalance = inv;
+        localStorage.setItem('userMainWallet', String(mainBalance));
+        localStorage.setItem('userInvestable', String(investableBalance));
+        document.getElementById('mainBalText').textContent = formatMoney(mainBalance);
+      }
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>

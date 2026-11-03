@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Ranking – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 90% 70%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+      z-index:-1;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+
+    .header{display:flex;align-items:center;gap:12px;padding:16px}
+    .back{
+      width:36px;height:36px;border-radius:10px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .header h1{font-size:17px;font-weight:800;color:#f3f4f6;line-height:1.2}
+    .header p{font-size:12px;color:#9ca3af;margin-top:2px;line-height:1.3}
+
+    .rank-hero{
+      margin:0 16px 18px;border-radius:20px;padding:24px 18px;
+      position:relative;overflow:hidden;text-align:center;
+      box-shadow:0 12px 32px rgba(0,0,0,0.35);
+    }
+    .rank-hero.t0{background:linear-gradient(135deg,#4b5563,#374151)}
+    .rank-hero.t1{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+    .rank-hero.t2{background:linear-gradient(135deg,#34d399,#059669)}
+    .rank-hero.t3{background:linear-gradient(135deg,#a78bfa,#7c3aed)}
+    .rank-hero.t4{background:linear-gradient(135deg,#fbbf24,#f59e0b)}
+    .rank-hero.t5{background:linear-gradient(135deg,#f472b6,#db2777)}
+    .rank-hero.t6{background:linear-gradient(135deg,#fbbf24,#ef4444,#7c3aed)}
+
+    .rank-hero::before{
+      content:'';position:absolute;top:-40px;right:-30px;width:160px;height:160px;
+      background:rgba(255,255,255,0.12);border-radius:40% 60% 70% 30%;
+    }
+    .badge-big{
+      width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+      background:rgba(255,255,255,0.2);border:3px solid rgba(255,255,255,0.45);
+      display:flex;align-items:center;justify-content:center;
+      font-size:32px;position:relative;z-index:2;
+    }
+    .rank-name{
+      font-size:22px;font-weight:800;color:#fff;position:relative;z-index:2;line-height:1.2;
+    }
+    .rank-sub{
+      font-size:12.5px;color:rgba(255,255,255,0.85);margin-top:6px;
+      font-weight:500;position:relative;z-index:2;line-height:1.3;
+    }
+    .rank-deposit{
+      margin-top:14px;display:inline-block;
+      background:rgba(0,0,0,0.25);color:#fff;font-size:12px;font-weight:700;
+      padding:6px 14px;border-radius:20px;position:relative;z-index:2;
+    }
+
+    .progress-card{
+      margin:0 16px 18px;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:16px;padding:16px;
+    }
+    .progress-card h3{font-size:13px;font-weight:700;color:#f3f4f6;margin-bottom:10px;line-height:1.3}
+    .progress-meta{
+      display:flex;justify-content:space-between;font-size:11.5px;color:#9ca3af;margin-bottom:8px;gap:6px;
+    }
+    .progress-meta strong{color:#fbbf24;font-weight:700}
+    .bar{
+      height:10px;background:#1c2128;border-radius:20px;overflow:hidden;
+    }
+    .bar-fill{
+      height:100%;border-radius:20px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      transition:width .6s ease;
+    }
+    .progress-hint{font-size:11.5px;color:#6b7280;margin-top:10px;line-height:1.45}
+
+    .section-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:1px;
+      text-transform:uppercase;padding:0 16px 12px;
+    }
+    .tier-list{padding:0 16px 20px}
+
+    .tier{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:16px;padding:14px;margin-bottom:10px;
+      display:flex;align-items:center;gap:12px;
+      transition:border-color .2s;
+    }
+    .tier.current{
+      border-color:rgba(251,191,36,0.55);
+      box-shadow:0 0 0 1px rgba(251,191,36,0.15);
+    }
+    .tier.locked{opacity:0.55}
+    .tier-badge{
+      width:48px;height:48px;border-radius:14px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:22px;
+    }
+    .tier-badge.t0{background:rgba(75,85,99,0.35)}
+    .tier-badge.t1{background:rgba(37,99,235,0.25)}
+    .tier-badge.t2{background:rgba(5,150,105,0.25)}
+    .tier-badge.t3{background:rgba(124,58,237,0.25)}
+    .tier-badge.t4{background:rgba(245,158,11,0.25)}
+    .tier-badge.t5{background:rgba(219,39,119,0.25)}
+    .tier-badge.t6{background:linear-gradient(135deg,rgba(251,191,36,0.3),rgba(239,68,68,0.25))}
+
+    .tier-info{flex:1;min-width:0}
+    .tier-title{
+      font-size:14px;font-weight:700;color:#f3f4f6;
+      display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    }
+    .you-tag{
+      font-size:10px;font-weight:800;padding:2px 8px;border-radius:10px;
+      background:rgba(251,191,36,0.18);color:#fbbf24;
+    }
+    .tier-range{font-size:12px;color:#9ca3af;margin-top:4px}
+    .tier-perk{font-size:11px;color:#6b7280;margin-top:3px;line-height:1.3}
+
+    .note{
+      margin:0 16px 24px;padding:14px 16px;
+      background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.22);
+      border-radius:14px;font-size:12px;color:#fcd34d;line-height:1.55;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;
+      border-top:1px solid #21262d;display:flex;justify-content:space-around;
+      padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;text-decoration:none;
+      text-align:center;line-height:1.15;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label"><span data-i18n="language">LANGUAGE</span></div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="header">
+    <a href="dashboard.html" class="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <div>
+      <h1 data-i18n="title">Ranking & Badges</h1>
+      <p data-i18n="subtitle">Level up with total deposits</p>
+    </div>
+  </div>
+
+  <div class="rank-hero t0" id="rankHero">
+    <div class="badge-big" id="badgeEmoji">🌱</div>
+    <div class="rank-name" id="rankName">Starter</div>
+    <div class="rank-sub" id="rankSub">Your current level</div>
+    <div class="rank-deposit" id="rankDeposit">Total deposit: $0.00</div>
+  </div>
+
+  <div class="progress-card" id="progressCard">
+    <h3 data-i18n="nextLevel">Progress to next level</h3>
+    <div class="progress-meta">
+      <span id="progFrom">$0</span>
+      <span><strong id="progPct">0%</strong></span>
+      <span id="progTo">$100</span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill" style="width:0%"></div></div>
+    <div class="progress-hint" id="progHint">Deposit $100.00 more to unlock Tier 1.</div>
+  </div>
+
+  <div class="section-title" data-i18n="allTiers">ALL TIERS</div>
+  <div class="tier-list" id="tierList"></div>
+
+  <div class="note" data-i18n="note">
+    🏅 Your rank is based on Total Deposit (confirmed deposits only). When a deposit is approved, your level updates automatically.
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="ranking.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 14.5L18 21l-6-3-6 3 2.5-6.5"/></svg>
+      <span data-i18n="navRank">Ranking</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var TIERS = [
+    { id: 0, key: 'starter', min: 0,     max: 99.99,    emoji: '🌱', cls: 't0', name: 'Starter',  perk: 'Welcome rank' },
+    { id: 1, key: 'tier1',   min: 100,   max: 500,      emoji: '🥇', cls: 't1', name: 'Tier 1',   perk: 'Bronze badge' },
+    { id: 2, key: 'tier2',   min: 501,   max: 1500,     emoji: '🥈', cls: 't2', name: 'Tier 2',   perk: 'Silver badge' },
+    { id: 3, key: 'tier3',   min: 1501,  max: 3000,     emoji: '🥉', cls: 't3', name: 'Tier 3',   perk: 'Gold badge' },
+    { id: 4, key: 'tier4',   min: 3001,  max: 6000,     emoji: '💎', cls: 't4', name: 'Tier 4',   perk: 'Diamond badge' },
+    { id: 5, key: 'tier5',   min: 6001,  max: 9999.99,  emoji: '👑', cls: 't5', name: 'Tier 5',   perk: 'Crown badge' },
+    { id: 6, key: 'elite',   min: 10000, max: Infinity, emoji: '🏆', cls: 't6', name: 'Elite',    perk: 'Top rank · Elite badge' }
+  ];
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      title: 'Ranking & Badges',
+      subtitle: 'Level up with total deposits',
+      nextLevel: 'Progress to next level',
+      allTiers: 'ALL TIERS',
+      note: '🏅 Your rank is based on Total Deposit (confirmed deposits only). When a deposit is approved, your level updates automatically.',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navRank: 'Ranking',
+      navSettings: 'Settings',
+      yourLevel: 'Your current level',
+      totalDep: 'Total deposit:',
+      maxed: 'You are at the highest rank. Amazing!',
+      needMore: 'Deposit {amount} more to unlock {name}.',
+      you: 'YOU',
+      range: 'Deposit',
+      starter: 'Starter',
+      tier1: 'Tier 1',
+      tier2: 'Tier 2',
+      tier3: 'Tier 3',
+      tier4: 'Tier 4',
+      tier5: 'Tier 5',
+      elite: 'Elite',
+      p0: 'Welcome rank',
+      p1: 'Bronze badge',
+      p2: 'Silver badge',
+      p3: 'Gold badge',
+      p4: 'Diamond badge',
+      p5: 'Crown badge',
+      p6: 'Top rank · Elite badge'
+    },
+    de: {
+      language: 'SPRACHE',
+      title: 'Rang & Abzeichen',
+      subtitle: 'Steigen Sie mit Gesamteinzahlungen auf',
+      nextLevel: 'Fortschritt zur nächsten Stufe',
+      allTiers: 'ALLE STUFEN',
+      note: '🏅 Ihr Rang basiert auf der Gesamteinzahlung (nur bestätigte Einzahlungen). Nach Freigabe aktualisiert sich Ihre Stufe automatisch.',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navRank: 'Rang',
+      navSettings: 'Einstellungen',
+      yourLevel: 'Ihre aktuelle Stufe',
+      totalDep: 'Gesamteinzahlung:',
+      maxed: 'Sie sind auf der höchsten Stufe. Super!',
+      needMore: 'Zahlen Sie noch {amount} ein, um {name} freizuschalten.',
+      you: 'SIE',
+      range: 'Einzahlung',
+      starter: 'Starter',
+      tier1: 'Stufe 1',
+      tier2: 'Stufe 2',
+      tier3: 'Stufe 3',
+      tier4: 'Stufe 4',
+      tier5: 'Stufe 5',
+      elite: 'Elite',
+      p0: 'Willkommensrang',
+      p1: 'Bronze-Abzeichen',
+      p2: 'Silber-Abzeichen',
+      p3: 'Gold-Abzeichen',
+      p4: 'Diamant-Abzeichen',
+      p5: 'Kronen-Abzeichen',
+      p6: 'Top-Rang · Elite-Abzeichen'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    if (window.__lastDeposit !== undefined) applyRank(window.__lastDeposit);
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function tierName(tier) {
+    var map = {
+      starter: t('starter'), tier1: t('tier1'), tier2: t('tier2'),
+      tier3: t('tier3'), tier4: t('tier4'), tier5: t('tier5'), elite: t('elite')
+    };
+    return map[tier.key] || tier.name;
+  }
+
+  function tierPerk(tier) {
+    var map = { 0: t('p0'), 1: t('p1'), 2: t('p2'), 3: t('p3'), 4: t('p4'), 5: t('p5'), 6: t('p6') };
+    return map[tier.id] || tier.perk;
+  }
+
+  function getTier(deposit) {
+    deposit = Number(deposit) || 0;
+    for (var i = TIERS.length - 1; i >= 0; i--) {
+      if (deposit >= TIERS[i].min) return TIERS[i];
+    }
+    return TIERS[0];
+  }
+
+  function applyRank(deposit) {
+    window.__lastDeposit = deposit;
+    deposit = Number(deposit) || 0;
+    var current = getTier(deposit);
+    var next = TIERS[current.id + 1] || null;
+
+    var hero = document.getElementById('rankHero');
+    hero.className = 'rank-hero ' + current.cls;
+    document.getElementById('badgeEmoji').textContent = current.emoji;
+    document.getElementById('rankName').textContent = tierName(current);
+    document.getElementById('rankSub').textContent = t('yourLevel');
+    document.getElementById('rankDeposit').textContent = t('totalDep') + ' ' + formatMoney(deposit);
+
+    if (!next) {
+      document.getElementById('progFrom').textContent = formatMoney(current.min);
+      document.getElementById('progTo').textContent = 'MAX';
+      document.getElementById('progPct').textContent = '100%';
+      document.getElementById('barFill').style.width = '100%';
+      document.getElementById('progHint').textContent = t('maxed');
+    } else {
+      var span = next.min - current.min;
+      var done = Math.max(0, deposit - current.min);
+      var pct = Math.min(100, Math.round((done / span) * 100));
+      var need = Math.max(0, next.min - deposit);
+      document.getElementById('progFrom').textContent = formatMoney(current.min);
+      document.getElementById('progTo').textContent = formatMoney(next.min);
+      document.getElementById('progPct').textContent = pct + '%';
+      document.getElementById('barFill').style.width = pct + '%';
+      document.getElementById('progHint').textContent = t('needMore')
+        .replace('{amount}', formatMoney(need))
+        .replace('{name}', tierName(next));
+    }
+
+    var html = '';
+    TIERS.forEach(function (tier) {
+      var isCurrent = tier.id === current.id;
+      var unlocked = deposit >= tier.min;
+      var rangeText;
+      if (tier.max === Infinity) {
+        rangeText = t('range') + ' ' + formatMoney(tier.min) + '+';
+      } else {
+        rangeText = t('range') + ' ' + formatMoney(tier.min) + ' – ' + formatMoney(tier.max);
+      }
+      html +=
+        '<div class="tier ' + (isCurrent ? 'current' : '') + ' ' + (unlocked ? '' : 'locked') + '">' +
+          '<div class="tier-badge ' + tier.cls + '">' + tier.emoji + '</div>' +
+          '<div class="tier-info">' +
+            '<div class="tier-title">' +
+              tierName(tier) +
+              (isCurrent ? '<span class="you-tag">' + t('you') + '</span>' : '') +
+            '</div>' +
+            '<div class="tier-range">' + rangeText + '</div>' +
+            '<div class="tier-perk">' + tierPerk(tier) + '</div>' +
+          '</div>' +
+        '</div>';
+    });
+    document.getElementById('tierList').innerHTML = html;
+  }
+
+  async function load() {
+    var cached = localStorage.getItem('userTotalDeposit');
+    if (cached !== null && cached !== undefined && cached !== '') {
+      applyRank(Number(cached) || 0);
+    } else {
+      applyRank(0);
+    }
+
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var res = await supabaseClient
+        .from('profiles')
+        .select('total_deposit, first_name')
+        .eq('id', user.id)
+        .single();
+
+      var deposit = Number((res.data && res.data.total_deposit) || 0);
+      localStorage.setItem('userTotalDeposit', String(deposit));
+      applyRank(deposit);
+    } catch (err) {
+      console.error(err);
+      applyRank(Number(localStorage.getItem('userTotalDeposit')) || 0);
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>

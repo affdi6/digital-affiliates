@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Complete Payment – Digital Affiliate</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" type="image/png" href="photo-output.png?v=2">
+  <link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+  <script src="auth-guard.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#0b0e14;color:#e5e7eb;min-height:100vh;padding-bottom:40px;-webkit-font-smoothing:antialiased}
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(11px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;font-family:inherit;
+      appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+
+    .top{padding:14px 16px 8px;display:flex;align-items:center;gap:12px}
+    .back{
+      width:36px;height:36px;border-radius:10px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top h1{font-size:16px;font-weight:800;line-height:1.25}
+    .wrap{padding:8px 16px 30px;max-width:440px;margin:0 auto}
+
+    .amount-box{
+      background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);
+      border-radius:18px;padding:22px 18px;text-align:center;margin-bottom:16px;
+      box-shadow:0 10px 28px rgba(245,158,11,0.28);
+    }
+    .amount-box .l{font-size:12px;font-weight:600;color:rgba(17,24,39,0.75)}
+    .amount-box .v{font-size:30px;font-weight:800;color:#111;margin-top:4px}
+    .amount-box .m{font-size:13px;font-weight:600;color:rgba(17,24,39,0.85);margin-top:6px}
+
+    .card{
+      background:rgba(22,27,34,0.92);border:1px solid #30363d;border-radius:16px;
+      padding:16px;margin-bottom:14px;
+    }
+    .card h3{font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:10px}
+    .row{
+      display:flex;justify-content:space-between;gap:10px;padding:10px 0;
+      border-bottom:1px solid #30363d;font-size:13px;
+    }
+    .row:last-child{border-bottom:none}
+    .row .l{color:#9ca3af}
+    .row .r{font-weight:700;color:#e5e7eb;text-align:right;word-break:break-all}
+
+    .loader-card{
+      background:linear-gradient(160deg,rgba(22,27,34,0.98),rgba(13,17,23,0.98));
+      border:1px solid rgba(251,191,36,0.25);border-radius:20px;
+      padding:40px 22px 36px;text-align:center;margin-bottom:14px;
+      position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.35);
+    }
+    .loader-card::before{
+      content:'';position:absolute;inset:-40% -20%;
+      background:radial-gradient(circle at 30% 20%,rgba(251,191,36,0.12),transparent 55%),
+                 radial-gradient(circle at 80% 90%,rgba(124,58,237,0.1),transparent 50%);
+      pointer-events:none;
+    }
+    .loader-ring-wrap{width:88px;height:88px;margin:0 auto 18px;position:relative}
+    .loader-ring{
+      width:88px;height:88px;border-radius:50%;
+      background:conic-gradient(from 0deg,#fbbf24,#f59e0b,transparent 70%);
+      animation:spin 1.1s linear infinite;
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);
+      mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);
+    }
+    .loader-core{
+      position:absolute;inset:14px;border-radius:50%;background:#0d1117;
+      border:1px solid rgba(251,191,36,0.25);
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:800;color:#fbbf24;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loader-title{font-size:16px;font-weight:800;color:#f3f4f6;margin-bottom:8px;position:relative}
+    .loader-sub{font-size:12.5px;color:#9ca3af;line-height:1.5;max-width:280px;margin:0 auto;position:relative}
+    .loader-dots{display:flex;justify-content:center;gap:6px;margin-top:18px;position:relative}
+    .loader-dots span{
+      width:7px;height:7px;border-radius:50%;background:#fbbf24;opacity:0.35;
+      animation:dotPulse 1.2s ease-in-out infinite;
+    }
+    .loader-dots span:nth-child(2){animation-delay:.2s}
+    .loader-dots span:nth-child(3){animation-delay:.4s}
+    @keyframes dotPulse{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+    .loader-bar{
+      height:4px;border-radius:99px;background:rgba(255,255,255,0.06);
+      margin:20px auto 0;max-width:200px;overflow:hidden;
+    }
+    .loader-bar > i{
+      display:block;height:100%;width:0%;border-radius:99px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      animation:barFill 20s linear forwards;
+    }
+    @keyframes barFill{to{width:100%}}
+
+    .nets{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:4px}
+    .net{
+      position:relative;border-radius:16px;padding:16px 8px 14px;
+      text-align:center;min-height:120px;overflow:hidden;
+    }
+    .net.open{
+      background:linear-gradient(160deg,rgba(251,191,36,0.18),rgba(22,27,34,0.95));
+      border:1.5px solid rgba(251,191,36,0.7);
+      box-shadow:0 8px 24px rgba(245,158,11,0.18), inset 0 1px 0 rgba(255,255,255,0.06);
+    }
+    .net.open::before{
+      content:'';position:absolute;inset:0;
+      background:radial-gradient(circle at 50% 0%,rgba(251,191,36,0.2),transparent 65%);
+      pointer-events:none;
+    }
+    .net.locked{
+      background:linear-gradient(165deg,rgba(28,33,40,0.95),rgba(13,17,23,0.98));
+      border:1.5px solid rgba(48,54,61,0.95);
+    }
+    .net.locked::after{
+      content:'';position:absolute;inset:0;
+      background:linear-gradient(180deg,rgba(11,14,20,0.15),rgba(11,14,20,0.45));
+      pointer-events:none;
+    }
+    .net .ico-wrap{
+      width:44px;height:44px;border-radius:14px;margin:0 auto 10px;
+      display:flex;align-items:center;justify-content:center;position:relative;z-index:1;
+    }
+    .net .ico-wrap svg{width:22px;height:22px}
+    .net.open .ico-wrap{
+      background:linear-gradient(145deg,rgba(251,191,36,0.25),rgba(217,119,6,0.15));
+      border:1px solid rgba(251,191,36,0.45);color:#fbbf24;
+    }
+    .net.locked .ico-wrap{
+      background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#8b939e;
+    }
+    .net .n{font-size:12.5px;font-weight:800;position:relative;z-index:1}
+    .net.open .n{color:#fef3c7}
+    .net.locked .n{color:#9ca3af}
+    .net .s{font-size:10px;margin-top:3px;position:relative;z-index:1;font-weight:600}
+    .net.open .s{color:rgba(251,191,36,0.85)}
+    .net.locked .s{color:#6b7280}
+
+    .lock-badge{
+      position:absolute;top:8px;right:8px;z-index:2;
+      width:26px;height:26px;border-radius:50%;
+      display:none;align-items:center;justify-content:center;
+      background:linear-gradient(145deg,#2a3038,#1a1f26);
+      border:1px solid rgba(255,255,255,0.1);color:#c4c9d1;
+    }
+    .net.locked .lock-badge{display:flex}
+    .lock-badge svg{width:12px;height:12px}
+
+    .status-tag{
+      display:inline-flex;align-items:center;gap:4px;
+      margin-top:10px;padding:4px 9px;border-radius:20px;
+      font-size:9px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;
+      position:relative;z-index:1;
+    }
+    .net.open .status-tag{
+      background:rgba(251,191,36,0.18);border:1px solid rgba(251,191,36,0.4);color:#fbbf24;
+    }
+    .net.locked .status-tag{
+      background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);color:#8b939e;
+    }
+    .status-tag svg{width:10px;height:10px}
+
+    .addr-box{
+      background:#0d1117;border:1px dashed rgba(251,191,36,0.55);
+      border-radius:12px;padding:14px;margin-top:14px;
+    }
+    .addr{font-size:12.5px;font-weight:600;color:#fbbf24;word-break:break-all;line-height:1.5}
+    .copy-btn{
+      margin-top:12px;width:100%;border:1px solid #30363d;border-radius:12px;padding:12px;
+      background:#1c2128;color:#e5e7eb;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;
+    }
+    .copy-btn:disabled{opacity:0.5;cursor:not-allowed}
+
+    .upload-zone{
+      border:1.5px dashed rgba(251,191,36,0.45);
+      background:linear-gradient(160deg,rgba(251,191,36,0.06),rgba(13,17,23,0.4));
+      border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;
+    }
+    .upload-zone:active{border-color:#fbbf24;background:rgba(251,191,36,0.1)}
+    .upload-ico{
+      width:52px;height:52px;border-radius:16px;margin:0 auto 12px;
+      background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);
+      display:flex;align-items:center;justify-content:center;color:#fbbf24;
+    }
+    .upload-ico svg{width:24px;height:24px}
+    .upload-title{font-size:14px;font-weight:800;color:#f3f4f6;margin-bottom:4px}
+    .upload-sub{font-size:12px;color:#9ca3af;line-height:1.45}
+    .upload-input{display:none}
+
+    .preview-wrap{display:none;margin-top:12px}
+    .preview-wrap.show{display:block}
+    .preview-box{border-radius:14px;overflow:hidden;border:1px solid #30363d;background:#0d1117}
+    .preview-box img{display:block;width:100%;max-height:240px;object-fit:cover}
+    .preview-actions{display:flex;gap:8px;padding:10px;background:rgba(13,17,23,0.95)}
+    .preview-actions button{
+      flex:1;border-radius:10px;padding:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .btn-change{border:1px solid #30363d;background:#1c2128;color:#e5e7eb}
+    .btn-remove{border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.12);color:#f87171}
+    .file-name{font-size:11px;color:#6b7280;margin-top:8px;word-break:break-all}
+
+    .hint{font-size:12px;color:#9ca3af;margin-bottom:10px;line-height:1.45}
+    .steps{margin:0;padding-left:18px}
+    .steps li{font-size:12.5px;color:#d1d5db;margin-bottom:8px;line-height:1.45}
+    .steps li b{color:#fbbf24}
+
+    .pay-section{display:none}
+    .pay-section.show{display:block}
+
+    .btn-paid{
+      width:100%;border:none;border-radius:14px;padding:15px;margin-top:8px;
+      font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);color:#111;
+      box-shadow:0 6px 20px rgba(245,158,11,0.35);
+    }
+    .btn-paid:disabled{opacity:0.5;cursor:not-allowed;box-shadow:none}
+    .btn-cancel{
+      width:100%;margin-top:10px;border:1px solid #30363d;border-radius:14px;padding:13px;
+      background:transparent;color:#9ca3af;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;
+    }
+
+    .toast{
+      position:fixed;top:70px;left:50%;transform:translateX(-50%);
+      background:#22c55e;color:#111;padding:10px 16px;border-radius:10px;
+      font-size:12px;font-weight:700;z-index:100;opacity:0;transition:opacity .25s;pointer-events:none;
+    }
+    .toast.show{opacity:1}
+
+    .modal-bg{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      align-items:center;justify-content:center;z-index:100;padding:20px;
+    }
+    .modal-bg.show{display:flex}
+    .modal{
+      background:#161b22;border:1px solid #30363d;border-radius:18px;
+      padding:28px 20px;max-width:320px;width:100%;text-align:center;
+    }
+    .modal .ico{
+      width:56px;height:56px;border-radius:50%;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      display:flex;align-items:center;justify-content:center;margin:0 auto 14px;
+      color:#111;font-size:22px;font-weight:800;
+    }
+    .modal h2{font-size:18px;font-weight:800;margin-bottom:8px;color:#fbbf24}
+    .modal p{font-size:13px;color:#9ca3af;line-height:1.5;margin-bottom:18px}
+    .modal a{
+      display:inline-block;background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      color:#111;border-radius:12px;padding:12px 24px;font-weight:800;font-size:14px;text-decoration:none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="top">
+    <a href="deposit.html" class="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <h1 data-i18n="pageTitle">Complete payment</h1>
+  </div>
+
+  <div class="wrap">
+    <div class="amount-box">
+      <div class="l" data-i18n="sendExactly">Send exactly</div>
+      <div class="v" id="payAmount">$0.00</div>
+      <div class="m" id="payMethod">—</div>
+    </div>
+
+    <div class="card">
+      <h3 data-i18n="depositDetails">Deposit details</h3>
+      <div class="row"><span class="l" data-i18n="lblName">Name</span><span class="r" id="dName">—</span></div>
+      <div class="row"><span class="l" data-i18n="lblEmail">Email</span><span class="r" id="dEmail">—</span></div>
+      <div class="row"><span class="l" data-i18n="lblRef">Reference</span><span class="r" id="dRef">—</span></div>
+    </div>
+
+    <div class="loader-card" id="loaderCard">
+      <div class="loader-ring-wrap">
+        <div class="loader-ring"></div>
+        <div class="loader-core">DA</div>
+      </div>
+      <div class="loader-title" data-i18n="loadingTitle">Loading payment account</div>
+      <div class="loader-sub" data-i18n="loadingSub">Preparing a secure wallet for your deposit. This only takes a moment…</div>
+      <div class="loader-dots"><span></span><span></span><span></span></div>
+      <div class="loader-bar"><i></i></div>
+    </div>
+
+    <div class="pay-section" id="paySection">
+      <div class="card">
+        <h3 data-i18n="paymentWallet">Payment wallet</h3>
+        <p class="hint" data-i18n="netHint">Your selected network is active. Other networks stay locked for this payment.</p>
+
+        <div class="nets">
+          <div class="net locked" id="net-btc" data-net="btc">
+            <div class="lock-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="ico-wrap">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.2 11.3c.5-.3.9-.8.9-1.5 0-1.1-.8-1.8-2.2-2v-1.6h-1v1.5H11V7.2H10v1.5H8.2v1.2h.9c.7 0 1 .3 1 .9v3.6c0 .8-.4 1.2-1.2 1.2H8.2v1.2H10v1.5h1v-1.5h.9v1.5h1v-1.6c1.5-.2 2.4-1 2.4-2.2 0-.8-.4-1.4-1.1-1.7zm-3.3-2.3h1c.6 0 1 .3 1 .8s-.4.8-1 .8h-1V9zm1.2 4.2h-1.2v-1.7h1.2c.7 0 1.1.3 1.1.9s-.4.8-1.1.8z"/></svg>
+            </div>
+            <div class="n">Bitcoin</div>
+            <div class="s">BTC</div>
+            <div class="status-tag" id="tag-btc"><span>Locked</span></div>
+          </div>
+
+          <div class="net locked" id="net-usdt" data-net="usdt">
+            <div class="lock-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="ico-wrap">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm4.1 7.3h-2.6v6.8h-2.9V9.3H8.1V7.2h8v2.1z"/></svg>
+            </div>
+            <div class="n">USDT</div>
+            <div class="s">ERC20</div>
+            <div class="status-tag" id="tag-usdt"><span>Locked</span></div>
+          </div>
+
+          <div class="net locked" id="net-eth" data-net="eth">
+            <div class="lock-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <div class="ico-wrap">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L5.5 12.2 12 15.8l6.5-3.6L12 2zm0 15.5l-6.5-3.7L12 22l6.5-8.2-6.5 3.7z"/></svg>
+            </div>
+            <div class="n">Ethereum</div>
+            <div class="s">ETH</div>
+            <div class="status-tag" id="tag-eth"><span>Locked</span></div>
+          </div>
+        </div>
+
+        <div class="addr-box"><div class="addr" id="walletAddr">—</div></div>
+        <button class="copy-btn" type="button" id="copyBtn" onclick="copyAddr()" data-i18n="copyAddr">Copy address</button>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="proofTitle">Payment screenshot</h3>
+        <p class="hint" data-i18n="proofHint">Add a clear screenshot of your transfer for your own records. Gallery or camera.</p>
+
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('proofInput').click()">
+          <div class="upload-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-title" data-i18n="uploadTitle">Add payment screenshot</div>
+          <div class="upload-sub" data-i18n="uploadSub">Tap to choose image or take a photo · JPG, PNG · max 5MB</div>
+          <input class="upload-input" id="proofInput" type="file" accept="image/*">
+        </div>
+
+        <div class="preview-wrap" id="previewWrap">
+          <div class="preview-box">
+            <img id="previewImg" alt="Payment proof">
+            <div class="preview-actions">
+              <button type="button" class="btn-change" onclick="document.getElementById('proofInput').click()" data-i18n="changeImg">Change</button>
+              <button type="button" class="btn-remove" onclick="removeProof()" data-i18n="removeImg">Remove</button>
+            </div>
+          </div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 data-i18n="howToPay">How to pay</h3>
+        <ol class="steps">
+          <li data-i18n="step1">Use only the active network shown above.</li>
+          <li data-i18n="step2">Copy the wallet address and send the exact amount.</li>
+          <li data-i18n="step3">Save a screenshot of the payment for your records.</li>
+          <li data-i18n-html="step4">Tap “I have made payment”. Status stays <b>Pending</b> until confirmation.</li>
+        </ol>
+      </div>
+    </div>
+
+    <button class="btn-paid" id="paidBtn" type="button" onclick="markPaid()" disabled data-i18n="paidBtn">I have made payment</button>
+    <button class="btn-cancel" type="button" onclick="location.href='deposit.html'" data-i18n="cancel">Cancel</button>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <div class="modal-bg" id="doneModal">
+    <div class="modal">
+      <div class="ico">⏳</div>
+      <h2 data-i18n="pendingTitle">Pending confirmation</h2>
+      <p data-i18n-html="pendingText">Your deposit is <b>Pending</b>. Once confirmed, your Main Wallet will update and the transaction will show Success.</p>
+      <a href="dashboard.html" data-i18n="goDashboard">Go to Dashboard</a>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var WALLETS = {
+    btc:  'bc1q8cjx99n4arp3902t0u8aah43aujk6yws5dw8v4',
+    usdt: '0x34ff207A5d685AaEE1d91887d6552742FCd5EAf9',
+    eth:  '0x34ff207A5d685AaEE1d91887d6552742FCd5EAf9'
+  };
+
+  var deposit = null;
+  var lockedNet = 'btc';
+  var detailsReady = false;
+  var busy = false;
+  var proofPreviewUrl = null;
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE', pageTitle: 'Complete payment', sendExactly: 'Send exactly',
+      depositDetails: 'Deposit details', lblName: 'Name', lblEmail: 'Email', lblRef: 'Reference',
+      loadingTitle: 'Loading payment account',
+      loadingSub: 'Preparing a secure wallet for your deposit. This only takes a moment…',
+      paymentWallet: 'Payment wallet',
+      netHint: 'Your selected network is active. Other networks stay locked for this payment.',
+      lockedTag: 'Locked', activeTag: 'Active', copyAddr: 'Copy address',
+      proofTitle: 'Payment screenshot',
+      proofHint: 'Add a clear screenshot of your transfer for your own records. Gallery or camera.',
+      uploadTitle: 'Add payment screenshot',
+      uploadSub: 'Tap to choose image or take a photo · JPG, PNG · max 5MB',
+      changeImg: 'Change', removeImg: 'Remove',
+      howToPay: 'How to pay',
+      step1: 'Use only the active network shown above.',
+      step2: 'Copy the wallet address and send the exact amount.',
+      step3: 'Save a screenshot of the payment for your records.',
+      step4: 'Tap “I have made payment”. Status stays <b>Pending</b> until confirmation.',
+      paidBtn: 'I have made payment', waitDetails: 'Please wait for payment details…',
+      submitting: 'Submitting...', cancel: 'Cancel', copied: 'Copied!',
+      pendingTitle: 'Pending confirmation',
+      pendingText: 'Your deposit is <b>Pending</b>. Once confirmed, your Main Wallet will update and the transaction will show Success.',
+      goDashboard: 'Go to Dashboard', submitError: 'Could not submit',
+      badFile: 'Please choose a JPG or PNG image under 5MB.',
+      mBtc: 'Bitcoin (BTC)', mUsdt: 'USDT (ERC20)', mEth: 'Ethereum (ETH)'
+    },
+    de: {
+      language: 'SPRACHE', pageTitle: 'Zahlung abschließen', sendExactly: 'Genau senden',
+      depositDetails: 'Einzahlungsdetails', lblName: 'Name', lblEmail: 'E-Mail', lblRef: 'Referenz',
+      loadingTitle: 'Zahlungskonto wird geladen',
+      loadingSub: 'Wir bereiten eine sichere Wallet vor…',
+      paymentWallet: 'Zahlungs-Wallet',
+      netHint: 'Ihr gewähltes Netzwerk ist aktiv. Andere bleiben für diese Zahlung gesperrt.',
+      lockedTag: 'Gesperrt', activeTag: 'Aktiv', copyAddr: 'Adresse kopieren',
+      proofTitle: 'Zahlungs-Screenshot',
+      proofHint: 'Screenshot der Überweisung für Ihre Unterlagen. Galerie oder Kamera.',
+      uploadTitle: 'Screenshot hinzufügen',
+      uploadSub: 'Bild wählen oder Foto · JPG, PNG · max. 5MB',
+      changeImg: 'Ändern', removeImg: 'Entfernen',
+      howToPay: 'So zahlen Sie',
+      step1: 'Nutzen Sie nur das aktive Netzwerk oben.',
+      step2: 'Kopieren Sie die Adresse und senden Sie den genauen Betrag.',
+      step3: 'Speichern Sie einen Screenshot der Zahlung für Ihre Unterlagen.',
+      step4: 'Tippen Sie auf „Zahlung getätigt“. Status bleibt <b>Ausstehend</b> bis zur Bestätigung.',
+      paidBtn: 'Zahlung getätigt', waitDetails: 'Bitte warten…',
+      submitting: 'Wird gesendet...', cancel: 'Abbrechen', copied: 'Kopiert!',
+      pendingTitle: 'Bestätigung ausstehend',
+      pendingText: 'Ihre Einzahlung ist <b>ausstehend</b>. Nach Bestätigung wird Ihre Haupt-Wallet aktualisiert.',
+      goDashboard: 'Zum Dashboard', submitError: 'Absenden fehlgeschlagen',
+      badFile: 'Bitte JPG oder PNG unter 5MB wählen.',
+      mBtc: 'Bitcoin (BTC)', mUsdt: 'USDT (ERC20)', mEth: 'Ethereum (ETH)'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+  function methodLabel(method) {
+    if (method === 'btc') return t('mBtc');
+    if (method === 'usdt') return t('mUsdt');
+    if (method === 'eth') return t('mEth');
+    return method || '—';
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    var dict = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-html');
+      if (dict[key]) el.innerHTML = dict[key];
+    });
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.getElementById('payMethod').textContent = methodLabel(lockedNet);
+    applyNetworkLock();
+    if (!detailsReady) document.getElementById('paidBtn').textContent = t('waitDetails');
+    else if (!busy) document.getElementById('paidBtn').textContent = t('paidBtn');
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function generateTxId() {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = 'TRX';
+    for (var i = 0; i < 12; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg || t('copied');
+    el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 1800);
+  }
+
+  function applyNetworkLock() {
+    ['btc', 'usdt', 'eth'].forEach(function (net) {
+      var el = document.getElementById('net-' + net);
+      var tag = document.getElementById('tag-' + net);
+      if (!el || !tag) return;
+      el.classList.remove('open', 'locked');
+      if (net === lockedNet) {
+        el.classList.add('open');
+        tag.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>' +
+          '<span>' + t('activeTag') + '</span>';
+      } else {
+        el.classList.add('locked');
+        tag.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>' +
+          '<span>' + t('lockedTag') + '</span>';
+      }
+    });
+    document.getElementById('walletAddr').textContent = WALLETS[lockedNet] || '—';
+    document.getElementById('payMethod').textContent = methodLabel(lockedNet);
+  }
+
+  function copyAddr() {
+    if (!detailsReady) return;
+    navigator.clipboard.writeText(document.getElementById('walletAddr').textContent).then(function () {
+      toast(t('copied'));
+    });
+  }
+
+  /* Local only — never uploaded to server */
+  function handleProofFile(file) {
+    if (!file) return;
+    if (!file.type || file.type.indexOf('image/') !== 0 || file.size > 5 * 1024 * 1024) {
+      alert(t('badFile'));
+      return;
+    }
+    if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl);
+    proofPreviewUrl = URL.createObjectURL(file);
+    document.getElementById('previewImg').src = proofPreviewUrl;
+    document.getElementById('fileName').textContent = file.name || 'payment-proof.jpg';
+    document.getElementById('previewWrap').classList.add('show');
+    document.getElementById('uploadZone').style.display = 'none';
+  }
+
+  function removeProof() {
+    if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl);
+    proofPreviewUrl = null;
+    document.getElementById('proofInput').value = '';
+    document.getElementById('previewWrap').classList.remove('show');
+    document.getElementById('uploadZone').style.display = 'block';
+  }
+
+  document.getElementById('proofInput').addEventListener('change', function () {
+    handleProofFile(this.files && this.files[0]);
+  });
+
+  function revealPaymentDetails() {
+    detailsReady = true;
+    document.getElementById('loaderCard').style.display = 'none';
+    document.getElementById('paySection').classList.add('show');
+    var btn = document.getElementById('paidBtn');
+    btn.disabled = false;
+    btn.textContent = t('paidBtn');
+    document.getElementById('copyBtn').disabled = false;
+    applyNetworkLock();
+  }
+
+  function loadDeposit() {
+    var raw = localStorage.getItem('pendingDeposit');
+    if (!raw) { window.location.href = 'deposit.html'; return; }
+    try { deposit = JSON.parse(raw); }
+    catch (e) { window.location.href = 'deposit.html'; return; }
+
+    if (deposit.method === 'btc' || deposit.method === 'usdt' || deposit.method === 'eth') {
+      lockedNet = deposit.method;
+    } else {
+      lockedNet = 'btc';
+      deposit.method = 'btc';
+    }
+
+    document.getElementById('payAmount').textContent = formatMoney(deposit.amount);
+    document.getElementById('dName').textContent = ((deposit.firstName || '') + ' ' + (deposit.lastName || '')).trim() || '—';
+    document.getElementById('dEmail').textContent = deposit.email || '—';
+    document.getElementById('dRef').textContent = deposit.reference || '—';
+    applyNetworkLock();
+
+    var btn = document.getElementById('paidBtn');
+    btn.disabled = true;
+    btn.textContent = t('waitDetails');
+    document.getElementById('copyBtn').disabled = true;
+
+    setTimeout(revealPaymentDetails, 20000);
+  }
+
+  async function markPaid() {
+    if (busy || !deposit || !detailsReady) return;
+    busy = true;
+    var btn = document.getElementById('paidBtn');
+    btn.disabled = true;
+    btn.textContent = t('submitting');
+
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) { window.location.href = 'login.html'; return; }
+
+      var txId = generateTxId();
+
+      var metaObj = {
+        reference: deposit.reference || '',
+        name: ((deposit.firstName || '') + ' ' + (deposit.lastName || '')).trim(),
+        network: lockedNet.toUpperCase()
+      };
+
+      var ins = await supabaseClient.from('transactions').insert({
+        user_id: user.id,
+        type: 'deposit',
+        title: 'Deposit · ' + methodLabel(lockedNet),
+        amount: Math.abs(Number(deposit.amount) || 0),
+        tx_id: txId,
+        status: 'Pending',
+        meta: JSON.stringify(metaObj)
+      });
+
+      if (ins.error) throw ins.error;
+
+      localStorage.removeItem('pendingDeposit');
+      localStorage.removeItem('userTransactions');
+      document.getElementById('doneModal').classList.add('show');
+    } catch (err) {
+      console.error(err);
+      alert(err.message || t('submitError'));
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = t('paidBtn');
+    }
+  }
+
+  window.copyAddr = copyAddr;
+  window.markPaid = markPaid;
+  window.removeProof = removeProof;
+
+  loadDeposit();
+</script>
+</body>
+</html>

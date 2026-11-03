@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Notifications – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 48%),
+        radial-gradient(ellipse at 90% 85%,rgba(124,58,237,0.08) 0%,transparent 42%),
+        #0b0e14;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6}
+    .lang-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .lang-label{font-size:11px;color:#9ca3af;font-weight:500}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .wrap{max-width:440px;margin:0 auto;padding:16px 16px 24px}
+
+    .hero{
+      background:linear-gradient(145deg,rgba(251,191,36,0.15),rgba(22,27,34,0.95) 55%);
+      border:1px solid rgba(251,191,36,0.32);
+      border-radius:20px;padding:18px 16px;margin-bottom:14px;
+      display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    }
+    .hero h1{font-size:20px;font-weight:800;color:#f9fafb;margin-bottom:6px}
+    .hero p{font-size:12.5px;color:#9ca3af;line-height:1.5;max-width:240px}
+    .unread-pill{
+      flex-shrink:0;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);
+      color:#fbbf24;font-size:11px;font-weight:800;padding:6px 10px;border-radius:20px;
+    }
+
+    .toolbar{
+      display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;
+    }
+    .section-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:0.8px;text-transform:uppercase;
+    }
+    .mark-all{
+      border:1px solid #30363d;background:#1c2128;color:#e5e7eb;
+      border-radius:10px;padding:7px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+    }
+
+    .filters{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+    .chip{
+      flex-shrink:0;border:1px solid #30363d;background:#1c2128;color:#9ca3af;
+      border-radius:20px;padding:8px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .chip.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.5);color:#fbbf24}
+
+    .item{
+      background:rgba(22,27,34,0.96);border:1px solid #30363d;border-radius:16px;
+      padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start;
+      cursor:pointer;transition:border-color .15s, background .15s;
+    }
+    .item:active{transform:scale(0.99)}
+    .item.unread{
+      border-color:rgba(251,191,36,0.35);
+      background:linear-gradient(135deg,rgba(251,191,36,0.07),rgba(22,27,34,0.96) 50%);
+    }
+    .item.unread .dot{
+      width:8px;height:8px;border-radius:50%;background:#fbbf24;flex-shrink:0;margin-top:6px;
+      box-shadow:0 0 0 3px rgba(251,191,36,0.2);
+    }
+    .item .dot{width:8px;height:8px;flex-shrink:0;margin-top:6px}
+
+    .ico{
+      width:42px;height:42px;border-radius:12px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .ico svg{width:18px;height:18px}
+    .ico.gold{background:rgba(251,191,36,0.14);color:#fbbf24;border:1px solid rgba(251,191,36,0.28)}
+    .ico.green{background:rgba(34,197,94,0.12);color:#22c55e;border:1px solid rgba(34,197,94,0.25)}
+    .ico.red{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.25)}
+    .ico.blue{background:rgba(59,130,246,0.12);color:#60a5fa;border:1px solid rgba(59,130,246,0.25)}
+    .ico.purple{background:rgba(124,58,237,0.14);color:#a78bfa;border:1px solid rgba(124,58,237,0.28)}
+
+    .body{flex:1;min-width:0}
+    .title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+    .title{font-size:13.5px;font-weight:700;color:#f3f4f6;line-height:1.3}
+    .time{font-size:10px;color:#6b7280;white-space:nowrap;padding-top:2px}
+    .msg{font-size:12.5px;color:#9ca3af;line-height:1.45;margin-top:4px}
+
+    .empty{
+      text-align:center;padding:40px 18px;color:#6b7280;font-size:13px;line-height:1.55;
+      background:rgba(22,27,34,0.6);border:1px dashed #30363d;border-radius:16px;
+    }
+    .empty-ico{
+      width:56px;height:56px;border-radius:16px;margin:0 auto 12px;
+      background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.25);
+      display:flex;align-items:center;justify-content:center;color:#fbbf24;
+    }
+    .empty-ico svg{width:24px;height:24px}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:52px;max-width:72px;text-decoration:none;text-align:center;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Notifications</div>
+    </div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="language">Language</span>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div>
+        <h1 data-i18n="heroTitle">Stay updated</h1>
+        <p data-i18n="heroSub">Deposits, withdrawals, investments, referrals and system tips — all in one place.</p>
+      </div>
+      <div class="unread-pill" id="unreadPill">0 new</div>
+    </div>
+
+    <div class="toolbar">
+      <div class="section-title" data-i18n="inbox">Inbox</div>
+      <button type="button" class="mark-all" onclick="markAllRead()" data-i18n="markAll">Mark all read</button>
+    </div>
+
+    <div class="filters">
+      <button type="button" class="chip active" data-filter="all" onclick="setFilter(this)" data-i18n="fAll">All</button>
+      <button type="button" class="chip" data-filter="money" onclick="setFilter(this)" data-i18n="fMoney">Money</button>
+      <button type="button" class="chip" data-filter="invest" onclick="setFilter(this)" data-i18n="fInvest">Invest</button>
+      <button type="button" class="chip" data-filter="system" onclick="setFilter(this)" data-i18n="fSystem">System</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="notifications.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      <span data-i18n="navNotif">Alerts</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var currentFilter = 'all';
+  var notifications = [];
+  var readMap = {};
+
+  var translations = {
+    en: {
+      language: 'Language',
+      title: 'Notifications',
+      heroTitle: 'Stay updated',
+      heroSub: 'Deposits, withdrawals, investments, referrals and system tips — all in one place.',
+      inbox: 'Inbox',
+      markAll: 'Mark all read',
+      fAll: 'All',
+      fMoney: 'Money',
+      fInvest: 'Invest',
+      fSystem: 'System',
+      unread: 'new',
+      emptyTitle: 'All clear',
+      emptyText: 'No notifications in this filter yet. Activity from your account will show up here.',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navNotif: 'Alerts',
+      navSettings: 'Settings',
+      justNow: 'Just now',
+      minAgo: 'm ago',
+      hrAgo: 'h ago',
+      dayAgo: 'd ago',
+      n_welcome_t: 'Welcome to Digital Affiliate',
+      n_welcome_m: 'Your account is ready. Explore invest plans, share your referral code, and grow your wallets.',
+      n_security_t: 'Security tip',
+      n_security_m: 'Never share your password or verification codes. Official support will never ask for them.',
+      n_ref_t: 'Referral program',
+      n_ref_m: 'Invite friends with your code. You earn when they join — bonuses land in Main Wallet.',
+      n_dep_ok_t: 'Deposit successful',
+      n_dep_ok_m: 'Your deposit of {amount} was confirmed and added to your Main Wallet.',
+      n_dep_pend_t: 'Deposit pending',
+      n_dep_pend_m: 'Your deposit of {amount} is waiting for confirmation.',
+      n_dep_fail_t: 'Deposit failed',
+      n_dep_fail_m: 'A deposit of {amount} was declined. You can try again anytime.',
+      n_wd_ok_t: 'Withdrawal approved',
+      n_wd_ok_m: 'Your withdrawal of {amount} was approved.',
+      n_wd_pend_t: 'Withdrawal pending',
+      n_wd_pend_m: 'Your withdrawal of {amount} is being processed.',
+      n_wd_fail_t: 'Withdrawal declined',
+      n_wd_fail_m: 'Your withdrawal of {amount} was not approved.',
+      n_inv_t: 'Investment started',
+      n_inv_m: 'You invested {amount}. Track progress in Investment logs.',
+      n_profit_t: 'Profit received',
+      n_profit_m: 'Investment return of {amount} was credited to your Profit Wallet.',
+      n_promo_t: 'Promo credit',
+      n_promo_m: 'A promo bonus of {amount} was added to your Main Wallet.',
+      n_signup_t: 'Signup bonus',
+      n_signup_m: 'Your welcome profit bonus is available in Profit Wallet.'
+    },
+    de: {
+      language: 'Sprache',
+      title: 'Benachrichtigungen',
+      heroTitle: 'Bleiben Sie informiert',
+      heroSub: 'Einzahlungen, Abhebungen, Investitionen, Empfehlungen und Systemtipps — alles an einem Ort.',
+      inbox: 'Posteingang',
+      markAll: 'Alle gelesen',
+      fAll: 'Alle',
+      fMoney: 'Geld',
+      fInvest: 'Invest',
+      fSystem: 'System',
+      unread: 'neu',
+      emptyTitle: 'Alles klar',
+      emptyText: 'Keine Benachrichtigungen in diesem Filter. Kontoaktivität erscheint hier.',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navNotif: 'Alerts',
+      navSettings: 'Einstellungen',
+      justNow: 'Gerade eben',
+      minAgo: ' Min.',
+      hrAgo: ' Std.',
+      dayAgo: ' T.',
+      n_welcome_t: 'Willkommen bei Digital Affiliate',
+      n_welcome_m: 'Ihr Konto ist bereit. Entdecken Sie Pläne, teilen Sie Ihren Code und wachsen Sie.',
+      n_security_t: 'Sicherheitstipp',
+      n_security_m: 'Teilen Sie niemals Passwort oder Codes. Support fragt nie danach.',
+      n_ref_t: 'Empfehlungsprogramm',
+      n_ref_m: 'Laden Sie Freunde mit Ihrem Code ein. Boni landen im Hauptguthaben.',
+      n_dep_ok_t: 'Einzahlung erfolgreich',
+      n_dep_ok_m: 'Ihre Einzahlung von {amount} wurde bestätigt und dem Hauptguthaben gutgeschrieben.',
+      n_dep_pend_t: 'Einzahlung ausstehend',
+      n_dep_pend_m: 'Ihre Einzahlung von {amount} wartet auf Bestätigung.',
+      n_dep_fail_t: 'Einzahlung fehlgeschlagen',
+      n_dep_fail_m: 'Eine Einzahlung von {amount} wurde abgelehnt. Sie können es erneut versuchen.',
+      n_wd_ok_t: 'Abhebung freigegeben',
+      n_wd_ok_m: 'Ihre Abhebung von {amount} wurde freigegeben.',
+      n_wd_pend_t: 'Abhebung ausstehend',
+      n_wd_pend_m: 'Ihre Abhebung von {amount} wird bearbeitet.',
+      n_wd_fail_t: 'Abhebung abgelehnt',
+      n_wd_fail_m: 'Ihre Abhebung von {amount} wurde nicht freigegeben.',
+      n_inv_t: 'Investition gestartet',
+      n_inv_m: 'Sie haben {amount} investiert. Fortschritt in den Investment-Logs.',
+      n_profit_t: 'Gewinn erhalten',
+      n_profit_m: 'Ertrag von {amount} wurde dem Profit-Guthaben gutgeschrieben.',
+      n_promo_t: 'Promo-Gutschrift',
+      n_promo_m: 'Ein Promo-Bonus von {amount} wurde dem Hauptguthaben hinzugefügt.',
+      n_signup_t: 'Anmeldebonus',
+      n_signup_m: 'Ihr Willkommensbonus ist im Profit-Guthaben verfügbar.'
+    }
+  };
+
+  function currentLang() {
+    return (localStorage.getItem('lang') === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function formatMoney(n) {
+    n = Math.abs(Number(n) || 0);
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function fill(str, amount) {
+    return String(str).replace('{amount}', formatMoney(amount));
+  }
+
+  function loadReadMap() {
+    try {
+      readMap = JSON.parse(localStorage.getItem('notifReadMap') || '{}') || {};
+    } catch (e) {
+      readMap = {};
+    }
+  }
+
+  function saveReadMap() {
+    localStorage.setItem('notifReadMap', JSON.stringify(readMap));
+  }
+
+  function timeAgo(ts) {
+    var diff = Math.max(0, Date.now() - new Date(ts).getTime());
+    var m = Math.floor(diff / 60000);
+    if (m < 2) return t('justNow');
+    if (m < 60) return m + t('minAgo');
+    var h = Math.floor(m / 60);
+    if (h < 48) return h + t('hrAgo');
+    return Math.floor(h / 24) + t('dayAgo');
+  }
+
+  function iconFor(type) {
+    var map = {
+      welcome: 'gold',
+      security: 'purple',
+      referral: 'purple',
+      deposit_ok: 'green',
+      deposit_pend: 'gold',
+      deposit_fail: 'red',
+      withdraw_ok: 'green',
+      withdraw_pend: 'gold',
+      withdraw_fail: 'red',
+      invest: 'blue',
+      profit: 'green',
+      promo: 'gold',
+      signup: 'green'
+    };
+    return map[type] || 'gold';
+  }
+
+  function svgFor(type) {
+    var color = iconFor(type);
+    if (type.indexOf('fail') !== -1) {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>' };
+    }
+    if (type.indexOf('ok') !== -1 || type === 'profit' || type === 'signup') {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>' };
+    }
+    if (type.indexOf('pend') !== -1) {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>' };
+    }
+    if (type === 'invest') {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>' };
+    }
+    if (type === 'security') {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>' };
+    }
+    if (type === 'referral') {
+      return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' };
+    }
+    return { c: color, s: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>' };
+  }
+
+  function categoryOf(type) {
+    if (type.indexOf('deposit') !== -1 || type.indexOf('withdraw') !== -1 || type === 'promo') return 'money';
+    if (type === 'invest' || type === 'profit') return 'invest';
+    return 'system';
+  }
+
+  function baseSystemNotifs() {
+    var now = Date.now();
+    return [
+      { id: 'sys-welcome', type: 'welcome', titleKey: 'n_welcome_t', msgKey: 'n_welcome_m', ts: now - 3600000 * 20 },
+      { id: 'sys-security', type: 'security', titleKey: 'n_security_t', msgKey: 'n_security_m', ts: now - 3600000 * 8 },
+      { id: 'sys-ref', type: 'referral', titleKey: 'n_ref_t', msgKey: 'n_ref_m', ts: now - 3600000 * 3 }
+    ];
+  }
+
+  function notifFromTx(tx) {
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '').toLowerCase();
+    var status = String(tx.status || '').toLowerCase();
+    var amount = Math.abs(Number(tx.amount) || 0);
+    var id = 'tx-' + (tx.tx_id || tx.id || Math.random());
+    var ts = tx.created_at ? new Date(tx.created_at).getTime() : Date.now();
+    var n = null;
+
+    if (type.indexOf('deposit') !== -1 || title.indexOf('deposit') !== -1) {
+      if (status.indexOf('success') !== -1) n = { type: 'deposit_ok', titleKey: 'n_dep_ok_t', msgKey: 'n_dep_ok_m' };
+      else if (status.indexOf('fail') !== -1 || status.indexOf('cancel') !== -1) n = { type: 'deposit_fail', titleKey: 'n_dep_fail_t', msgKey: 'n_dep_fail_m' };
+      else n = { type: 'deposit_pend', titleKey: 'n_dep_pend_t', msgKey: 'n_dep_pend_m' };
+    } else if (type.indexOf('withdraw') !== -1 || title.indexOf('withdraw') !== -1) {
+      if (status.indexOf('success') !== -1) n = { type: 'withdraw_ok', titleKey: 'n_wd_ok_t', msgKey: 'n_wd_ok_m' };
+      else if (status.indexOf('fail') !== -1 || status.indexOf('cancel') !== -1) n = { type: 'withdraw_fail', titleKey: 'n_wd_fail_t', msgKey: 'n_wd_fail_m' };
+      else n = { type: 'withdraw_pend', titleKey: 'n_wd_pend_t', msgKey: 'n_wd_pend_m' };
+    } else if (type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1) {
+      n = { type: 'invest', titleKey: 'n_inv_t', msgKey: 'n_inv_m' };
+    } else if (type.indexOf('profit') !== -1 || title.indexOf('profit') !== -1 || title.indexOf('return') !== -1) {
+      n = { type: 'profit', titleKey: 'n_profit_t', msgKey: 'n_profit_m' };
+    } else if (type === 'promo' || title.indexOf('promo') !== -1) {
+      n = { type: 'promo', titleKey: 'n_promo_t', msgKey: 'n_promo_m' };
+    } else if (type.indexOf('signup') !== -1 || title.indexOf('signup') !== -1) {
+      n = { type: 'signup', titleKey: 'n_signup_t', msgKey: 'n_signup_m' };
+    }
+
+    if (!n) return null;
+    return {
+      id: id,
+      type: n.type,
+      titleKey: n.titleKey,
+      msgKey: n.msgKey,
+      amount: amount,
+      ts: ts
+    };
+  }
+
+  function buildList(txs) {
+    var list = baseSystemNotifs().slice();
+    (txs || []).forEach(function (tx) {
+      var n = notifFromTx(tx);
+      if (n) list.push(n);
+    });
+    list.sort(function (a, b) { return b.ts - a.ts; });
+    notifications = list;
+    render();
+  }
+
+  function filtered() {
+    return notifications.filter(function (n) {
+      if (currentFilter === 'all') return true;
+      return categoryOf(n.type) === currentFilter;
+    });
+  }
+
+  function unreadCount() {
+    var c = 0;
+    notifications.forEach(function (n) {
+      if (!readMap[n.id]) c++;
+    });
+    return c;
+  }
+
+  function render() {
+    var box = document.getElementById('list');
+    var rows = filtered();
+    var unread = unreadCount();
+    document.getElementById('unreadPill').textContent = unread + ' ' + t('unread');
+
+    if (!rows.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          '<div class="empty-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>' +
+          '<div style="font-weight:800;color:#e5e7eb;margin-bottom:6px">' + t('emptyTitle') + '</div>' +
+          t('emptyText') +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    rows.forEach(function (n) {
+      var unreadItem = !readMap[n.id];
+      var ic = svgFor(n.type);
+      var title = t(n.titleKey);
+      var msg = n.amount != null ? fill(t(n.msgKey), n.amount) : t(n.msgKey);
+      html +=
+        '<div class="item' + (unreadItem ? ' unread' : '') + '" onclick="openNotif(\'' + n.id + '\')">' +
+          '<div class="dot"></div>' +
+          '<div class="ico ' + ic.c + '">' + ic.s + '</div>' +
+          '<div class="body">' +
+            '<div class="title-row">' +
+              '<div class="title">' + title + '</div>' +
+              '<div class="time">' + timeAgo(n.ts) + '</div>' +
+            '</div>' +
+            '<div class="msg">' + msg + '</div>' +
+          '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function openNotif(id) {
+    readMap[id] = true;
+    saveReadMap();
+    render();
+  }
+
+  function markAllRead() {
+    notifications.forEach(function (n) { readMap[n.id] = true; });
+    saveReadMap();
+    render();
+  }
+
+  function setFilter(btn) {
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter') || 'all';
+    render();
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.title = t('title') + ' – Digital Affiliate';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    render();
+  }
+
+  async function loadFromServer() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      if (!auth.data.user) {
+        buildList([]);
+        return;
+      }
+      var res = await supabaseClient
+        .from('transactions')
+        .select('*')
+        .eq('user_id', auth.data.user.id)
+        .order('created_at', { ascending: false })
+        .limit(40);
+      buildList(res.data || []);
+    } catch (e) {
+      console.error(e);
+      var cached = localStorage.getItem('userTransactions');
+      if (cached) {
+        try { buildList(JSON.parse(cached) || []); }
+        catch (err) { buildList([]); }
+      } else {
+        buildList([]);
+      }
+    }
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  window.setFilter = setFilter;
+  window.markAllRead = markAllRead;
+  window.openNotif = openNotif;
+
+  loadReadMap();
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+
+  // Instant from cache, then refresh
+  try {
+    var cachedTx = localStorage.getItem('userTransactions');
+    if (cachedTx) buildList(JSON.parse(cachedTx) || []);
+    else buildList([]);
+  } catch (e) {
+    buildList([]);
+  }
+  loadFromServer();
+</script>
+</body>
+</html>

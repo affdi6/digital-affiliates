@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Withdraw – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse at 15% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 90% 80%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+    }
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lang-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .lang-label{font-size:11px;color:#9ca3af;font-weight:500}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+    .wrap{max-width:440px;margin:0 auto;padding:16px 16px 20px}
+
+    .lock-card{
+      display:none;margin-top:24px;text-align:center;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:20px;padding:32px 22px;
+    }
+    .lock-card.show{display:block}
+    .lock-ico{
+      width:72px;height:72px;border-radius:50%;margin:0 auto 16px;
+      background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);
+      display:flex;align-items:center;justify-content:center;color:#fbbf24;
+    }
+    .lock-ico svg{width:32px;height:32px}
+    .lock-title{font-size:18px;font-weight:800;color:#f3f4f6;margin-bottom:8px}
+    .lock-text{font-size:13.5px;color:#9ca3af;line-height:1.55;margin-bottom:18px}
+    .lock-bal{background:#0d1117;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:18px}
+    .lock-bal .l{font-size:11px;color:#9ca3af;margin-bottom:4px}
+    .lock-bal .v{font-size:22px;font-weight:800;color:#fbbf24}
+    .need{font-size:12.5px;color:#f87171;font-weight:600;margin-bottom:16px;line-height:1.4}
+    .btn-gold{
+      display:inline-flex;align-items:center;justify-content:center;width:100%;
+      border:none;border-radius:14px;padding:14px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111;
+      font-family:inherit;font-size:14px;font-weight:800;text-decoration:none;cursor:pointer;
+    }
+
+    .open-area{display:none}
+    .open-area.show{display:block}
+
+    .bal-pill{
+      background:linear-gradient(135deg,rgba(251,191,36,0.18),rgba(245,158,11,0.06));
+      border:1px solid rgba(251,191,36,0.35);border-radius:16px;padding:16px;margin-bottom:18px;
+    }
+    .bal-pill .l{font-size:12px;color:#9ca3af}
+    .bal-pill .v{font-size:20px;font-weight:800;color:#fbbf24}
+
+    .section-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:0.8px;
+      text-transform:uppercase;margin-bottom:10px;line-height:1.35;
+    }
+
+    .methods{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .method{
+      background:rgba(22,27,34,0.95);border:1.5px solid #30363d;border-radius:14px;
+      padding:14px 10px;text-align:center;cursor:pointer;transition:all .15s;min-height:96px;
+    }
+    .method.active{
+      border-color:rgba(251,191,36,0.65);
+      background:rgba(251,191,36,0.1);
+      box-shadow:0 0 0 1px rgba(251,191,36,0.25);
+    }
+    .method .ico{
+      width:40px;height:40px;border-radius:12px;margin:0 auto 8px;
+      display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+    }
+    .method .name{font-size:12.5px;font-weight:700;color:#e5e7eb;line-height:1.25}
+    .method .sub{font-size:10px;color:#6b7280;margin-top:3px;line-height:1.25}
+    .ico.btc{background:rgba(247,147,26,0.2);color:#f7931a}
+    .ico.pp{background:rgba(0,112,186,0.2);color:#60a5fa}
+    .ico.ca{background:rgba(0,209,106,0.15);color:#4ade80}
+    .ico.bank{background:rgba(124,58,237,0.2);color:#a78bfa}
+    .ico.usdt{background:rgba(38,161,123,0.2);color:#34d399}
+    .ico.wise{background:rgba(159,226,190,0.15);color:#86efac}
+
+    .details-card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:16px;
+      padding:16px;margin-bottom:14px;
+    }
+    .details-card label{display:block;font-size:12px;color:#9ca3af;font-weight:600;margin:0 0 6px;line-height:1.35}
+    .details-card label:not(:first-of-type){margin-top:12px}
+    .details-card input,.details-card select{
+      width:100%;background:#0d1117;border:1px solid #30363d;border-radius:12px;
+      padding:12px 14px;color:#f3f4f6;font-family:inherit;font-size:14px;outline:none;
+    }
+    .details-hint{font-size:11px;color:#6b7280;margin-top:8px;line-height:1.45}
+
+    .amount-card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:16px;
+      padding:16px;margin-bottom:14px;
+    }
+    .amount-card > label{display:block;font-size:12px;color:#9ca3af;font-weight:600;margin-bottom:8px;line-height:1.4}
+    .amount-row{
+      display:flex;align-items:center;gap:8px;
+      background:#0d1117;border:1px solid #30363d;border-radius:12px;padding:4px 12px;
+    }
+    .amount-row span{font-size:18px;font-weight:800;color:#fbbf24}
+    .amount-row input{
+      flex:1;border:none;background:transparent;outline:none;
+      color:#f3f4f6;font-family:inherit;font-size:22px;font-weight:800;padding:12px 0;min-width:0;
+    }
+    .quick{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+    .quick button{
+      border:1px solid #30363d;background:#1c2128;color:#9ca3af;border-radius:20px;
+      padding:7px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+    }
+
+    .fee-box{
+      background:#0d1117;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:14px;
+    }
+    .fee-row{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:10px;
+      padding:6px 0;font-size:13px;
+    }
+    .fee-row .l{color:#9ca3af;line-height:1.35;flex:1;min-width:0}
+    .fee-row .r{font-weight:700;color:#e5e7eb;flex-shrink:0}
+    .fee-row.fee .r{color:#fbbf24}
+    .fee-row.receive .r{color:#22c55e;font-size:15px;font-weight:800}
+
+    .err{
+      display:none;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);
+      color:#f87171;border-radius:12px;padding:12px 14px;font-size:12.5px;font-weight:600;
+      margin-bottom:14px;line-height:1.4;
+    }
+    .err.show{display:block}
+
+    .continue{
+      width:100%;border:none;border-radius:14px;padding:15px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111;
+      font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;line-height:1.3;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:52px;max-width:72px;text-decoration:none;text-align:center;
+    }
+    .nav-btn span{line-height:1.15}
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px;flex-shrink:0}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Withdraw</div>
+    </div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="language">Language</span>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="lock-card" id="lockCard">
+      <div class="lock-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <div class="lock-title" data-i18n="lockedTitle">Withdraw locked</div>
+      <div class="lock-text" data-i18n="lockedText">
+        You need at least $300.00 in your Main Wallet before this feature unlocks.
+      </div>
+      <div class="lock-bal">
+        <div class="l" data-i18n="yourMain">Your Main Wallet</div>
+        <div class="v" id="lockBal">$0.00</div>
+      </div>
+      <div class="need" id="needText">You still need $300.00</div>
+      <a class="btn-gold" href="deposit.html" data-i18n="depositNow">Deposit now</a>
+    </div>
+
+    <div class="open-area" id="openArea">
+      <div class="bal-pill">
+        <div class="l" data-i18n="available">Available (Main Wallet)</div>
+        <div class="v" id="availBal">$0.00</div>
+      </div>
+
+      <div class="section-title" data-i18n="chooseMethod">Where should we send your money?</div>
+      <div class="methods">
+        <div class="method active" data-method="bitcoin" onclick="pickMethod(this)">
+          <div class="ico btc">₿</div>
+          <div class="name" data-i18n="mBitcoin">Bitcoin</div>
+          <div class="sub" data-i18n="mBitcoinSub">BTC address</div>
+        </div>
+        <div class="method" data-method="paypal" onclick="pickMethod(this)">
+          <div class="ico pp">P</div>
+          <div class="name" data-i18n="mPaypal">PayPal</div>
+          <div class="sub" data-i18n="mPaypalSub">Email</div>
+        </div>
+        <div class="method" data-method="cashapp" onclick="pickMethod(this)">
+          <div class="ico ca">$</div>
+          <div class="name" data-i18n="mCashapp">Cash App</div>
+          <div class="sub" data-i18n="mCashappSub">$Cashtag</div>
+        </div>
+        <div class="method" data-method="bank" onclick="pickMethod(this)">
+          <div class="ico bank">B</div>
+          <div class="name" data-i18n="mBank">Bank</div>
+          <div class="sub" data-i18n="mBankSub">Transfer</div>
+        </div>
+        <div class="method" data-method="usdt" onclick="pickMethod(this)">
+          <div class="ico usdt">T</div>
+          <div class="name" data-i18n="mUsdt">USDT</div>
+          <div class="sub" data-i18n="mUsdtSub">Crypto</div>
+        </div>
+        <div class="method" data-method="wise" onclick="pickMethod(this)">
+          <div class="ico wise">W</div>
+          <div class="name" data-i18n="mWise">Wise</div>
+          <div class="sub" data-i18n="mWiseSub">Email / IBAN</div>
+        </div>
+      </div>
+
+      <div class="details-card" id="detailsCard"></div>
+
+      <div class="amount-card">
+        <label data-i18n="amount">How much do you want to withdraw? (min $800)</label>
+        <div class="amount-row">
+          <span>$</span>
+          <input type="number" id="amountInput" min="800" step="0.01" placeholder="800.00" inputmode="decimal">
+        </div>
+        <div class="quick">
+          <button type="button" onclick="setAmt(800)">$800</button>
+          <button type="button" onclick="setAmt(1000)">$1,000</button>
+          <button type="button" onclick="setAmt(1500)">$1,500</button>
+          <button type="button" onclick="setAmt(2000)">$2,000</button>
+          <button type="button" onclick="setMax()" data-i18n="max">MAX</button>
+        </div>
+      </div>
+
+      <div class="fee-box">
+        <div class="fee-row receive">
+          <span class="l" data-i18n="youGet">You receive (full amount)</span>
+          <span class="r" id="feeReceive">$0.00</span>
+        </div>
+        <div class="fee-row fee">
+          <span class="l" data-i18n="feeLabel">Transaction fee (you pay us)</span>
+          <span class="r" id="feeValue">$0.00</span>
+        </div>
+      </div>
+
+      <div class="err" id="errBox"></div>
+
+      <button class="continue" type="button" onclick="goConfirm()" data-i18n="continue">
+        Continue to confirmation
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="withdraw.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <span data-i18n="navWithdraw">Withdraw</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var UNLOCK_MAIN = 300;
+  var MIN_WITHDRAW = 800;
+  var FEE_RATE = 0.16875;
+
+  var mainBalance = 0;
+  var selectedMethod = 'bitcoin';
+
+  var translations = {
+    en: {
+      language: 'Language',
+      title: 'Withdraw',
+      lockedTitle: 'Withdraw locked',
+      lockedText: 'You need at least $300.00 in your Main Wallet before this feature unlocks.',
+      yourMain: 'Your Main Wallet',
+      stillNeed: 'You still need',
+      depositNow: 'Deposit now',
+      available: 'Available (Main Wallet)',
+      chooseMethod: 'Where should we send your money?',
+      amount: 'How much do you want to withdraw? (min $800)',
+      max: 'MAX',
+      youGet: 'You receive (full amount)',
+      feeLabel: 'Transaction fee (you pay us)',
+      continue: 'Continue to confirmation',
+      errAmount: 'Enter a valid amount',
+      errBalance: 'Cannot withdraw more than your Main balance',
+      errMin: 'Minimum withdrawal is $800.00',
+      errFields: 'Please fill all required details',
+      payoutDetails: 'Your payout details',
+      detailsHint: 'This is where you receive the full withdrawal amount.',
+      mBitcoin: 'Bitcoin',
+      mBitcoinSub: 'BTC address',
+      mPaypal: 'PayPal',
+      mPaypalSub: 'Email',
+      mCashapp: 'Cash App',
+      mCashappSub: '$Cashtag',
+      mBank: 'Bank',
+      mBankSub: 'Transfer',
+      mUsdt: 'USDT',
+      mUsdtSub: 'Crypto',
+      mWise: 'Wise',
+      mWiseSub: 'Email / IBAN',
+      nameBitcoin: 'Bitcoin',
+      namePaypal: 'PayPal',
+      nameCashapp: 'Cash App',
+      nameBank: 'Bank Transfer',
+      nameUsdt: 'USDT',
+      nameWise: 'Wise',
+      f_btc_address: 'Your Bitcoin address',
+      p_btc_address: 'bc1... or 1...',
+      f_paypal_email: 'PayPal email',
+      p_paypal_email: 'you@email.com',
+      f_cashtag: 'Cash App $Cashtag',
+      p_cashtag: '$YourTag',
+      f_cashapp_name: 'Full name on Cash App',
+      p_cashapp_name: 'John Doe',
+      f_bank_name: 'Bank name',
+      p_bank_name: 'e.g. Chase, GTBank',
+      f_account_name: 'Account name',
+      p_account_name: 'Full name on account',
+      f_account_number: 'Account number / IBAN',
+      p_account_number: 'Account number',
+      f_routing: 'Routing / Sort code (optional)',
+      p_routing: 'Optional',
+      f_usdt_network: 'Network',
+      f_usdt_address: 'Your USDT address',
+      p_usdt_address: 'Wallet address',
+      f_wise_email: 'Wise email',
+      p_wise_email: 'you@email.com',
+      f_wise_name: 'Account holder name',
+      p_wise_name: 'Full name',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navWithdraw: 'Withdraw',
+      navSettings: 'Settings'
+    },
+    de: {
+      language: 'Sprache',
+      title: 'Abheben',
+      lockedTitle: 'Abhebung gesperrt',
+      lockedText: 'Sie benötigen mindestens $300,00 in Ihrem Hauptguthaben, bevor diese Funktion freigeschaltet wird.',
+      yourMain: 'Ihr Hauptguthaben',
+      stillNeed: 'Sie benötigen noch',
+      depositNow: 'Jetzt einzahlen',
+      available: 'Verfügbar (Hauptguthaben)',
+      chooseMethod: 'Wohin sollen wir Ihr Geld senden?',
+      amount: 'Wie viel möchten Sie abheben? (min. $800)',
+      max: 'MAX',
+      youGet: 'Sie erhalten (voller Betrag)',
+      feeLabel: 'Transaktionsgebühr (zahlen Sie an uns)',
+      continue: 'Weiter zur Bestätigung',
+      errAmount: 'Gültigen Betrag eingeben',
+      errBalance: 'Kann nicht mehr als das Hauptguthaben abheben',
+      errMin: 'Mindestabhebung beträgt $800,00',
+      errFields: 'Bitte alle erforderlichen Angaben ausfüllen',
+      payoutDetails: 'Ihre Auszahlungsdaten',
+      detailsHint: 'Hier erhalten Sie den vollen Abhebungsbetrag.',
+      mBitcoin: 'Bitcoin',
+      mBitcoinSub: 'BTC-Adresse',
+      mPaypal: 'PayPal',
+      mPaypalSub: 'E-Mail',
+      mCashapp: 'Cash App',
+      mCashappSub: '$Cashtag',
+      mBank: 'Bank',
+      mBankSub: 'Überweisung',
+      mUsdt: 'USDT',
+      mUsdtSub: 'Krypto',
+      mWise: 'Wise',
+      mWiseSub: 'E-Mail / IBAN',
+      nameBitcoin: 'Bitcoin',
+      namePaypal: 'PayPal',
+      nameCashapp: 'Cash App',
+      nameBank: 'Banküberweisung',
+      nameUsdt: 'USDT',
+      nameWise: 'Wise',
+      f_btc_address: 'Ihre Bitcoin-Adresse',
+      p_btc_address: 'bc1... oder 1...',
+      f_paypal_email: 'PayPal-E-Mail',
+      p_paypal_email: 'sie@email.com',
+      f_cashtag: 'Cash App $Cashtag',
+      p_cashtag: '$IhrTag',
+      f_cashapp_name: 'Vollständiger Name bei Cash App',
+      p_cashapp_name: 'Max Mustermann',
+      f_bank_name: 'Bankname',
+      p_bank_name: 'z. B. Deutsche Bank',
+      f_account_name: 'Kontoinhaber',
+      p_account_name: 'Vollständiger Name',
+      f_account_number: 'Kontonummer / IBAN',
+      p_account_number: 'Kontonummer',
+      f_routing: 'Routing- / Sortiercode (optional)',
+      p_routing: 'Optional',
+      f_usdt_network: 'Netzwerk',
+      f_usdt_address: 'Ihre USDT-Adresse',
+      p_usdt_address: 'Wallet-Adresse',
+      f_wise_email: 'Wise-E-Mail',
+      p_wise_email: 'sie@email.com',
+      f_wise_name: 'Kontoinhaber',
+      p_wise_name: 'Vollständiger Name',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navWithdraw: 'Abheben',
+      navSettings: 'Einstellungen'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return (lang === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function methodFields() {
+    return {
+      bitcoin: [
+        { key: 'btc_address', label: t('f_btc_address'), placeholder: t('p_btc_address') }
+      ],
+      paypal: [
+        { key: 'paypal_email', label: t('f_paypal_email'), placeholder: t('p_paypal_email'), type: 'email' }
+      ],
+      cashapp: [
+        { key: 'cashtag', label: t('f_cashtag'), placeholder: t('p_cashtag') },
+        { key: 'cashapp_name', label: t('f_cashapp_name'), placeholder: t('p_cashapp_name') }
+      ],
+      bank: [
+        { key: 'bank_name', label: t('f_bank_name'), placeholder: t('p_bank_name') },
+        { key: 'account_name', label: t('f_account_name'), placeholder: t('p_account_name') },
+        { key: 'account_number', label: t('f_account_number'), placeholder: t('p_account_number') },
+        { key: 'routing', label: t('f_routing'), placeholder: t('p_routing') }
+      ],
+      usdt: [
+        { key: 'usdt_network', label: t('f_usdt_network'), type: 'select', options: ['TRC20', 'ERC20', 'BEP20'] },
+        { key: 'usdt_address', label: t('f_usdt_address'), placeholder: t('p_usdt_address') }
+      ],
+      wise: [
+        { key: 'wise_email', label: t('f_wise_email'), placeholder: t('p_wise_email'), type: 'email' },
+        { key: 'wise_name', label: t('f_wise_name'), placeholder: t('p_wise_name') }
+      ]
+    };
+  }
+
+  function methodName(key) {
+    var map = {
+      bitcoin: t('nameBitcoin'),
+      paypal: t('namePaypal'),
+      cashapp: t('nameCashapp'),
+      bank: t('nameBank'),
+      usdt: t('nameUsdt'),
+      wise: t('nameWise')
+    };
+    return map[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.title = t('title') + ' – Digital Affiliate';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    renderDetails();
+    updateFeeUI();
+    updateLockText();
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  function formatMoney(n) {
+    n = Number(n);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function calcFee(amount) {
+    amount = Number(amount) || 0;
+    if (amount < MIN_WITHDRAW) return 0;
+    return Math.round(amount * FEE_RATE * 100) / 100;
+  }
+
+  function clampAmount(amount) {
+    amount = Number(amount) || 0;
+    if (amount < 0) amount = 0;
+    if (amount > mainBalance) amount = mainBalance;
+    return amount;
+  }
+
+  function updateFeeUI() {
+    var el = document.getElementById('amountInput');
+    if (!el) return;
+    var amount = parseFloat(el.value) || 0;
+    amount = clampAmount(amount);
+    if (parseFloat(el.value) > mainBalance) {
+      el.value = mainBalance > 0 ? String(mainBalance) : '';
+      amount = mainBalance;
+    }
+    var fee = calcFee(amount);
+    document.getElementById('feeReceive').textContent = formatMoney(amount);
+    document.getElementById('feeValue').textContent = formatMoney(fee);
+  }
+
+  function updateLockText() {
+    var need = Math.max(0, UNLOCK_MAIN - mainBalance);
+    var el = document.getElementById('needText');
+    if (need > 0) {
+      el.textContent = t('stillNeed') + ' ' + formatMoney(need);
+      el.style.display = 'block';
+    } else {
+      el.style.display = 'none';
+    }
+  }
+
+  function showLocked() {
+    document.getElementById('lockCard').classList.add('show');
+    document.getElementById('openArea').classList.remove('show');
+    document.getElementById('lockBal').textContent = formatMoney(mainBalance);
+    updateLockText();
+  }
+
+  function showOpen() {
+    document.getElementById('lockCard').classList.remove('show');
+    document.getElementById('openArea').classList.add('show');
+    document.getElementById('availBal').textContent = formatMoney(mainBalance);
+  }
+
+  function applyBalance(bal) {
+    mainBalance = Number(bal) || 0;
+    localStorage.setItem('userMainWallet', String(mainBalance));
+
+    var inp = document.getElementById('amountInput');
+    if (inp) {
+      inp.max = mainBalance;
+      var cur = parseFloat(inp.value);
+      if (!isNaN(cur) && cur > mainBalance) {
+        inp.value = mainBalance > 0 ? String(mainBalance) : '';
+      }
+    }
+
+    if (mainBalance >= UNLOCK_MAIN) showOpen();
+    else showLocked();
+    updateFeeUI();
+  }
+
+  (function () {
+    var cached = localStorage.getItem('userMainWallet');
+    if (cached !== null && cached !== undefined && cached !== '') {
+      applyBalance(cached);
+    } else {
+      showLocked();
+    }
+  })();
+
+  async function syncBalance() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      if (!auth.data.user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      var res = await supabaseClient
+        .from('profiles')
+        .select('main_wallet')
+        .eq('id', auth.data.user.id)
+        .single();
+      if (res.data) applyBalance(res.data.main_wallet);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function renderDetails() {
+    var fields = methodFields()[selectedMethod] || [];
+    var html = '<div class="section-title" style="margin-bottom:12px">' + t('payoutDetails') + '</div>';
+    fields.forEach(function (f) {
+      html += '<label for="f_' + f.key + '">' + f.label + '</label>';
+      if (f.type === 'select') {
+        html += '<select id="f_' + f.key + '">';
+        (f.options || []).forEach(function (o) {
+          html += '<option value="' + o + '">' + o + '</option>';
+        });
+        html += '</select>';
+      } else {
+        html +=
+          '<input id="f_' + f.key + '" type="' + (f.type || 'text') +
+          '" placeholder="' + (f.placeholder || '') + '" autocomplete="off">';
+      }
+    });
+    html += '<div class="details-hint">' + t('detailsHint') + '</div>';
+    document.getElementById('detailsCard').innerHTML = html;
+  }
+
+  function pickMethod(el) {
+    document.querySelectorAll('.method').forEach(function (m) {
+      m.classList.remove('active');
+    });
+    el.classList.add('active');
+    selectedMethod = el.getAttribute('data-method') || 'bitcoin';
+    renderDetails();
+    hideErr();
+  }
+
+  function setAmt(n) {
+    n = clampAmount(Number(n) || 0);
+    document.getElementById('amountInput').value = n > 0 ? String(n) : '';
+    updateFeeUI();
+    hideErr();
+  }
+
+  function setMax() {
+    document.getElementById('amountInput').value =
+      mainBalance > 0 ? String(mainBalance) : '';
+    updateFeeUI();
+    hideErr();
+  }
+
+  document.getElementById('amountInput').addEventListener('input', function () {
+    var el = this;
+    var amount = parseFloat(el.value);
+    if (!isNaN(amount) && amount > mainBalance) {
+      el.value = mainBalance > 0 ? String(mainBalance) : '';
+    }
+    updateFeeUI();
+    hideErr();
+  });
+
+  function hideErr() {
+    document.getElementById('errBox').classList.remove('show');
+  }
+
+  function showErr(msg) {
+    var box = document.getElementById('errBox');
+    box.textContent = msg;
+    box.classList.add('show');
+  }
+
+  function collectDetails() {
+    var fields = methodFields()[selectedMethod] || [];
+    var data = {};
+    for (var i = 0; i < fields.length; i++) {
+      var f = fields[i];
+      var el = document.getElementById('f_' + f.key);
+      var val = el ? String(el.value || '').trim() : '';
+      if (!val && f.key !== 'routing') return null;
+      data[f.key] = val;
+    }
+    return data;
+  }
+
+  function goConfirm() {
+    var amount = parseFloat(document.getElementById('amountInput').value);
+    amount = clampAmount(amount);
+
+    if (isNaN(amount) || amount <= 0) {
+      showErr(t('errAmount'));
+      return;
+    }
+    if (amount < MIN_WITHDRAW) {
+      showErr(t('errMin'));
+      return;
+    }
+    if (amount > mainBalance) {
+      showErr(t('errBalance'));
+      return;
+    }
+
+    var details = collectDetails();
+    if (!details) {
+      showErr(t('errFields'));
+      return;
+    }
+
+    var fee = calcFee(amount);
+
+    localStorage.setItem(
+      'withdrawDraft',
+      JSON.stringify({
+        method: selectedMethod,
+        methodName: methodName(selectedMethod),
+        details: details,
+        amount: amount,
+        fee: fee,
+        receive: amount,
+        main_before: mainBalance
+      })
+    );
+
+    window.location.href = 'withdraw-confirm.html';
+  }
+
+  window.pickMethod = pickMethod;
+  window.setAmt = setAmt;
+  window.setMax = setMax;
+  window.goConfirm = goConfirm;
+
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+  renderDetails();
+  updateFeeUI();
+  syncBalance();
+</script>
+</body>
+</html>

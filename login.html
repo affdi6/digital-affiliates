@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Digital Affiliate – Login</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      overflow-x: hidden;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: #0b0e14;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      color: #e5e7eb;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .top-bar {
+      background: #161b22;
+      padding: 12px 16px;
+      padding-top: max(11px, env(safe-area-inset-top));
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #21262d;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .lang-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #9ca3af;
+    }
+
+    .lang-label svg {
+      width: 14px;
+      height: 14px;
+      opacity: 0.9;
+    }
+
+    .lang-select {
+      background: #0d1117;
+      border: 1px solid #30363d;
+      color: #e5e7eb;
+      padding: 6px 28px 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: inherit;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 9px center;
+      transition: border-color 0.2s;
+    }
+
+    .lang-select:focus {
+      border-color: #fbbf24;
+    }
+
+    .main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+      padding-bottom: max(40px, env(safe-area-inset-bottom) + 90px);
+      position: relative;
+    }
+
+    .main::before {
+      content: '';
+      position: fixed;
+      width: 340px;
+      height: 340px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.12) 0%, transparent 70%);
+      top: 40%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .main::after {
+      content: '';
+      position: fixed;
+      width: 220px;
+      height: 220px;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.1) 0%, transparent 70%);
+      bottom: 12%;
+      right: 8%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .login-card {
+      background: rgba(22, 27, 34, 0.95);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid #30363d;
+      border-radius: 20px;
+      padding: 30px 22px 26px;
+      width: 100%;
+      max-width: 400px;
+      box-shadow:
+        0 24px 48px -12px rgba(0, 0, 0, 0.6),
+        0 0 0 1px rgba(251, 191, 36, 0.04);
+      position: relative;
+      z-index: 2;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #fbbf24, #f59e0b, #d97706);
+      border-radius: 20px 20px 0 0;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      background: #0d1117;
+      border: 1.5px solid #30363d;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 22px;
+      position: relative;
+    }
+
+    .logo span {
+      font-weight: 800;
+      font-size: 13px;
+      letter-spacing: -0.3px;
+      color: #fff;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 11px;
+      height: 11px;
+      background:#f59e0b;
+      border-radius: 50%;
+    }
+
+    .welcome {
+      font-size: 24px;
+      font-weight: 800;
+      color: #f3f4f6;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.2;
+      letter-spacing: -0.3px;
+    }
+
+    .welcome .wave {
+      font-size: 22px;
+      display: inline-block;
+      animation: wave 1.8s infinite;
+      transform-origin: 70% 70%;
+    }
+
+    @keyframes wave {
+      0%, 60%, 100% { transform: rotate(0deg); }
+      10%, 30% { transform: rotate(14deg); }
+      20% { transform: rotate(-8deg); }
+      40% { transform: rotate(-4deg); }
+      50% { transform: rotate(10deg); }
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 26px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+
+    .input-group {
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 15px 46px 15px 16px;
+      font-size: 15px;
+      color: #e5e7eb;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      font-family: inherit;
+      font-weight: 500;
+    }
+
+    .input-group input::placeholder {
+      color: #6b7280;
+      font-weight: 500;
+    }
+
+    .input-group input:focus {
+      border-color: #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.15);
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #6b7280;
+      pointer-events: none;
+      display: flex;
+    }
+
+    .input-icon.eye {
+      pointer-events: auto;
+      cursor: pointer;
+      padding: 6px;
+      margin-right: -6px;
+    }
+
+    .options-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 12px 0 22px;
+      font-size: 13px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      color: #d1d5db;
+      user-select: none;
+      font-weight: 500;
+    }
+
+    .remember input {
+      width: 17px;
+      height: 17px;
+      accent-color: #fbbf24;
+      cursor: pointer;
+    }
+
+    .forgot {
+      color: #9ca3af;
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s;
+    }
+
+    .forgot:hover {
+      color: #fbbf24;
+    }
+
+    .login-btn {
+      font-family: inherit;
+      width: 100%;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+      color: #111;
+      border: none;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+      -webkit-appearance: none;
+    }
+
+    .login-btn:active {
+      transform: scale(0.98);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .signup-text {
+      text-align: center;
+      margin-top: 24px;
+      font-size: 13px;
+      color: #9ca3af;
+      font-weight: 500;
+    }
+
+    .signup-text a {
+      color: #fbbf24;
+      font-weight: 700;
+      text-decoration: none;
+      margin-left: 4px;
+    }
+
+    .signup-text a:hover {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .terms {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 10.5px;
+      color: #6b7280;
+      line-height: 1.55;
+    }
+
+    .terms a {
+      color: #fbbf24;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .error-msg {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 13px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      display: none;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .error-msg.show {
+      display: block;
+    }
+
+    .chat-btn {
+      position: fixed;
+      bottom: max(20px, env(safe-area-inset-bottom) + 12px);
+      right: 16px;
+      width: 52px;
+      height: 52px;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
+      z-index: 100;
+      border: none;
+      transition: transform 0.2s;
+    }
+
+    .chat-btn:active {
+      transform: scale(0.93);
+    }
+
+    .chat-btn svg {
+      width: 22px;
+      height: 22px;
+      color: white;
+    }
+
+    .chat-dot {
+      position: absolute;
+      bottom: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      background: #22c55e;
+      border: 2px solid #0b0e14;
+      border-radius: 50%;
+    }
+
+    .chat-panel {
+      position: fixed;
+      bottom: max(86px, env(safe-area-inset-bottom) + 74px);
+      right: 14px;
+      left: 14px;
+      max-width: 360px;
+      margin-left: auto;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 18px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      transform: translateY(24px) scale(0.96);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      z-index: 99;
+    }
+
+    .chat-panel.open {
+      transform: translateY(0) scale(1);
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .chat-header {
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .chat-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: white;
+    }
+
+    .chat-close {
+      background: transparent;
+      border: none;
+      color: white;
+      cursor: pointer;
+      font-size: 22px;
+      line-height: 1;
+      opacity: 0.9;
+      padding: 4px 6px;
+      font-family: inherit;
+    }
+
+    .chat-body {
+      padding: 16px;
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .msg {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+
+    .msg.bot {
+      background: #21262d;
+      color: #e5e7eb;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      background: #3b82f6;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-footer {
+      padding: 12px;
+      border-top: 1px solid #30363d;
+      display: flex;
+      gap: 8px;
+    }
+
+    .chat-footer input {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 11px 14px;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      -webkit-appearance: none;
+      font-family: inherit;
+    }
+
+    .chat-footer input:focus {
+      border-color: #3b82f6;
+    }
+
+    .chat-send {
+      background: #3b82f6;
+      border: none;
+      width: 42px;
+      border-radius: 12px;
+      color: white;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 360px) {
+      .login-card {
+        padding: 26px 18px 22px;
+      }
+      .welcome {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="main">
+    <div class="login-card">
+      <div class="logo">
+        <span>DA</span>
+      </div>
+
+      <h1 class="welcome">
+        <span class="wave">👋</span>
+        <span data-i18n="welcome">Welcome Back!</span>
+      </h1>
+      <p class="subtitle" data-i18n="subtitle">Sign in to continue to your dashboard</p>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <input type="email" id="email" placeholder="Email Address" required autocomplete="username" data-i18n-placeholder="emailPlaceholder" />
+          <span class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+              <circle cx="12" cy="7" r="4"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="input-group">
+          <input type="password" id="password" placeholder="Password" required autocomplete="current-password" data-i18n-placeholder="passwordPlaceholder" />
+          <span class="input-icon eye" onclick="togglePassword()">
+            <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
+          </span>
+        </div>
+
+        <div class="options-row">
+          <label class="remember">
+            <input type="checkbox" id="remember" />
+            <span data-i18n="remember">Remember me</span>
+          </label>
+          <a href="forgot.html" class="forgot" data-i18n="forgot">Forgot Password</a>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn" data-i18n="loginBtn">Account Login</button>
+      </form>
+
+      <p class="signup-text">
+        <span data-i18n="noAccount">Don't have an account?</span>
+        <a href="signup.html" data-i18n="signup">Signup for free</a>
+      </p>
+
+      <p class="terms">
+        <span data-i18n="terms1">By clicking Login, you agree to our</span>
+        <a href="#" data-i18n="terms">Terms & Condition</a>
+        <span data-i18n="and">and</span>
+        <a href="#" data-i18n="privacy">Privacy Policy</a>.
+      </p>
+    </div>
+  </div>
+
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const translations = {
+    en: {
+      language: "LANGUAGE",
+      welcome: "Welcome Back!",
+      subtitle: "Sign in to continue to your dashboard",
+      emailPlaceholder: "Email Address",
+      passwordPlaceholder: "Password",
+      remember: "Remember me",
+      forgot: "Forgot Password",
+      loginBtn: "Account Login",
+      noAccount: "Don't have an account?",
+      signup: "Signup for free",
+      terms1: "By clicking Login, you agree to our",
+      terms: "Terms & Condition",
+      and: "and",
+      privacy: "Privacy Policy",
+      supportChat: "Support Chat",
+      invalid: "Invalid email or password",
+      noAccountError: "No account found with this email. Please sign up first.",
+      loggingIn: "Logging in..."
+    },
+    de: {
+      language: "SPRACHE",
+      welcome: "Willkommen zurück!",
+      subtitle: "Melden Sie sich an, um zum Dashboard zu gelangen",
+      emailPlaceholder: "E-Mail-Adresse",
+      passwordPlaceholder: "Passwort",
+      remember: "Angemeldet bleiben",
+      forgot: "Passwort vergessen",
+      loginBtn: "Anmelden",
+      noAccount: "Noch kein Konto?",
+      signup: "Kostenlos registrieren",
+      terms1: "Mit dem Login akzeptieren Sie unsere",
+      terms: "Nutzungsbedingungen",
+      and: "und",
+      privacy: "Datenschutzrichtlinie",
+      supportChat: "Support-Chat",
+      invalid: "Ungültige E-Mail oder Passwort",
+      noAccountError: "Kein Konto mit dieser E-Mail gefunden. Bitte zuerst registrieren.",
+      loggingIn: "Anmelden..."
+    }
+  };
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    const t = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(el => {
+      const key = el.getAttribute('data-i18n');
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      if (t[key]) el.placeholder = t[key];
+    });
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = localStorage.getItem('lang') || 'en';
+  if (savedLang !== 'en' && savedLang !== 'de') savedLang = 'en';
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function togglePassword() {
+    const input = document.getElementById('password');
+    const icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`;
+    } else {
+      input.type = 'password';
+      icon.innerHTML = `<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+    }
+  }
+
+  function clearOldUserData() {
+    localStorage.removeItem('userReferralCode');
+    localStorage.removeItem('userSignupTxId');
+    localStorage.removeItem('userSignupTxDate');
+    localStorage.removeItem('userMainWallet');
+    localStorage.removeItem('userProfitWallet');
+    localStorage.removeItem('userTransactions');
+    localStorage.removeItem('resetEmail');
+    localStorage.removeItem('passwordResetVerified');
+    localStorage.removeItem('resetCodeTemp');
+    localStorage.removeItem('resetResendCount');
+    localStorage.removeItem('signupEmail');
+    localStorage.removeItem('tempVerificationCode');
+    localStorage.removeItem('resendCount');
+  }
+
+  (async function checkExistingSession() {
+    try {
+      const { data: { session } } = await supabaseClient.auth.getSession();
+      const remember = localStorage.getItem('rememberMe') === '1';
+
+      if (session && session.user && remember) {
+        window.location.replace('dashboard.html');
+        return;
+      }
+
+      if (session && !remember) {
+        try {
+          await supabaseClient.auth.signOut();
+        } catch (e) {}
+      }
+    } catch (e) {
+      // stay on login
+    }
+  })();
+
+  (function restoreRemember() {
+    const remembered = localStorage.getItem('rememberMe') === '1';
+    const savedEmail = localStorage.getItem('rememberedEmail') || '';
+    if (remembered) {
+      document.getElementById('remember').checked = true;
+      if (savedEmail) {
+        document.getElementById('email').value = savedEmail;
+      }
+    }
+  })();
+
+  document.getElementById('loginForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const password = document.getElementById('password').value;
+    const remember = document.getElementById('remember').checked;
+    const btn = document.getElementById('loginBtn');
+    const errorMsg = document.getElementById('errorMsg');
+    const lang = localStorage.getItem('lang') || 'en';
+    const t = translations[lang] || translations.en;
+
+    errorMsg.classList.remove('show');
+    btn.disabled = true;
+    btn.textContent = t.loggingIn || 'Logging in...';
+
+    try {
+      const { data, error } = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+
+      if (error) {
+        if (
+          error.message.toLowerCase().includes('invalid login credentials') ||
+          error.message.toLowerCase().includes('invalid')
+        ) {
+          errorMsg.textContent = t.invalid;
+        } else if (error.message.toLowerCase().includes('email not confirmed')) {
+          errorMsg.textContent = lang === 'de'
+            ? 'Bitte bestätigen Sie zuerst Ihre E-Mail.'
+            : 'Please verify your email first.';
+        } else {
+          errorMsg.textContent = error.message;
+        }
+        errorMsg.classList.add('show');
+        btn.disabled = false;
+        btn.textContent = t.loginBtn;
+        return;
+      }
+
+      const firstName = data.user?.user_metadata?.first_name || 'User';
+      localStorage.setItem('userFirstName', firstName);
+      localStorage.setItem('userEmail', data.user.email);
+      localStorage.setItem('userId', data.user.id);
+
+      if (remember) {
+        localStorage.setItem('rememberMe', '1');
+        localStorage.setItem('rememberedEmail', email);
+      } else {
+        localStorage.removeItem('rememberMe');
+        localStorage.removeItem('rememberedEmail');
+      }
+
+      clearOldUserData();
+      window.location.replace('dashboard.html');
+
+    } catch (err) {
+      console.error(err);
+      errorMsg.textContent = t.invalid;
+      errorMsg.classList.add('show');
+      btn.disabled = false;
+      btn.textContent = t.loginBtn;
+    }
+  });
+
+  function toggleChat() {
+    document.getElementById('chatPanel').classList.toggle('open');
+  }
+
+  function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const body = document.getElementById('chatBody');
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.textContent = text;
+    body.appendChild(userMsg);
+
+    input.value = '';
+    body.scrollTop = body.scrollHeight;
+
+    setTimeout(() => {
+      const botMsg = document.createElement('div');
+      botMsg.className = 'msg bot';
+      botMsg.textContent = document.documentElement.lang === 'de'
+        ? 'Danke für Ihre Nachricht! Ein Support-Mitarbeiter antwortet in Kürze.'
+        : 'Thanks for your message! A support agent will reply shortly.';
+      body.appendChild(botMsg);
+      body.scrollTop = body.scrollHeight;
+    }, 700);
+  }
+</script>
+</body>
+</html>

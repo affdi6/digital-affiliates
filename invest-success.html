@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Investment Successful – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:40px;-webkit-font-smoothing:antialiased;position:relative;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(34,197,94,0.12) 0%,transparent 50%),
+        radial-gradient(ellipse at 80% 100%,rgba(251,191,36,0.1) 0%,transparent 45%),
+        #0b0e14;
+      z-index:-1;
+    }
+
+    .wrap{
+      max-width:420px;margin:0 auto;
+      padding:max(24px,env(safe-area-inset-top)) 18px 30px;
+      display:flex;flex-direction:column;align-items:center;
+    }
+
+    .check-ring{
+      width:88px;height:88px;border-radius:50%;
+      background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(34,197,94,0.05));
+      border:2px solid rgba(34,197,94,0.45);
+      display:flex;align-items:center;justify-content:center;
+      margin:28px 0 18px;
+      box-shadow:0 0 40px rgba(34,197,94,0.25);
+      animation:pop .45s ease;
+    }
+    .check-ring .inner{
+      width:64px;height:64px;border-radius:50%;
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 8px 24px rgba(34,197,94,0.4);
+    }
+    .check-ring svg{width:32px;height:32px;color:#fff}
+
+    @keyframes pop{
+      0%{transform:scale(0.6);opacity:0}
+      100%{transform:scale(1);opacity:1}
+    }
+
+    .title{
+      font-size:22px;font-weight:800;color:#f3f4f6;
+      text-align:center;margin-bottom:6px;letter-spacing:-0.3px;line-height:1.25;
+    }
+    .subtitle{
+      font-size:13.5px;color:#9ca3af;text-align:center;
+      line-height:1.5;margin-bottom:24px;max-width:300px;
+    }
+
+    .amount-hero{
+      width:100%;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      border-radius:18px;padding:22px 18px;text-align:center;
+      box-shadow:0 12px 32px rgba(245,158,11,0.3);
+      margin-bottom:14px;
+    }
+    .amount-hero .label{
+      font-size:12px;font-weight:600;color:rgba(17,24,39,0.75);
+      text-transform:uppercase;letter-spacing:0.6px;margin-bottom:6px;
+    }
+    .amount-hero .value{
+      font-size:32px;font-weight:800;color:#111;letter-spacing:-0.5px;
+    }
+    .amount-hero .plan{
+      margin-top:8px;font-size:13px;font-weight:600;color:rgba(17,24,39,0.85);
+    }
+
+    .receive-box{
+      width:100%;
+      background:rgba(34,197,94,0.1);
+      border:1px solid rgba(34,197,94,0.3);
+      border-radius:16px;padding:16px;text-align:center;margin-bottom:14px;
+    }
+    .receive-box .l{font-size:12px;color:#9ca3af;font-weight:600;margin-bottom:4px}
+    .receive-box .v{font-size:22px;font-weight:800;color:#4ade80}
+    .receive-box .s{font-size:12px;color:#9ca3af;margin-top:4px}
+
+    .card{
+      width:100%;
+      background:rgba(22,27,34,0.9);
+      border:1px solid #30363d;border-radius:16px;
+      overflow:hidden;margin-bottom:14px;
+    }
+    .row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:14px 16px;border-bottom:1px solid #30363d;gap:12px;
+    }
+    .row:last-child{border-bottom:none}
+    .row .l{font-size:12.5px;color:#9ca3af;font-weight:500;line-height:1.3}
+    .row .r{font-size:13px;font-weight:700;color:#e5e7eb;text-align:right;word-break:break-all}
+    .row .r.green{color:#4ade80}
+    .row .r.gold{color:#fbbf24}
+
+    .actions{width:100%;display:flex;flex-direction:column;gap:10px;margin-top:8px}
+    .btn{
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      width:100%;border:none;border-radius:14px;padding:15px;
+      font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+      text-decoration:none;text-align:center;line-height:1.25;
+    }
+    .btn-primary{
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#ef4444);
+      color:#111;box-shadow:0 8px 24px rgba(245,158,11,0.35);
+    }
+    .btn-secondary{
+      background:#1c2128;border:1px solid #30363d;color:#e5e7eb;
+    }
+    .btn:active{transform:scale(0.98)}
+
+    .note{
+      margin-top:20px;font-size:11.5px;color:#6b7280;
+      text-align:center;line-height:1.5;max-width:320px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+
+    <div class="check-ring">
+      <div class="inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+    </div>
+
+    <h1 class="title" data-i18n="title">Investment Successful</h1>
+    <p class="subtitle" data-i18n="subtitle">Your plan is active. The amount was taken from Main Wallet and logged in transactions.</p>
+
+    <div class="amount-hero">
+      <div class="label" data-i18n="invested">Amount invested</div>
+      <div class="value" id="amountValue">$0.00</div>
+      <div class="plan" id="planName">—</div>
+    </div>
+
+    <div class="receive-box">
+      <div class="l" data-i18n="youReceive">You will receive</div>
+      <div class="v" id="receiveValue">$0.00</div>
+      <div class="s" id="returnDate">after 24 hours</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <span class="l" data-i18n="txId">Transaction ID</span>
+        <span class="r gold" id="txId">—</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="wallet">Wallet used</span>
+        <span class="r" id="walletUsed">Main Wallet</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="profit">Total Profit</span>
+        <span class="r green" id="profitValue">$0.00</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="status">Status</span>
+        <span class="r green" data-i18n="success">Success</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="mainLeft">Main Wallet now</span>
+        <span class="r" id="mainLeft">$0.00</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <a href="dashboard.html" class="btn btn-primary" data-i18n="goDash">Go to Dashboard</a>
+      <a href="invest.html" class="btn btn-secondary" data-i18n="morePlans">View more plans</a>
+      <a href="invest-logs.html" class="btn btn-secondary" data-i18n="viewLogs">Investment logs</a>
+    </div>
+
+    <p class="note" data-i18n="note">Returns credit after 24 hours. Track this under Investment Logs and Recent Transactions.</p>
+  </div>
+
+<script>
+  var translations = {
+    en: {
+      title: 'Investment Successful',
+      subtitle: 'Your plan is active. The amount was taken from Main Wallet and logged in transactions.',
+      invested: 'Amount invested',
+      youReceive: 'You will receive',
+      txId: 'Transaction ID',
+      wallet: 'Wallet used',
+      profit: 'Total Profit',
+      status: 'Status',
+      success: 'Success',
+      mainLeft: 'Main Wallet now',
+      goDash: 'Go to Dashboard',
+      morePlans: 'View more plans',
+      viewLogs: 'Investment logs',
+      note: 'Returns credit after 24 hours. Track this under Investment Logs and Recent Transactions.',
+      after24: 'after 24 hours',
+      mainWallet: 'Main Wallet',
+      days: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+      months: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
+    },
+    de: {
+      title: 'Investition erfolgreich',
+      subtitle: 'Ihr Plan ist aktiv. Der Betrag wurde von der Haupt-Wallet abgebucht und in den Transaktionen erfasst.',
+      invested: 'Investierter Betrag',
+      youReceive: 'Sie erhalten',
+      txId: 'Transaktions-ID',
+      wallet: 'Verwendete Wallet',
+      profit: 'Gesamtgewinn',
+      status: 'Status',
+      success: 'Erfolg',
+      mainLeft: 'Haupt-Wallet jetzt',
+      goDash: 'Zum Dashboard',
+      morePlans: 'Weitere Pläne',
+      viewLogs: 'Investitionsprotokolle',
+      note: 'Die Rendite wird nach 24 Stunden gutgeschrieben. Verfolgen Sie dies unter Investitionsprotokolle und Letzte Transaktionen.',
+      after24: 'nach 24 Stunden',
+      mainWallet: 'Haupt-Wallet',
+      days: ['So','Mo','Di','Mi','Do','Fr','Sa'],
+      months: ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage() {
+    var lang = currentLang();
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+  }
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatReturnDate(iso) {
+    if (!iso) return t('after24');
+    try {
+      var d = new Date(iso);
+      var days = t('days');
+      var months = t('months');
+      var h = d.getHours();
+      var m = d.getMinutes();
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12; if (h === 0) h = 12;
+      var mm = m < 10 ? '0' + m : String(m);
+      return days[d.getDay()] + ', ' + d.getDate() + ' ' + months[d.getMonth()] + ' · ' + h + ':' + mm + ' ' + ampm;
+    } catch (e) {
+      return t('after24');
+    }
+  }
+
+  setLanguage();
+
+  var raw = localStorage.getItem('lastInvestment');
+  if (!raw) {
+    window.location.href = 'invest.html';
+  } else {
+    try {
+      var data = JSON.parse(raw);
+
+      document.getElementById('amountValue').textContent = formatMoney(data.amount);
+      document.getElementById('planName').textContent =
+        data.name || data.planName || data.plan || data.id || '—';
+      document.getElementById('receiveValue').textContent =
+        formatMoney(data.expected_return || data.expectedReturn || 0);
+      document.getElementById('returnDate').textContent =
+        formatReturnDate(data.end || data.return_at);
+      document.getElementById('txId').textContent =
+        data.tx_id || data.txId || '—';
+      document.getElementById('walletUsed').textContent = t('mainWallet');
+      document.getElementById('profitValue').textContent =
+        formatMoney(data.profit || data.totalProfit || 0);
+      document.getElementById('mainLeft').textContent =
+        formatMoney(
+          data.main_after != null ? data.main_after :
+          data.mainLeft != null ? data.mainLeft :
+          localStorage.getItem('userMainWallet') || 0
+        );
+    } catch (e) {
+      window.location.href = 'invest.html';
+    }
+  }
+</script>
+</body>
+</html>

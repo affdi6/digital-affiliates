@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Invest – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6;line-height:1.2}
+    .bal-pill{
+      background:#0d1117;border:1px solid #30363d;border-radius:20px;
+      padding:6px 12px;font-size:11px;font-weight:700;color:#9ca3af;white-space:nowrap;
+    }
+    .bal-pill strong{color:#fbbf24}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;max-width:100px;
+    }
+
+    .search-wrap{padding:14px 16px 10px}
+    .search-box{
+      display:flex;align-items:center;gap:10px;
+      background:#161b22;border:1px solid #30363d;border-radius:14px;padding:12px 14px;
+    }
+    .search-box svg{width:18px;height:18px;color:#6b7280;flex-shrink:0}
+    .search-box input{
+      flex:1;background:transparent;border:none;outline:none;color:#f3f4f6;
+      font-size:14px;font-family:inherit;min-width:0;
+    }
+    .search-box input::placeholder{color:#6b7280}
+
+    .cats{
+      display:flex;gap:8px;padding:0 16px 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;
+      scrollbar-width:none;
+    }
+    .cats::-webkit-scrollbar{display:none}
+    .chip{
+      flex-shrink:0;border:1px solid #30363d;background:#1c2128;color:#9ca3af;
+      font-family:inherit;font-size:12px;font-weight:700;padding:8px 14px;border-radius:20px;cursor:pointer;
+    }
+    .chip.active{background:#fbbf24;border-color:#fbbf24;color:#111}
+
+    .count{padding:0 16px 12px;font-size:12.5px;color:#9ca3af;font-weight:500}
+
+    .grid{
+      display:grid;grid-template-columns:1fr 1fr;gap:12px;
+      padding:0 16px 20px;
+    }
+
+    .card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:18px;padding:14px 12px 12px;
+      display:flex;flex-direction:column;min-height:210px;
+    }
+    .icon-box{
+      width:44px;height:44px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;margin-bottom:12px;
+    }
+    .icon-box svg{width:22px;height:22px}
+    .icon-box.amazon{background:rgba(255,153,0,0.15);color:#ff9900}
+    .icon-box.ebook{background:rgba(59,130,246,0.15);color:#60a5fa}
+    .icon-box.marketing{background:rgba(168,85,247,0.15);color:#c084fc}
+    .icon-box.course{background:rgba(34,197,94,0.15);color:#4ade80}
+    .icon-box.saas{background:rgba(236,72,153,0.15);color:#f472b6}
+    .icon-box.dropship{background:rgba(251,191,36,0.15);color:#fbbf24}
+    .icon-box.social{background:rgba(14,165,233,0.15);color:#38bdf8}
+    .icon-box.content{background:rgba(248,113,113,0.15);color:#f87171}
+
+    .card-name{
+      font-size:13.5px;font-weight:700;color:#f3f4f6;line-height:1.3;
+      margin-bottom:4px;min-height:34px;
+    }
+    .card-cat{font-size:11.5px;color:#9ca3af;margin-bottom:10px;font-weight:500}
+
+    .price-row{
+      display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:12px;
+    }
+    .price{font-size:18px;font-weight:800;color:#fbbf24;letter-spacing:-0.3px}
+    .price .sym{
+      font-size:12px;font-weight:700;opacity:0.9;margin-right:1px;
+      vertical-align:top;position:relative;top:1px;
+    }
+    .roi{font-size:11px;font-weight:700;color:#4ade80;white-space:nowrap}
+
+    .invest-btn{
+      margin-top:auto;width:100%;border:none;border-radius:12px;padding:11px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      color:#111;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;
+    }
+    .invest-btn:active{transform:scale(0.98)}
+
+    .empty{
+      grid-column:1/-1;text-align:center;padding:40px 16px;color:#6b7280;font-size:14px;
+    }
+
+    .modal-bg{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      z-index:200;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal-bg.show{display:flex}
+    .modal{
+      width:100%;max-width:340px;background:#0d121c;border:1px solid #30363d;
+      border-radius:20px;padding:24px 20px;text-align:center;
+    }
+    .modal-ico{
+      width:56px;height:56px;border-radius:50%;margin:0 auto 14px;
+      background:rgba(251,191,36,0.15);color:#fbbf24;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .modal-ico svg{width:26px;height:26px}
+    .modal h3{font-size:17px;font-weight:800;color:#f3f4f6;margin-bottom:8px;line-height:1.25}
+    .modal p{font-size:13px;color:#9ca3af;line-height:1.5;margin-bottom:18px}
+    .modal .need{
+      background:#161b22;border:1px solid #30363d;border-radius:12px;
+      padding:12px;margin-bottom:16px;font-size:12px;color:#9ca3af;line-height:1.35;
+    }
+    .modal .need strong{color:#fbbf24;font-size:14px}
+    .modal-actions{display:flex;flex-direction:column;gap:8px}
+    .modal-actions button,.modal-actions a{
+      display:block;width:100%;border:none;border-radius:12px;padding:13px;
+      font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;
+    }
+    .btn-topup{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111}
+    .btn-close{background:#1c2128;color:#e5e7eb;border:1px solid #30363d !important}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;
+      border-top:1px solid #21262d;display:flex;justify-content:space-around;
+      padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;text-decoration:none;
+      text-align:center;line-height:1.15;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Top Products</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <div class="bal-pill"><span data-i18n="mainLabel">Main</span> <strong id="mainBalPill">$0.00</strong></div>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">EN</option>
+        <option value="de">DE</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+      <input type="search" id="searchInput" placeholder="Search products..." data-i18n-placeholder="search" autocomplete="off">
+    </div>
+  </div>
+
+  <div class="cats" id="cats">
+    <button class="chip active" data-cat="all" data-i18n="catAll">All</button>
+    <button class="chip" data-cat="Amazon">Amazon</button>
+    <button class="chip" data-cat="Ebooks">Ebooks</button>
+    <button class="chip" data-cat="Marketing">Marketing</button>
+    <button class="chip" data-cat="Courses">Courses</button>
+    <button class="chip" data-cat="SaaS">SaaS</button>
+    <button class="chip" data-cat="Dropship">Dropship</button>
+    <button class="chip" data-cat="Social">Social</button>
+    <button class="chip" data-cat="Content">Content</button>
+  </div>
+
+  <div class="count"><span id="countText">45 products available</span></div>
+  <div class="grid" id="grid"></div>
+
+  <div class="modal-bg" id="topupModal">
+    <div class="modal">
+      <div class="modal-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      </div>
+      <h3 id="modalTitle" data-i18n="modalTitle">Cannot invest</h3>
+      <p id="modalText" data-i18n="modalText">Insufficient funds to proceed with this investment plan.</p>
+      <div class="need">
+        <div data-i18n="planCost">Plan cost</div>
+        <strong id="needPrice">$0.00</strong>
+        <div style="margin-top:8px" data-i18n="yourMain">Your Main Wallet</div>
+        <strong id="needBal">$0.00</strong>
+        <div style="margin-top:8px" data-i18n="yourInv">Investable balance</div>
+        <strong id="needInv">$0.00</strong>
+      </div>
+      <div class="modal-actions">
+        <a class="btn-topup" href="deposit.html" data-i18n="topup">Deposit / Top up</a>
+        <a class="btn-close" href="withdraw.html" data-i18n="withdraw" style="display:block">Withdraw</a>
+        <button class="btn-close" type="button" onclick="closeTopup()" data-i18n="close">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="referral.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      <span data-i18n="navReferral">Referral</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var mainBalance = Number(localStorage.getItem('userMainWallet') || 0);
+  var investableBalance = Number(localStorage.getItem('userInvestable') || localStorage.getItem('userMainWallet') || 0);
+
+  var PRODUCTS = [
+    { id:'STR01', name:'Starter Affiliate Link Pack', cat:'Marketing', price:100, roi:3.2, icon:'marketing' },
+    { id:'STR02', name:'Micro Niche Review Sites', cat:'Content', price:125, roi:3.5, icon:'content' },
+    { id:'STR03', name:'WhatsApp Broadcast Script', cat:'Social', price:149.99, roi:3.8, icon:'social' },
+    { id:'STR04', name:'Amazon Basic Listing Boost', cat:'Amazon', price:175, roi:3.4, icon:'amazon' },
+    { id:'STR05', name:'Mini Ebook Creator Kit', cat:'Ebooks', price:199, roi:4.1, icon:'ebook' },
+    { id:'STR06', name:'Canva Promo Template Pack', cat:'Content', price:220, roi:3.6, icon:'content' },
+    { id:'STR07', name:'TikTok Short Hooks Bundle', cat:'Social', price:249.5, roi:4.0, icon:'social' },
+    { id:'STR08', name:'Dropship Product Tester', cat:'Dropship', price:275, roi:3.7, icon:'dropship' },
+    { id:'STR09', name:'Email Swipe File Library', cat:'Marketing', price:299, roi:4.3, icon:'marketing' },
+    { id:'STR10', name:'Pinterest Pin Scheduler Lite', cat:'Social', price:320, roi:3.9, icon:'social' },
+    { id:'STR11', name:'Amazon A+ Content Starter', cat:'Amazon', price:349.99, roi:4.2, icon:'amazon' },
+    { id:'STR12', name:'PLR Article Starter Vault', cat:'Content', price:360, roi:4.5, icon:'content' },
+    { id:'STR13', name:'Shopify Trial Store Setup', cat:'Dropship', price:380, roi:3.8, icon:'dropship' },
+    { id:'STR14', name:'Affiliate Tracking Lite Seat', cat:'SaaS', price:399, roi:3.5, icon:'saas' },
+    { id:'STR15', name:'Beginner Course Access Pass', cat:'Courses', price:400, roi:4.0, icon:'course' },
+    { id:'AMZ01', name:'Amazon Product Listings Pro', cat:'Amazon', price:1500, roi:4.2, icon:'amazon' },
+    { id:'AMZ02', name:'Amazon FBA Launch Kit', cat:'Amazon', price:3200, roi:5.1, icon:'amazon' },
+    { id:'AMZ03', name:'Amazon Keyword Dominator', cat:'Amazon', price:899.99, roi:3.8, icon:'amazon' },
+    { id:'AMZ04', name:'Amazon Brand Registry Suite', cat:'Amazon', price:4500, roi:4.6, icon:'amazon' },
+    { id:'EBK01', name:'Affiliate Marketing Ebook Pack', cat:'Ebooks', price:1200, roi:6.0, icon:'ebook' },
+    { id:'EBK02', name:'Passive Income Blueprint Ebook', cat:'Ebooks', price:499.5, roi:5.5, icon:'ebook' },
+    { id:'EBK03', name:'Digital Empire Starter Guide', cat:'Ebooks', price:250, roi:4.0, icon:'ebook' },
+    { id:'EBK04', name:'High-Ticket Affiliate Secrets', cat:'Ebooks', price:1750, roi:5.8, icon:'ebook' },
+    { id:'MKT01', name:'Affiliate Marketing Blueprint', cat:'Marketing', price:1500, roi:5.2, icon:'marketing' },
+    { id:'MKT02', name:'Funnel Builder Mastery', cat:'Marketing', price:2800, roi:4.9, icon:'marketing' },
+    { id:'MKT03', name:'Email Sequence Automator', cat:'Marketing', price:999, roi:3.9, icon:'marketing' },
+    { id:'MKT04', name:'Conversion Copy Pack Elite', cat:'Marketing', price:6200, roi:5.4, icon:'marketing' },
+    { id:'CRS01', name:'Digital Product Launch Course', cat:'Courses', price:2100, roi:4.7, icon:'course' },
+    { id:'CRS02', name:'YouTube Affiliate Academy', cat:'Courses', price:3500, roi:5.0, icon:'course' },
+    { id:'CRS03', name:'TikTok Shop Growth Course', cat:'Courses', price:1850.75, roi:4.3, icon:'course' },
+    { id:'CRS04', name:'Master Reseller Training', cat:'Courses', price:7500, roi:6.2, icon:'course' },
+    { id:'SAS01', name:'Link Tracking SaaS License', cat:'SaaS', price:4200, roi:3.6, icon:'saas' },
+    { id:'SAS02', name:'Affiliate CRM Cloud Seat', cat:'SaaS', price:8900, roi:4.1, icon:'saas' },
+    { id:'SAS03', name:'Auto Payout Gateway Pro', cat:'SaaS', price:12500, roi:3.4, icon:'saas' },
+    { id:'SAS04', name:'Analytics Dashboard Yearly', cat:'SaaS', price:5600.25, roi:3.9, icon:'saas' },
+    { id:'DRP01', name:'Dropship Store Starter Pack', cat:'Dropship', price:800, roi:4.8, icon:'dropship' },
+    { id:'DRP02', name:'Shopify Theme + Niche Bundle', cat:'Dropship', price:1350, roi:4.4, icon:'dropship' },
+    { id:'DRP03', name:'AliExpress Winning Products DB', cat:'Dropship', price:399.99, roi:5.6, icon:'dropship' },
+    { id:'SOC01', name:'Instagram Growth Affiliate Kit', cat:'Social', price:650, roi:5.3, icon:'social' },
+    { id:'SOC02', name:'Telegram Channel Monetizer', cat:'Social', price:2200, roi:4.5, icon:'social' },
+    { id:'SOC03', name:'Pinterest Traffic System', cat:'Social', price:1100, roi:4.0, icon:'social' },
+    { id:'CNT01', name:'PLR Content Vault Access', cat:'Content', price:300, roi:6.5, icon:'content' },
+    { id:'CNT02', name:'Done-For-You Review Sites', cat:'Content', price:9800, roi:5.7, icon:'content' },
+    { id:'CNT03', name:'Niche Site Empire Bundle', cat:'Content', price:24999.99, roi:4.2, icon:'content' },
+    { id:'CNT04', name:'Premium Affiliate Product Grid', cat:'Content', price:49999.99, roi:3.8, icon:'content' }
+  ];
+
+  var ICONS = {
+    amazon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg>',
+    ebook: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    marketing: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>',
+    course: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>',
+    saas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    dropship: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/></svg>',
+    social: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+    content: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>'
+  };
+
+  var currentCat = 'all';
+  var currentQuery = '';
+
+  var translations = {
+    en: {
+      title: 'Top Products',
+      mainLabel: 'Main',
+      search: 'Search products...',
+      available: '{n} products available',
+      none: 'No products found',
+      invest: 'Invest',
+      catAll: 'All',
+      modalTitle: 'Cannot invest with this balance',
+      modalText: 'Insufficient funds to proceed with this investment plan.',
+      planCost: 'Plan cost',
+      yourMain: 'Your Main Wallet',
+      yourInv: 'Investable balance',
+      topup: 'Deposit / Top up',
+      withdraw: 'Withdraw',
+      close: 'Close',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navReferral: 'Referral',
+      navSettings: 'Settings'
+    },
+    de: {
+      title: 'Top-Produkte',
+      mainLabel: 'Haupt',
+      search: 'Produkte suchen...',
+      available: '{n} Produkte verfügbar',
+      none: 'Keine Produkte gefunden',
+      invest: 'Investieren',
+      catAll: 'Alle',
+      modalTitle: 'Mit diesem Guthaben nicht möglich',
+      modalText: 'Unzureichende Mittel, um mit diesem Investitionsplan fortzufahren.',
+      planCost: 'Planpreis',
+      yourMain: 'Ihre Haupt-Wallet',
+      yourInv: 'Investierbares Guthaben',
+      topup: 'Einzahlen / Aufladen',
+      withdraw: 'Abheben',
+      close: 'Schließen',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-placeholder');
+      if (k) el.placeholder = t(k);
+    });
+    render();
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatPrice(n) {
+    n = Number(n);
+    var parts = n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    return '<span class="sym">$</span>' + parts;
+  }
+
+  function setBalances(main, inv) {
+    mainBalance = Number(main) || 0;
+    if (inv === null || inv === undefined || isNaN(Number(inv))) {
+      investableBalance = mainBalance;
+    } else {
+      investableBalance = Number(inv);
+    }
+    localStorage.setItem('userMainWallet', String(mainBalance));
+    localStorage.setItem('userInvestable', String(investableBalance));
+    document.getElementById('mainBalPill').textContent = formatMoney(mainBalance);
+  }
+
+  setBalances(
+    localStorage.getItem('userMainWallet') || 0,
+    localStorage.getItem('userInvestable')
+  );
+
+  function filtered() {
+    return PRODUCTS.filter(function (p) {
+      var okCat = currentCat === 'all' || p.cat === currentCat;
+      var q = currentQuery.toLowerCase();
+      var okQ = !q ||
+        p.name.toLowerCase().indexOf(q) !== -1 ||
+        p.cat.toLowerCase().indexOf(q) !== -1 ||
+        p.id.toLowerCase().indexOf(q) !== -1;
+      return okCat && okQ;
+    });
+  }
+
+  function render() {
+    var list = filtered();
+    document.getElementById('countText').textContent =
+      t('available').replace('{n}', String(list.length));
+
+    var grid = document.getElementById('grid');
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty">' + t('none') + '</div>';
+      return;
+    }
+
+    var html = '';
+    list.forEach(function (p) {
+      html +=
+        '<div class="card">' +
+          '<div class="icon-box ' + p.icon + '">' + (ICONS[p.icon] || ICONS.content) + '</div>' +
+          '<div class="card-name">' + p.name + '</div>' +
+          '<div class="card-cat">' + p.cat + '</div>' +
+          '<div class="price-row">' +
+            '<div class="price">' + formatPrice(p.price) + '</div>' +
+            '<div class="roi">+' + p.roi.toFixed(1) + '%</div>' +
+          '</div>' +
+          '<button class="invest-btn" type="button" onclick="goInvest(\'' + p.id + '\')">' + t('invest') + '</button>' +
+        '</div>';
+    });
+    grid.innerHTML = html;
+  }
+
+  function showTopup(price) {
+    document.getElementById('needPrice').textContent = formatMoney(price);
+    document.getElementById('needBal').textContent = formatMoney(mainBalance);
+    document.getElementById('needInv').textContent = formatMoney(investableBalance);
+    document.getElementById('topupModal').classList.add('show');
+  }
+
+  function closeTopup() {
+    document.getElementById('topupModal').classList.remove('show');
+  }
+
+  async function goInvest(id) {
+    var p = null;
+    for (var i = 0; i < PRODUCTS.length; i++) {
+      if (PRODUCTS[i].id === id) { p = PRODUCTS[i]; break; }
+    }
+    if (!p) return;
+
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (user) {
+        var res = await supabaseClient
+          .from('profiles')
+          .select('main_wallet, investable_balance')
+          .eq('id', user.id)
+          .single();
+        if (res.data) {
+          setBalances(res.data.main_wallet, res.data.investable_balance);
+        }
+      }
+    } catch (e) {}
+
+    var price = Number(p.price) || 0;
+
+    if (mainBalance < price || investableBalance < price) {
+      showTopup(price);
+      return;
+    }
+
+    localStorage.setItem('selectedPlan', p.id);
+    localStorage.setItem('selectedProduct', JSON.stringify({
+      id: p.id,
+      name: p.name,
+      cat: p.cat,
+      price: p.price,
+      min: p.price,
+      max: p.price,
+      roi: p.roi
+    }));
+    window.location.href = 'invest-now.html?plan=' + encodeURIComponent(p.id);
+  }
+
+  document.getElementById('searchInput').addEventListener('input', function () {
+    currentQuery = this.value.trim();
+    render();
+  });
+
+  document.getElementById('cats').addEventListener('click', function (e) {
+    var btn = e.target.closest('.chip');
+    if (!btn) return;
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+    currentCat = btn.getAttribute('data-cat') || 'all';
+    render();
+  });
+
+  (async function syncBal() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) return;
+      var res = await supabaseClient
+        .from('profiles')
+        .select('main_wallet, investable_balance')
+        .eq('id', user.id)
+        .single();
+      if (res.data) setBalances(res.data.main_wallet, res.data.investable_balance);
+    } catch (e) {}
+  })();
+
+  window.goInvest = goInvest;
+  window.closeTopup = closeTopup;
+  render();
+</script>
+</body>
+</html>

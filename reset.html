@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Digital Affiliate – Reset Password</title>
+  <link rel="icon" type="image/png" href="photo-output.png">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;overflow-x:hidden}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      display:flex;flex-direction:column;
+      -webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;width:420px;height:420px;left:-160px;top:-100px;
+      background:rgba(245,158,11,0.09);filter:blur(110px);border-radius:50%;z-index:0;pointer-events:none;
+    }
+    body::after{
+      content:'';position:fixed;width:360px;height:360px;right:-120px;bottom:-80px;
+      background:rgba(124,58,237,0.08);filter:blur(100px);border-radius:50%;z-index:0;pointer-events:none;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+    .lang-select:focus{border-color:#fbbf24}
+
+    .main{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      padding:28px 16px 40px;position:relative;z-index:1;
+    }
+
+    .card{
+      width:100%;max-width:400px;
+      background:rgba(22,27,34,0.95);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid #30363d;border-radius:20px;
+      padding:28px 22px 26px;
+      box-shadow:0 24px 48px -12px rgba(0,0,0,0.55),0 0 0 1px rgba(251,191,36,0.04);
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#d97706);
+      border-radius:20px 20px 0 0;
+    }
+
+    .logo{
+      width:44px;height:44px;background:#0d1117;border:1.5px solid #30363d;
+      border-radius:12px;display:flex;align-items:center;justify-content:center;
+      margin-bottom:22px;position:relative;
+    }
+    .logo span{font-weight:800;font-size:14px;color:#f3f4f6}
+    .logo::after{
+      content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;
+      background:linear-gradient(135deg,#fbbf24,#d97706);border-radius:50%;
+    }
+
+    .title{
+      font-size:22px;font-weight:800;color:#f3f4f6;margin-bottom:8px;
+      letter-spacing:-0.3px;
+    }
+    .subtitle{
+      font-size:13.5px;color:#9ca3af;margin-bottom:24px;line-height:1.55;font-weight:500;
+    }
+
+    .message{
+      padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;
+      display:none;line-height:1.45;font-weight:500;
+    }
+    .message.error{
+      background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;
+    }
+    .message.success{
+      background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3);color:#86efac;
+    }
+    .message.show{display:block}
+
+    .field{margin-bottom:14px}
+    .field label{
+      display:block;font-size:11px;font-weight:700;color:#9ca3af;
+      margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;
+    }
+    .input-wrap{position:relative}
+    .field input{
+      width:100%;background:#0d1117;border:1.5px solid #30363d;border-radius:12px;
+      padding:14px 46px 14px 16px;font-size:15px;color:#f3f4f6;outline:none;
+      font-family:inherit;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;
+    }
+    .field input:focus{
+      border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,0.15);
+    }
+    .field input::placeholder{color:#6b7280}
+
+    .toggle-pass{
+      position:absolute;right:10px;top:50%;transform:translateY(-50%);
+      background:none;border:none;color:#9ca3af;cursor:pointer;
+      padding:6px;display:flex;align-items:center;justify-content:center;
+    }
+    .toggle-pass svg{width:20px;height:20px}
+    .toggle-pass:active{color:#fbbf24}
+
+    .submit-btn{
+      width:100%;border:none;border-radius:12px;padding:15px;margin-top:6px;
+      font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      color:#111;box-shadow:0 6px 20px rgba(245,158,11,0.35);
+      transition:transform .15s,opacity .2s;
+    }
+    .submit-btn:active{transform:scale(0.98)}
+    .submit-btn:disabled{opacity:0.65;cursor:not-allowed;transform:none}
+
+    .popup-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+    }
+    .popup-overlay.show{display:flex}
+    .popup{
+      background:#0d121c;border:1px solid #30363d;border-radius:20px;
+      padding:28px 22px;width:100%;max-width:340px;text-align:center;
+      box-shadow:0 24px 48px rgba(0,0,0,0.5);
+    }
+    .popup-icon{
+      width:64px;height:64px;margin:0 auto 16px;border-radius:50%;
+      background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);
+      display:flex;align-items:center;justify-content:center;
+    }
+    .popup-icon svg{width:30px;height:30px;color:#4ade80}
+    .popup h2{font-size:18px;font-weight:800;color:#f3f4f6;margin-bottom:8px}
+    .popup p{font-size:13.5px;color:#9ca3af;margin-bottom:20px;line-height:1.5;font-weight:500}
+    .popup a{
+      display:block;text-decoration:none;padding:14px;border-radius:12px;
+      font-weight:800;font-size:14px;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);color:#111;
+      box-shadow:0 6px 18px rgba(245,158,11,0.3);
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="logo"><span>DA</span></div>
+      <h1 class="title" data-i18n="title">Create new password</h1>
+      <p class="subtitle" data-i18n="subtitle">Enter and confirm your new password.</p>
+
+      <div class="message" id="message"></div>
+
+      <form id="resetForm">
+        <div class="field">
+          <label data-i18n="passLabel">New password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="New password" required minlength="6" data-i18n-placeholder="passPlaceholder" autocomplete="new-password" />
+            <button type="button" class="toggle-pass" onclick="togglePass('password', this)" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="confirmLabel">Confirm password</label>
+          <div class="input-wrap">
+            <input type="password" id="confirm" placeholder="Confirm new password" required minlength="6" data-i18n-placeholder="confirmPlaceholder" autocomplete="new-password" />
+            <button type="button" class="toggle-pass" onclick="togglePass('confirm', this)" aria-label="Show password">
+              <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="submit-btn" id="submitBtn" data-i18n="submitBtn">Reset Password</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="successPopup">
+    <div class="popup">
+      <div class="popup-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M20 6L9 17l-5-5"/>
+        </svg>
+      </div>
+      <h2 data-i18n="successTitle">Password updated!</h2>
+      <p data-i18n="successText">Your new password is ready. You can login now.</p>
+      <a href="login.html" data-i18n="goLogin">Go to Login</a>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  if (localStorage.getItem('passwordResetVerified') !== 'true' || !localStorage.getItem('resetEmail')) {
+    window.location.href = 'forgot.html';
+  }
+
+  var EYE_OPEN =
+    '<svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>' +
+      '<circle cx="12" cy="12" r="3"/>' +
+    '</svg>';
+
+  var EYE_OFF =
+    '<svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">' +
+      '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>' +
+      '<path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>' +
+      '<path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>' +
+      '<line x1="1" y1="1" x2="23" y2="23"/>' +
+    '</svg>';
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      title: 'Create new password',
+      subtitle: 'Enter and confirm your new password.',
+      passLabel: 'New password',
+      confirmLabel: 'Confirm password',
+      passPlaceholder: 'New password',
+      confirmPlaceholder: 'Confirm new password',
+      submitBtn: 'Reset Password',
+      match: 'Passwords do not match',
+      short: 'Password must be at least 6 characters',
+      successTitle: 'Password updated!',
+      successText: 'Your new password is ready. You can login now.',
+      goLogin: 'Go to Login',
+      saving: 'Saving...',
+      fail: 'Could not update password. Try again.'
+    },
+    de: {
+      language: 'SPRACHE',
+      title: 'Neues Passwort erstellen',
+      subtitle: 'Geben Sie Ihr neues Passwort ein und bestätigen Sie es.',
+      passLabel: 'Neues Passwort',
+      confirmLabel: 'Passwort bestätigen',
+      passPlaceholder: 'Neues Passwort',
+      confirmPlaceholder: 'Passwort bestätigen',
+      submitBtn: 'Passwort zurücksetzen',
+      match: 'Passwörter stimmen nicht überein',
+      short: 'Passwort muss mindestens 6 Zeichen haben',
+      successTitle: 'Passwort aktualisiert!',
+      successText: 'Ihr neues Passwort ist bereit. Sie können sich jetzt anmelden.',
+      goLogin: 'Zum Login',
+      saving: 'Wird gespeichert...',
+      fail: 'Passwort konnte nicht aktualisiert werden. Bitte erneut versuchen.'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var lang = currentLang();
+    return (translations[lang] && translations[lang][key]) || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
+    var sel = document.getElementById('languageSelect');
+    if (sel) sel.value = lang;
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+  setLanguage(currentLang());
+
+  function togglePass(id, btn) {
+    var input = document.getElementById(id);
+    if (!input || !btn) return;
+    if (input.type === 'password') {
+      input.type = 'text';
+      btn.innerHTML = EYE_OFF;
+      btn.setAttribute('aria-label', 'Hide password');
+    } else {
+      input.type = 'password';
+      btn.innerHTML = EYE_OPEN;
+      btn.setAttribute('aria-label', 'Show password');
+    }
+  }
+
+  document.getElementById('resetForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    var password = document.getElementById('password').value;
+    var confirm = document.getElementById('confirm').value;
+    var btn = document.getElementById('submitBtn');
+    var msg = document.getElementById('message');
+    msg.classList.remove('show');
+
+    if (password !== confirm) {
+      msg.textContent = t('match');
+      msg.className = 'message error show';
+      return;
+    }
+    if (password.length < 6) {
+      msg.textContent = t('short');
+      msg.className = 'message error show';
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = t('saving');
+
+    try {
+      var sessionRes = await supabaseClient.auth.getSession();
+      var session = sessionRes.data && sessionRes.data.session;
+
+      if (session) {
+        var upd = await supabaseClient.auth.updateUser({ password: password });
+        if (upd.error) throw upd.error;
+      } else {
+        // No recovery session — try sign-in with email from reset flow is not possible without old password.
+        // Keep pending for edge cases; prefer recovery session from email link when available.
+        localStorage.setItem('pendingNewPassword', password);
+        throw new Error(t('fail'));
+      }
+
+      localStorage.removeItem('passwordResetVerified');
+      localStorage.removeItem('resetEmail');
+      localStorage.removeItem('resetCodeTemp');
+      localStorage.removeItem('resetResendCount');
+      localStorage.removeItem('resendCount');
+      localStorage.removeItem('pendingNewPassword');
+
+      document.getElementById('successPopup').classList.add('show');
+    } catch (err) {
+      console.error(err);
+      msg.textContent = err.message || t('fail');
+      msg.className = 'message error show';
+      btn.disabled = false;
+      btn.textContent = t('submitBtn');
+    }
+  });
+
+  window.togglePass = togglePass;
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Verify Email – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      display:flex;flex-direction:column;
+      -webkit-font-smoothing:antialiased;position:relative;
+    }
+    body::before{
+      content:'';position:fixed;width:450px;height:450px;left:-180px;top:-120px;
+      background:rgba(245,158,11,0.08);filter:blur(110px);border-radius:50%;z-index:-1;
+    }
+    body::after{
+      content:'';position:fixed;width:380px;height:380px;right:-140px;bottom:-80px;
+      background:rgba(124,58,237,0.07);filter:blur(100px);border-radius:50%;z-index:-1;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+    .lang-select:focus{border-color:#fbbf24}
+
+    .main{flex:1;display:flex;align-items:center;justify-content:center;padding:24px 16px}
+    .card{
+      width:100%;max-width:400px;background:rgba(22,27,34,0.95);
+      border:1px solid #30363d;border-radius:20px;padding:36px 24px 28px;
+      text-align:center;box-shadow:0 24px 48px rgba(0,0,0,0.5);position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#d97706);
+    }
+
+    .icon-box{
+      width:68px;height:68px;
+      background:linear-gradient(135deg,rgba(251,191,36,0.15),rgba(245,158,11,0.1));
+      border:1px solid rgba(251,191,36,0.25);border-radius:18px;
+      display:flex;align-items:center;justify-content:center;margin:0 auto 22px;
+    }
+    .icon-box svg{width:32px;height:32px;color:#fbbf24}
+
+    h1{font-size:22px;font-weight:800;color:#f3f4f6;margin-bottom:10px;letter-spacing:-0.3px}
+    .subtitle{font-size:13.5px;color:#9ca3af;line-height:1.55;margin-bottom:26px}
+    .subtitle span{color:#fbbf24;font-weight:600;word-break:break-all}
+
+    .code-label{text-align:left;font-size:12px;font-weight:600;color:#9ca3af;margin-bottom:8px}
+    .code-input{
+      width:100%;background:#0d1117;border:1.5px solid #30363d;border-radius:12px;
+      padding:15px;font-size:17px;font-weight:700;color:#f3f4f6;text-align:center;
+      letter-spacing:3px;outline:none;margin-bottom:20px;font-family:inherit;
+    }
+    .code-input:focus{border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,0.15)}
+    .code-input::placeholder{letter-spacing:normal;font-weight:500;color:#6b7280;font-size:14px}
+
+    .verify-btn{
+      width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);
+      color:#111;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:800;
+      font-family:inherit;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;
+      box-shadow:0 6px 20px rgba(245,158,11,0.35);margin-bottom:20px;
+    }
+    .verify-btn:disabled{opacity:0.65;cursor:not-allowed}
+
+    .resend{font-size:13px;color:#9ca3af;font-weight:500}
+    .resend a{color:#fbbf24;font-weight:700;text-decoration:none;cursor:pointer}
+    .resend a.disabled{color:#6b7280;pointer-events:none}
+
+    .error-msg{
+      background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);
+      color:#fca5a5;font-size:13px;padding:11px 14px;border-radius:10px;
+      margin-bottom:16px;display:none;text-align:left;line-height:1.4;font-weight:500;
+    }
+    .error-msg.show{display:block}
+
+    .popup-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      display:none;align-items:center;justify-content:center;z-index:100;padding:20px;
+    }
+    .popup-overlay.show{display:flex}
+    .popup{
+      background:#161b22;border:1px solid #30363d;border-radius:18px;
+      padding:28px 22px;width:100%;max-width:340px;text-align:center;
+    }
+    .popup-icon{
+      width:64px;height:64px;background:rgba(34,197,94,0.12);
+      border:1px solid rgba(34,197,94,0.3);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;margin:0 auto 18px;
+    }
+    .popup-icon svg{width:30px;height:30px;color:#22c55e}
+    .popup h2{font-size:18px;font-weight:800;color:#f3f4f6;margin-bottom:8px}
+    .popup p{font-size:13.5px;color:#9ca3af;margin-bottom:22px;line-height:1.5}
+    .popup-btn{
+      width:100%;background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      color:#111;border:none;border-radius:12px;padding:14px;
+      font-size:14.5px;font-weight:800;font-family:inherit;cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="icon-box">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </div>
+
+      <h1 data-i18n="title">Verify your email</h1>
+      <p class="subtitle">
+        <span data-i18n="subtitle1">We sent a verification code to</span><br>
+        <span id="userEmail">your email</span>.
+        <span data-i18n="subtitle2">Enter it below to activate your account.</span>
+      </p>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <div class="code-label" data-i18n="codeLabel">Verification code</div>
+      <input type="text" class="code-input" id="codeInput" inputmode="numeric" autocomplete="one-time-code" data-i18n-placeholder="codePlaceholder" placeholder="Enter verification code">
+
+      <button class="verify-btn" id="verifyBtn" type="button" onclick="verifyCode()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span data-i18n="verifyBtn">Verify email</span>
+      </button>
+
+      <div class="resend" id="resendArea">
+        <span data-i18n="resendText">Didn't get it?</span>
+        <a href="#" id="resendLink" onclick="resendCode(event)" data-i18n="resendLink">Resend code</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="popup-overlay" id="successPopup">
+    <div class="popup">
+      <div class="popup-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+      </div>
+      <h2 data-i18n="successTitle">Account Verified!</h2>
+      <p data-i18n="successText">Your email has been successfully verified. You can now login to your account.</p>
+      <button class="popup-btn" type="button" onclick="goToLogin()" data-i18n="goLogin">Go to Login</button>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const translations = {
+    en: {
+      language: "LANGUAGE",
+      title: "Verify your email",
+      subtitle1: "We sent a verification code to",
+      subtitle2: "Enter it below to activate your account.",
+      codeLabel: "Verification code",
+      codePlaceholder: "Enter verification code",
+      verifyBtn: "Verify email",
+      verifying: "Verifying...",
+      resendText: "Didn't get it?",
+      resendLink: "Resend code",
+      sending: "Sending...",
+      successTitle: "Account Verified!",
+      successText: "Your email has been successfully verified. You can now login to your account.",
+      goLogin: "Go to Login",
+      enterCode: "Please enter the verification code",
+      noEmail: "No email found. Please sign up again.",
+      invalid: "Invalid or expired verification code",
+      resendOk: "A new code was sent to your email.",
+      resendFail: "Failed to resend."
+    },
+    de: {
+      language: "SPRACHE",
+      title: "E-Mail bestätigen",
+      subtitle1: "Wir haben einen Bestätigungscode an",
+      subtitle2: "Geben Sie ihn unten ein, um Ihr Konto zu aktivieren.",
+      codeLabel: "Bestätigungscode",
+      codePlaceholder: "Code eingeben",
+      verifyBtn: "E-Mail bestätigen",
+      verifying: "Wird geprüft...",
+      resendText: "Nichts erhalten?",
+      resendLink: "Code erneut senden",
+      sending: "Wird gesendet...",
+      successTitle: "Konto bestätigt!",
+      successText: "Ihre E-Mail wurde erfolgreich bestätigt. Sie können sich jetzt anmelden.",
+      goLogin: "Zur Anmeldung",
+      enterCode: "Bitte geben Sie den Bestätigungscode ein",
+      noEmail: "Keine E-Mail gefunden. Bitte erneut registrieren.",
+      invalid: "Ungültiger oder abgelaufener Code",
+      resendOk: "Ein neuer Code wurde an Ihre E-Mail gesendet.",
+      resendFail: "Erneutes Senden fehlgeschlagen."
+    }
+  };
+
+  function t(key) {
+    var lang = localStorage.getItem('lang') || 'en';
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    return (translations[lang] || translations.en)[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    var dict = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (dict[key]) el.placeholder = dict[key];
+    });
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = localStorage.getItem('lang') || 'en';
+  if (savedLang !== 'en' && savedLang !== 'de') savedLang = 'en';
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  var email = localStorage.getItem('signupEmail') || '';
+  var emailEl = document.getElementById('userEmail');
+  if (emailEl) emailEl.textContent = email || (savedLang === 'de' ? 'Ihre E-Mail' : 'your email');
+
+  var resendCount = parseInt(localStorage.getItem('resendCount') || '0', 10);
+  if (resendCount >= 1) {
+    var ra = document.getElementById('resendArea');
+    if (ra) ra.style.display = 'none';
+  }
+
+  function showError(text) {
+    var el = document.getElementById('errorMsg');
+    el.textContent = text;
+    el.classList.add('show');
+  }
+
+  function generateRefCode() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = '';
+    for (var i = 0; i < 8; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+
+  function generateTxId() {
+    return 'TRX' + generateRefCode() + generateRefCode().slice(0, 2);
+  }
+
+  async function finishAccountSetup(user) {
+    /* Keys from signup.html */
+    var firstName =
+      localStorage.getItem('signupFirstName') ||
+      localStorage.getItem('userFirstName') ||
+      'User';
+    var lastName =
+      localStorage.getItem('signupLastName') ||
+      localStorage.getItem('userLastName') ||
+      '';
+    var country =
+      localStorage.getItem('signupCountry') ||
+      localStorage.getItem('userCountry') ||
+      '';
+    var referral = (
+      localStorage.getItem('signupReferral') ||
+      localStorage.getItem('pendingReferral') ||
+      ''
+    ).trim().toUpperCase();
+
+    var myRefCode = localStorage.getItem('pendingRefCode') || generateRefCode();
+    var signupTxId = localStorage.getItem('pendingTxId') || generateTxId();
+    var signupTxDate = new Date().toISOString();
+
+    var existing = await supabaseClient
+      .from('profiles')
+      .select('id')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (existing.data) {
+      await supabaseClient.from('profiles').update({
+        first_name: firstName,
+        last_name: lastName,
+        email: email,
+        country: country,
+        referral_code: myRefCode,
+        profit_wallet: 10,
+        referred_by: referral || null,
+        signup_tx_id: signupTxId,
+        signup_tx_date: signupTxDate
+      }).eq('id', user.id);
+    } else {
+      await supabaseClient.from('profiles').insert({
+        id: user.id,
+        first_name: firstName,
+        last_name: lastName,
+        email: email,
+        country: country,
+        referral_code: myRefCode,
+        main_wallet: 0,
+        profit_wallet: 10,
+        referred_by: referral || null,
+        referral_bonus: 0,
+        total_referrals: 0,
+        signup_tx_id: signupTxId,
+        signup_tx_date: signupTxDate
+      });
+    }
+
+    if (referral) {
+      try {
+        await supabaseClient.rpc('manual_referral_award', {
+          p_user_id: user.id,
+          p_code: referral
+        });
+      } catch (e) {}
+    }
+
+    try {
+      await supabaseClient.from('transactions').insert({
+        user_id: user.id,
+        type: 'signup_bonus',
+        title: 'Signup Bonus',
+        amount: 10,
+        tx_id: signupTxId,
+        status: 'Success',
+        meta: 'System'
+      });
+    } catch (e) {}
+
+    localStorage.setItem('userFirstName', firstName);
+    localStorage.removeItem('userPassword');
+    localStorage.removeItem('pendingReferral');
+    localStorage.removeItem('signupReferral');
+    localStorage.removeItem('resendCount');
+  }
+
+  async function verifyCode() {
+    var code = document.getElementById('codeInput').value.trim();
+    var btn = document.getElementById('verifyBtn');
+    document.getElementById('errorMsg').classList.remove('show');
+
+    if (!code) {
+      showError(t('enterCode'));
+      return;
+    }
+    if (!email) {
+      showError(t('noEmail'));
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = t('verifying');
+
+    try {
+      var otpRes = await supabaseClient.auth.verifyOtp({
+        email: email,
+        token: code,
+        type: 'signup'
+      });
+
+      if (otpRes.error || !otpRes.data || !otpRes.data.user) {
+        throw new Error(t('invalid'));
+      }
+
+      await finishAccountSetup(otpRes.data.user);
+
+      try {
+        await supabaseClient.auth.signOut();
+      } catch (e) {}
+
+      document.getElementById('successPopup').classList.add('show');
+
+    } catch (err) {
+      console.error(err);
+      showError(err.message || t('invalid'));
+      btn.disabled = false;
+      btn.innerHTML =
+        '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">' +
+        '<polyline points="20 6 9 17 4 12"/></svg> <span>' + t('verifyBtn') + '</span>';
+    }
+  }
+
+  async function resendCode(e) {
+    e.preventDefault();
+    if (resendCount >= 1) return;
+
+    var link = document.getElementById('resendLink');
+    link.textContent = t('sending');
+    link.classList.add('disabled');
+
+    try {
+      await supabaseClient.auth.resend({
+        type: 'signup',
+        email: email
+      });
+      resendCount = 1;
+      localStorage.setItem('resendCount', '1');
+      var ra = document.getElementById('resendArea');
+      if (ra) ra.style.display = 'none';
+      alert(t('resendOk'));
+    } catch (err) {
+      showError(t('resendFail'));
+      link.textContent = t('resendLink');
+      link.classList.remove('disabled');
+    }
+  }
+
+  function goToLogin() {
+    window.location.href = 'login.html';
+  }
+
+  document.getElementById('codeInput').addEventListener('keypress', function (e) {
+    if (e.key === 'Enter') verifyCode();
+  });
+
+  window.verifyCode = verifyCode;
+  window.resendCode = resendCode;
+  window.goToLogin = goToLogin;
+</script>
+</body>
+</html>

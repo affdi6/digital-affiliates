@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Create Account – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:40px;-webkit-font-smoothing:antialiased;
+    }
+    .top-bar{
+      background:#161b22;padding:12px 16px;
+      padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+    .lang-select:focus{border-color:#fbbf24}
+    .wrap{max-width:420px;margin:0 auto;padding:24px 16px 40px}
+    .logo{
+      width:42px;height:42px;background:#0d1117;border:1.5px solid #30363d;
+      border-radius:11px;display:flex;align-items:center;justify-content:center;
+      margin-bottom:18px;position:relative;
+    }
+    .logo span{font-weight:800;font-size:13px;color:#fff}
+    .logo::after{
+      content:'';position:absolute;top:-2px;right:-2px;width:11px;height:11px;
+      background:#f59e0b;border-radius:50%;
+    }
+    h1{font-size:24px;font-weight:800;color:#f3f4f6;margin-bottom:6px;letter-spacing:-0.3px}
+    .sub{font-size:13px;color:#9ca3af;margin-bottom:22px;line-height:1.45}
+    .card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:20px;
+      padding:22px 18px 20px;position:relative;overflow:hidden;
+      box-shadow:0 24px 48px -12px rgba(0,0,0,0.55);
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#d97706);
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .field{margin-bottom:14px}
+    .field label{display:block;font-size:11.5px;font-weight:600;color:#9ca3af;margin-bottom:6px}
+    .field input,.field select{
+      width:100%;background:#0d1117;border:1px solid #30363d;border-radius:12px;
+      padding:13px 14px;font-size:14.5px;color:#e5e7eb;font-family:inherit;outline:none;
+      -webkit-appearance:none;
+    }
+    .field input:focus,.field select:focus{
+      border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,0.15);
+    }
+    .field input::placeholder{color:#6b7280}
+    .msg{
+      display:none;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);
+      color:#fca5a5;font-size:13px;padding:12px 14px;border-radius:10px;margin-bottom:14px;line-height:1.4;
+    }
+    .msg.show{display:block}
+    .msg.ok{background:rgba(34,197,94,0.12);border-color:rgba(34,197,94,0.3);color:#86efac}
+    .btn{
+      width:100%;border:none;border-radius:12px;padding:15px;font-size:15px;font-weight:800;
+      font-family:inherit;cursor:pointer;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);color:#111;
+      box-shadow:0 6px 20px rgba(245,158,11,0.35);margin-top:4px;
+    }
+    .btn:disabled{opacity:0.65;cursor:not-allowed}
+    .login-link{text-align:center;margin-top:20px;font-size:13px;color:#9ca3af}
+    .login-link a{color:#fbbf24;font-weight:700;text-decoration:none;margin-left:4px}
+    .hint{font-size:11px;color:#6b7280;margin-top:6px;line-height:1.4}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="wrap">
+    <div class="logo"><span>DA</span></div>
+    <h1 data-i18n="title">Create Account</h1>
+    <p class="sub" data-i18n="subtitle">Join Digital Affiliate and start earning today</p>
+
+    <div class="card">
+      <div class="msg" id="formMsg"></div>
+
+      <form id="signupForm">
+        <div class="row">
+          <div class="field">
+            <label data-i18n="firstName">First name</label>
+            <input type="text" id="firstName" required autocomplete="given-name" data-i18n-placeholder="firstNamePh" placeholder="John">
+          </div>
+          <div class="field">
+            <label data-i18n="lastName">Last name</label>
+            <input type="text" id="lastName" required autocomplete="family-name" data-i18n-placeholder="lastNamePh" placeholder="Doe">
+          </div>
+        </div>
+
+        <div class="field">
+          <label data-i18n="email">Email</label>
+          <input type="email" id="email" required autocomplete="email" data-i18n-placeholder="emailPh" placeholder="you@email.com">
+        </div>
+
+        <div class="field">
+          <label data-i18n="password">Password</label>
+          <input type="password" id="password" required minlength="6" autocomplete="new-password" data-i18n-placeholder="passwordPh" placeholder="Min. 6 characters">
+        </div>
+
+        <div class="field">
+          <label data-i18n="country">Country</label>
+          <select id="country" required>
+            <option value="">—</option>
+            <option value="NG">Nigeria</option>
+            <option value="GH">Ghana</option>
+            <option value="KE">Kenya</option>
+            <option value="ZA">South Africa</option>
+            <option value="DE">Germany</option>
+            <option value="US">United States</option>
+            <option value="GB">United Kingdom</option>
+            <option value="OTHER">Other</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label data-i18n="referral">Referral code (optional)</label>
+          <input type="text" id="referral" autocomplete="off" data-i18n-placeholder="referralPh" placeholder="Optional">
+          <p class="hint" data-i18n="referralHint">If a friend invited you, enter their code here.</p>
+        </div>
+
+        <button type="submit" class="btn" id="signupBtn" data-i18n="createBtn">Create Account</button>
+      </form>
+    </div>
+
+    <p class="login-link">
+      <span data-i18n="haveAccount">Already have an account?</span>
+      <a href="login.html" data-i18n="login">Login</a>
+    </p>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  const translations = {
+    en: {
+      language: "LANGUAGE",
+      title: "Create Account",
+      subtitle: "Join Digital Affiliate and start earning today",
+      firstName: "First name",
+      lastName: "Last name",
+      email: "Email",
+      password: "Password",
+      country: "Country",
+      referral: "Referral code (optional)",
+      referralHint: "If a friend invited you, enter their code here.",
+      createBtn: "Create Account",
+      haveAccount: "Already have an account?",
+      login: "Login",
+      firstNamePh: "John",
+      lastNamePh: "Doe",
+      emailPh: "you@email.com",
+      passwordPh: "Min. 6 characters",
+      referralPh: "Optional",
+      creating: "Creating...",
+      success: "Account created! Check your email for the verification code."
+    },
+    de: {
+      language: "SPRACHE",
+      title: "Konto erstellen",
+      subtitle: "Treten Sie Digital Affiliate bei und verdienen Sie heute",
+      firstName: "Vorname",
+      lastName: "Nachname",
+      email: "E-Mail",
+      password: "Passwort",
+      country: "Land",
+      referral: "Empfehlungscode (optional)",
+      referralHint: "Wenn ein Freund Sie eingeladen hat, geben Sie den Code hier ein.",
+      createBtn: "Konto erstellen",
+      haveAccount: "Bereits ein Konto?",
+      login: "Anmelden",
+      firstNamePh: "Max",
+      lastNamePh: "Mustermann",
+      emailPh: "sie@email.com",
+      passwordPh: "Min. 6 Zeichen",
+      referralPh: "Optional",
+      creating: "Wird erstellt...",
+      success: "Konto erstellt! Prüfen Sie Ihre E-Mail für den Bestätigungscode."
+    }
+  };
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    var t = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (t[key]) el.textContent = t[key];
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (t[key]) el.placeholder = t[key];
+    });
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = localStorage.getItem('lang') || 'en';
+  if (savedLang !== 'en' && savedLang !== 'de') savedLang = 'en';
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  (async function checkExistingSession() {
+    try {
+      var res = await supabaseClient.auth.getSession();
+      var session = res.data && res.data.session;
+      var remember = localStorage.getItem('rememberMe') === '1';
+      if (session && session.user && remember) {
+        window.location.replace('dashboard.html');
+        return;
+      }
+      if (session && !remember) {
+        try { await supabaseClient.auth.signOut(); } catch (e) {}
+      }
+    } catch (e) {}
+  })();
+
+  function showMessage(text, ok) {
+    var el = document.getElementById('formMsg');
+    el.textContent = text || '';
+    el.classList.toggle('ok', !!ok);
+    el.classList.add('show');
+  }
+
+  function saveSignupData(email, firstName, lastName, country, password, referral) {
+    localStorage.setItem('signupEmail', email);
+    localStorage.setItem('signupFirstName', firstName);
+    localStorage.setItem('signupLastName', lastName);
+    localStorage.setItem('signupCountry', country);
+    if (referral) localStorage.setItem('signupReferral', referral);
+    else localStorage.removeItem('signupReferral');
+  }
+
+  async function handleExistingEmail(email, firstName, lastName, country, password, referral, btn) {
+    var lang = localStorage.getItem('lang') || 'en';
+    showMessage(
+      lang === 'de'
+        ? 'Diese E-Mail ist bereits registriert. Bitte anmelden.'
+        : 'This email is already registered. Please log in.',
+      false
+    );
+    btn.disabled = false;
+    btn.textContent = (translations[lang] || translations.en).createBtn;
+  }
+
+  function detectCountry() {
+    try {
+      var tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+      if (tz.indexOf('Lagos') !== -1) return 'NG';
+      if (tz.indexOf('Berlin') !== -1) return 'DE';
+      if (tz.indexOf('London') !== -1) return 'GB';
+    } catch (e) {}
+    return '';
+  }
+
+  (function prefillCountry() {
+    var c = detectCountry();
+    if (c) {
+      var sel = document.getElementById('country');
+      if (sel.querySelector('option[value="' + c + '"]')) sel.value = c;
+    }
+  })();
+
+  document.getElementById('signupForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    var firstName = (document.getElementById('firstName').value || '').trim();
+    var lastName = (document.getElementById('lastName').value || '').trim();
+    var email = (document.getElementById('email').value || '').trim().toLowerCase();
+    var password = document.getElementById('password').value || '';
+    var country = document.getElementById('country').value || '';
+    var referral = (document.getElementById('referral').value || '').trim().toUpperCase();
+    var btn = document.getElementById('signupBtn');
+    var lang = localStorage.getItem('lang') || 'en';
+    var t = translations[lang] || translations.en;
+
+    document.getElementById('formMsg').classList.remove('show');
+
+    if (!firstName || !lastName || !email || !password || !country) {
+      showMessage(lang === 'de' ? 'Bitte alle Pflichtfelder ausfüllen.' : 'Please fill all required fields.');
+      return;
+    }
+    if (password.length < 6) {
+      showMessage(lang === 'de' ? 'Passwort mindestens 6 Zeichen.' : 'Password must be at least 6 characters.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = t.creating;
+
+    try {
+      var signUpRes = await supabaseClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          data: {
+            first_name: firstName,
+            last_name: lastName,
+            country: country,
+            referral_code_used: referral || null
+          }
+        }
+      });
+
+      if (signUpRes.error) {
+        var msg = (signUpRes.error.message || '').toLowerCase();
+        if (
+          msg.indexOf('already registered') !== -1 ||
+          msg.indexOf('user already') !== -1 ||
+          msg.indexOf('already been registered') !== -1 ||
+          msg.indexOf('already exists') !== -1
+        ) {
+          await handleExistingEmail(email, firstName, lastName, country, password, referral, btn);
+          return;
+        }
+        throw signUpRes.error;
+      }
+
+      if (
+        signUpRes.data &&
+        signUpRes.data.user &&
+        signUpRes.data.user.identities &&
+        signUpRes.data.user.identities.length === 0
+      ) {
+        await handleExistingEmail(email, firstName, lastName, country, password, referral, btn);
+        return;
+      }
+
+      saveSignupData(email, firstName, lastName, country, password, referral);
+      alert(t.success);
+      window.location.href = 'verify.html';
+
+    } catch (err) {
+      console.error(err);
+      showMessage(err.message || (lang === 'de' ? 'Etwas ist schiefgelaufen.' : 'Something went wrong. Please try again.'));
+      btn.disabled = false;
+      btn.textContent = t.createBtn;
+    }
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Settings – Digital Affiliate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6;line-height:1.2}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .hero{
+      margin:16px;padding:22px 18px;border-radius:20px;text-align:center;
+      background:linear-gradient(135deg,rgba(251,191,36,0.16),rgba(245,158,11,0.06));
+      border:1px solid rgba(251,191,36,0.3);
+    }
+    .avatar{
+      width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      display:flex;align-items:center;justify-content:center;
+      font-size:24px;font-weight:800;color:#111;
+    }
+    .hero-name{font-size:18px;font-weight:800;color:#f3f4f6}
+    .hero-sub{font-size:12.5px;color:#9ca3af;margin-top:4px}
+
+    .section{padding:0 16px 14px}
+    .section-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:1px;
+      text-transform:uppercase;margin-bottom:10px;
+    }
+    .card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:16px;overflow:hidden;
+    }
+    .row{
+      display:flex;justify-content:space-between;align-items:center;gap:12px;
+      padding:14px 16px;border-bottom:1px solid #30363d;
+    }
+    .row:last-child{border-bottom:none}
+    .row .l{font-size:12.5px;color:#9ca3af;font-weight:500}
+    .row .r{font-size:13px;font-weight:700;color:#e5e7eb;text-align:right;word-break:break-all}
+    .row .r.gold{color:#fbbf24}
+    .copy-mini{
+      border:none;background:#1c2128;border:1px solid #30363d;color:#9ca3af;
+      width:32px;height:32px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+      cursor:pointer;margin-left:8px;flex-shrink:0;
+    }
+
+    .promo-box{padding:14px 16px}
+    .promo-row{display:flex;gap:8px}
+    .promo-row input{
+      flex:1;min-width:0;background:#0d1117;border:1px solid #30363d;border-radius:12px;
+      padding:12px 14px;color:#e5e7eb;font-family:inherit;font-size:14px;outline:none;
+    }
+    .promo-row button{
+      border:none;border-radius:12px;padding:0 16px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111;
+      font-family:inherit;font-weight:800;font-size:13px;cursor:pointer;flex-shrink:0;
+    }
+    .promo-msg{font-size:12px;margin-top:10px;min-height:16px;line-height:1.35}
+
+    .menu a{
+      display:flex;align-items:center;gap:12px;padding:14px 16px;
+      border-bottom:1px solid #30363d;text-decoration:none;color:#e5e7eb;
+    }
+    .menu a:last-child{border-bottom:none}
+    .menu-ico{
+      width:36px;height:36px;border-radius:10px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#fbbf24;flex-shrink:0;
+    }
+    .menu-ico svg{width:18px;height:18px}
+    .menu-txt{flex:1;font-size:14px;font-weight:600}
+    .menu-chev{color:#6b7280}
+    .menu-chev svg{width:16px;height:16px}
+
+    .logout-wrap{padding:8px 16px 20px}
+    .logout-btn{
+      width:100%;border:1px solid rgba(239,68,68,0.4);background:rgba(239,68,68,0.1);
+      color:#f87171;border-radius:14px;padding:14px;font-family:inherit;
+      font-size:14px;font-weight:800;cursor:pointer;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;text-decoration:none;
+      text-align:center;line-height:1.15;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+
+    .toast{
+      position:fixed;top:80px;left:50%;transform:translateX(-50%);
+      background:#22c55e;color:#111;padding:10px 16px;border-radius:10px;
+      font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;z-index:200;pointer-events:none;
+    }
+    .toast.show{opacity:1}
+
+    .modal-bg{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);
+      z-index:100;align-items:center;justify-content:center;padding:20px;
+    }
+    .modal-bg.show{display:flex}
+    .modal{
+      width:100%;max-width:340px;background:#0d121c;border:1px solid #30363d;
+      border-radius:18px;padding:20px;
+    }
+    .modal h3{font-size:16px;font-weight:800;margin-bottom:14px}
+    .modal label{display:block;font-size:12px;color:#9ca3af;margin-bottom:6px}
+    .modal input{
+      width:100%;background:#161b22;border:1px solid #30363d;border-radius:10px;
+      padding:12px;color:#e5e7eb;font-family:inherit;font-size:14px;margin-bottom:12px;outline:none;
+    }
+    .modal-actions{display:flex;gap:8px;margin-top:6px}
+    .modal-actions button{
+      flex:1;border:none;border-radius:12px;padding:12px;font-family:inherit;
+      font-weight:800;font-size:13px;cursor:pointer;
+    }
+    .btn-save{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111}
+    .btn-cancel{background:#1c2128;color:#e5e7eb;border:1px solid #30363d}
+
+    /* ===== Promo success popup (added only) ===== */
+    .promo-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+      z-index:300;opacity:0;pointer-events:none;transition:opacity .35s ease;
+      display:flex;align-items:center;justify-content:center;padding:20px;
+    }
+    .promo-overlay.show{opacity:1;pointer-events:auto}
+    .promo-popup{
+      width:100%;max-width:340px;
+      background:
+        radial-gradient(circle at 80% 0%,rgba(34,197,94,.18),transparent 40%),
+        radial-gradient(circle at 10% 100%,rgba(251,191,36,.14),transparent 40%),
+        #0f1520;
+      border:1px solid rgba(34,197,94,.35);
+      border-radius:24px;padding:28px 22px 22px;text-align:center;
+      box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 40px rgba(34,197,94,.12);
+      transform:scale(.82) translateY(20px);opacity:0;
+      transition:transform .45s cubic-bezier(.22,1,.36,1),opacity .35s ease;
+      position:relative;overflow:hidden;
+    }
+    .promo-overlay.show .promo-popup{transform:scale(1) translateY(0);opacity:1}
+    .promo-burst{
+      position:absolute;inset:0;pointer-events:none;
+      background:
+        radial-gradient(circle at 20% 20%,rgba(251,191,36,.25) 0 2px,transparent 3px),
+        radial-gradient(circle at 80% 30%,rgba(34,197,94,.3) 0 2px,transparent 3px),
+        radial-gradient(circle at 50% 80%,rgba(251,191,36,.2) 0 2px,transparent 3px),
+        radial-gradient(circle at 70% 60%,rgba(255,255,255,.2) 0 1.5px,transparent 2.5px);
+      animation:promoSparkle 1.2s ease infinite;
+    }
+    @keyframes promoSparkle{
+      0%,100%{opacity:.5;transform:scale(1)}
+      50%{opacity:1;transform:scale(1.05)}
+    }
+    .promo-check{
+      width:76px;height:76px;border-radius:50%;margin:0 auto 16px;
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      display:flex;align-items:center;justify-content:center;
+      box-shadow:0 12px 32px rgba(34,197,94,.4);
+      animation:promoPop .55s cubic-bezier(.22,1,.36,1);
+      position:relative;z-index:2;
+    }
+    .promo-check svg{width:36px;height:36px;color:#fff}
+    @keyframes promoPop{
+      0%{transform:scale(0);opacity:0}
+      60%{transform:scale(1.12)}
+      100%{transform:scale(1);opacity:1}
+    }
+    .promo-popup h2{
+      font-size:20px;font-weight:800;color:#f3f4f6;margin-bottom:8px;
+      position:relative;z-index:2;line-height:1.25;
+    }
+    .promo-popup .promo-sub{
+      font-size:13px;color:#9ca3af;line-height:1.5;margin-bottom:16px;
+      position:relative;z-index:2;
+    }
+    .promo-amount{
+      display:inline-block;padding:12px 20px;border-radius:14px;margin-bottom:18px;
+      background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3);
+      font-size:26px;font-weight:800;color:#4ade80;letter-spacing:-0.3px;
+      position:relative;z-index:2;animation:promoGlow 1.6s ease infinite;
+    }
+    @keyframes promoGlow{
+      0%,100%{box-shadow:0 0 0 rgba(34,197,94,0)}
+      50%{box-shadow:0 0 24px rgba(34,197,94,.25)}
+    }
+    .promo-wallet-note{
+      font-size:12px;color:#9ca3af;margin-bottom:18px;position:relative;z-index:2;line-height:1.4;
+    }
+    .promo-wallet-note strong{color:#fbbf24}
+    .promo-ok-btn{
+      width:100%;border:none;border-radius:14px;padding:14px;
+      background:linear-gradient(90deg,#22c55e,#16a34a);color:#fff;
+      font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+      position:relative;z-index:2;
+      box-shadow:0 8px 22px rgba(34,197,94,.3);
+    }
+    .promo-ok-btn:active{transform:scale(.98)}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="settings">Settings</div>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">EN</option>
+      <option value="de">DE</option>
+    </select>
+  </div>
+
+  <div class="hero">
+    <div class="avatar" id="avatarText">U</div>
+    <div class="hero-name" id="displayName">User</div>
+    <div class="hero-sub" id="displayJoined">Member</div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" data-i18n="account">Account details</div>
+    <div class="card">
+      <div class="row">
+        <span class="l" data-i18n="fullName">Full name</span>
+        <span class="r" id="displayFullName">—</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="email">Email</span>
+        <span class="r" id="displayEmail">—</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="regId">Registration ID</span>
+        <span class="r" style="display:flex;align-items:center;justify-content:flex-end">
+          <span class="gold" id="displayRegId">—</span>
+          <button class="copy-mini" type="button" onclick="copyReg()" title="Copy">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">🎟 <span data-i18n="promo">Promo code</span></div>
+    <div class="card">
+      <div class="promo-box">
+        <div class="promo-row">
+          <input type="text" id="promoInput" data-i18n-placeholder="promoPh" placeholder="Enter promo code" autocomplete="off">
+          <button type="button" onclick="applyPromo()" data-i18n="apply">Apply</button>
+        </div>
+        <div class="promo-msg" id="promoMsg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title" data-i18n="menu">Menu</div>
+    <div class="card menu">
+      <a href="javascript:void(0)" onclick="openEdit()">
+        <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg></div>
+        <div class="menu-txt" data-i18n="editProfile">Edit profile</div>
+        <div class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </a>
+      <a href="referral.html">
+        <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+        <div class="menu-txt" data-i18n="referral">Referral</div>
+        <div class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </a>
+      <a href="ranking.html">
+        <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="6"/><path d="M15.5 14.5L18 21l-6-3-6 3 2.5-6.5"/></svg></div>
+        <div class="menu-txt" data-i18n="ranking">Ranking</div>
+        <div class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </a>
+      <a href="transactions.html">
+        <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l5-5-5-5M13 17l5-5-5-5"/></svg></div>
+        <div class="menu-txt" data-i18n="transactions">Transactions</div>
+        <div class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </a>
+      <a href="support.html">
+        <div class="menu-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+        <div class="menu-txt" data-i18n="support">Help & Support</div>
+        <div class="menu-chev"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></div>
+      </a>
+    </div>
+  </div>
+
+  <div class="logout-wrap">
+    <button class="logout-btn" type="button" onclick="logout()" data-i18n="logout">Log Out</button>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-i18n="navHome">Home</span></a>
+    <a href="deposit.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i18n="navDeposit">Deposit</span></a>
+    <a href="invest.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="navInvest">Invest</span></a>
+    <a href="referral.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg><span data-i18n="navReferral">Referral</span></a>
+    <a href="settings.html" class="nav-btn active"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg><span data-i18n="navSettings">Settings</span></a>
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <div class="modal-bg" id="editModal">
+    <div class="modal">
+      <h3 data-i18n="editProfile">Edit profile</h3>
+      <label data-i18n="firstName">First name</label>
+      <input type="text" id="editFirstName" autocomplete="given-name">
+      <label data-i18n="lastName">Last name</label>
+      <input type="text" id="editLastName" autocomplete="family-name">
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" onclick="closeEdit()" data-i18n="close">Close</button>
+        <button type="button" class="btn-save" onclick="saveProfile()" data-i18n="save">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="promo-overlay" id="promoSuccess">
+    <div class="promo-popup">
+      <div class="promo-burst"></div>
+      <div class="promo-check">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h2 data-i18n="promoCongrats">Congratulations!</h2>
+      <p class="promo-sub" data-i18n="promoSub">Your promo code was applied successfully.</p>
+      <div class="promo-amount" id="promoSuccessAmt">+$0.00</div>
+      <div class="promo-wallet-note" data-i18n-html="promoWalletNote">Amount credited to your <strong>Main Wallet</strong></div>
+      <button type="button" class="promo-ok-btn" onclick="closePromoSuccess()" data-i18n="promoAwesome">Awesome</button>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var userId = null;
+  var busyPromo = false;
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function generateRegId() {
+    var y = new Date().getFullYear();
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = '';
+    for (var i = 0; i < 5; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return 'AG-' + y + '-' + s;
+  }
+
+  function generateTxId() {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = 'TRX';
+    for (var i = 0; i < 10; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+
+  var translations = {
+    en: {
+      settings: 'Settings',
+      account: 'Account details',
+      fullName: 'Full name',
+      email: 'Email',
+      regId: 'Registration ID',
+      promo: 'Promo code',
+      promoPh: 'Enter promo code',
+      apply: 'Apply',
+      menu: 'Menu',
+      editProfile: 'Edit profile',
+      referral: 'Referral',
+      ranking: 'Ranking',
+      transactions: 'Transactions',
+      support: 'Help & Support',
+      logout: 'Log Out',
+      firstName: 'First name',
+      lastName: 'Last name',
+      close: 'Close',
+      save: 'Save',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navReferral: 'Referral',
+      navSettings: 'Settings',
+      memberSince: 'Member since ',
+      member: 'Member',
+      enterPromo: 'Enter a promo code',
+      applying: 'Applying...',
+      invalidPromo: 'Invalid promo code',
+      usedPromo: 'Promo code already used',
+      invalidAmount: 'Invalid promo amount',
+      promoFail: 'Could not apply promo',
+      promoCongrats: 'Congratulations!',
+      promoSub: 'Your promo code was applied successfully.',
+      promoWalletNote: 'Amount credited to your <strong>Main Wallet</strong>',
+      promoAwesome: 'Awesome',
+      firstNameReq: 'First name required',
+      saveFail: 'Could not save',
+      copied: 'Copied!'
+    },
+    de: {
+      settings: 'Einstellungen',
+      account: 'Kontodetails',
+      fullName: 'Vollständiger Name',
+      email: 'E-Mail',
+      regId: 'Registrierungs-ID',
+      promo: 'Promo-Code',
+      promoPh: 'Promo-Code eingeben',
+      apply: 'Anwenden',
+      menu: 'Menü',
+      editProfile: 'Profil bearbeiten',
+      referral: 'Empfehlung',
+      ranking: 'Rang',
+      transactions: 'Transaktionen',
+      support: 'Hilfe & Support',
+      logout: 'Abmelden',
+      firstName: 'Vorname',
+      lastName: 'Nachname',
+      close: 'Schließen',
+      save: 'Speichern',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen',
+      memberSince: 'Mitglied seit ',
+      member: 'Mitglied',
+      enterPromo: 'Promo-Code eingeben',
+      applying: 'Wird angewendet...',
+      invalidPromo: 'Ungültiger Promo-Code',
+      usedPromo: 'Promo-Code bereits verwendet',
+      invalidAmount: 'Ungültiger Promo-Betrag',
+      promoFail: 'Promo konnte nicht angewendet werden',
+      promoCongrats: 'Glückwunsch!',
+      promoSub: 'Ihr Promo-Code wurde erfolgreich angewendet.',
+      promoWalletNote: 'Betrag auf Ihre <strong>Haupt-Wallet</strong> gutgeschrieben',
+      promoAwesome: 'Super',
+      firstNameReq: 'Vorname erforderlich',
+      saveFail: 'Speichern fehlgeschlagen',
+      copied: 'Kopiert!'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-placeholder');
+      if (k) el.placeholder = t(k);
+    });
+    document.querySelectorAll('[data-i18n-html]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n-html');
+      if (k) el.innerHTML = t(k);
+    });
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function applyToUI(fn, ln, email, reg, joined) {
+    fn = fn || 'User';
+    ln = ln || '';
+    email = email || '—';
+    reg = reg || '—';
+    joined = joined || t('member');
+
+    var full = (fn + ' ' + ln).trim();
+    document.getElementById('displayName').textContent = full;
+    document.getElementById('displayFullName').textContent = full;
+    document.getElementById('displayEmail').textContent = email;
+    document.getElementById('displayRegId').textContent = reg;
+    document.getElementById('displayJoined').textContent =
+      joined && joined !== '—' ? t('memberSince') + joined : t('member');
+
+    var initials = (fn.charAt(0) + (ln.charAt(0) || '')).toUpperCase();
+    if (!initials) initials = 'U';
+    document.getElementById('avatarText').textContent = initials;
+
+    var ef = document.getElementById('editFirstName');
+    var el = document.getElementById('editLastName');
+    if (ef) ef.value = fn === 'User' ? '' : fn;
+    if (el) el.value = ln;
+  }
+
+  (function paintCacheNow() {
+    applyToUI(
+      localStorage.getItem('userFirstName'),
+      localStorage.getItem('userLastName'),
+      localStorage.getItem('userEmail'),
+      localStorage.getItem('userRegistrationId'),
+      localStorage.getItem('userJoined')
+    );
+  })();
+
+  async function syncUser() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      userId = user.id;
+
+      var res = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+      var p = res.data || {};
+
+      var fn = p.first_name || (user.user_metadata && user.user_metadata.first_name) || localStorage.getItem('userFirstName') || 'User';
+      var ln = p.last_name || (user.user_metadata && user.user_metadata.last_name) || localStorage.getItem('userLastName') || '';
+      var email = p.email || user.email || localStorage.getItem('userEmail') || '';
+
+      var reg = p.registration_id;
+      if (!reg || String(reg).trim() === '') {
+        reg = localStorage.getItem('userRegistrationId') || generateRegId();
+        supabaseClient.from('profiles').update({ registration_id: reg }).eq('id', user.id).then(function () {});
+      }
+
+      var joined = localStorage.getItem('userJoined') || '—';
+      if (p.created_at) {
+        var d = new Date(p.created_at);
+        joined = d.toLocaleDateString(currentLang() === 'de' ? 'de-DE' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+      }
+
+      localStorage.setItem('userFirstName', fn);
+      localStorage.setItem('userLastName', ln);
+      localStorage.setItem('userEmail', email);
+      localStorage.setItem('userRegistrationId', reg);
+      localStorage.setItem('userJoined', joined);
+      localStorage.setItem('userId', user.id);
+      localStorage.setItem('userMainWallet', String(p.main_wallet != null ? p.main_wallet : 0));
+      if (p.investable_balance != null && p.investable_balance !== undefined) {
+        localStorage.setItem('userInvestable', String(p.investable_balance));
+      } else {
+        localStorage.setItem('userInvestable', String(p.main_wallet != null ? p.main_wallet : 0));
+      }
+      if (p.profit_wallet != null) localStorage.setItem('userProfitWallet', String(p.profit_wallet));
+      if (p.referral_code) localStorage.setItem('userReferralCode', p.referral_code);
+
+      applyToUI(fn, ln, email, reg, joined);
+    } catch (e) {
+      console.error(e);
+    }
+  }
+
+  function copyReg() {
+    var text = document.getElementById('displayRegId').textContent || '';
+    if (!text || text === '—') return;
+    navigator.clipboard.writeText(text).then(function () {
+      var toast = document.getElementById('toast');
+      toast.textContent = t('copied');
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 1600);
+    });
+  }
+
+  function openEdit() {
+    document.getElementById('editFirstName').value = localStorage.getItem('userFirstName') || '';
+    document.getElementById('editLastName').value = localStorage.getItem('userLastName') || '';
+    document.getElementById('editModal').classList.add('show');
+  }
+
+  function closeEdit() {
+    document.getElementById('editModal').classList.remove('show');
+  }
+
+  async function saveProfile() {
+    var fn = (document.getElementById('editFirstName').value || '').trim();
+    var ln = (document.getElementById('editLastName').value || '').trim();
+    if (!fn) { alert(t('firstNameReq')); return; }
+
+    try {
+      if (!userId) {
+        var auth = await supabaseClient.auth.getUser();
+        if (!auth.data.user) { window.location.href = 'login.html'; return; }
+        userId = auth.data.user.id;
+      }
+
+      await supabaseClient.from('profiles').update({
+        first_name: fn,
+        last_name: ln
+      }).eq('id', userId);
+
+      localStorage.setItem('userFirstName', fn);
+      localStorage.setItem('userLastName', ln);
+
+      applyToUI(
+        fn, ln,
+        localStorage.getItem('userEmail'),
+        localStorage.getItem('userRegistrationId'),
+        localStorage.getItem('userJoined')
+      );
+      closeEdit();
+    } catch (e) {
+      alert(e.message || t('saveFail'));
+    }
+  }
+
+  function showPromoSuccess(amount) {
+    document.getElementById('promoSuccessAmt').textContent = '+' + formatMoney(amount);
+    document.getElementById('promoSuccess').classList.add('show');
+  }
+
+  function closePromoSuccess() {
+    document.getElementById('promoSuccess').classList.remove('show');
+  }
+
+  async function applyPromo() {
+    if (busyPromo) return;
+    var input = document.getElementById('promoInput');
+    var msg = document.getElementById('promoMsg');
+    var code = (input.value || '').trim().toUpperCase();
+    if (!code) {
+      msg.textContent = t('enterPromo');
+      msg.style.color = '#f87171';
+      return;
+    }
+
+    busyPromo = true;
+    msg.textContent = t('applying');
+    msg.style.color = '#9ca3af';
+
+    try {
+      if (!userId) {
+        var auth = await supabaseClient.auth.getUser();
+        if (!auth.data.user) { window.location.href = 'login.html'; return; }
+        userId = auth.data.user.id;
+      }
+
+      var codeRes = await supabaseClient
+        .from('promo_codes')
+        .select('*')
+        .eq('code', code)
+        .maybeSingle();
+
+      if (!codeRes.data) {
+        msg.textContent = t('invalidPromo');
+        msg.style.color = '#f87171';
+        busyPromo = false;
+        return;
+      }
+      if (codeRes.data.is_used) {
+        msg.textContent = t('usedPromo');
+        msg.style.color = '#f87171';
+        busyPromo = false;
+        return;
+      }
+
+      var amount = Number(codeRes.data.amount) || 0;
+      if (amount <= 0) {
+        msg.textContent = t('invalidAmount');
+        msg.style.color = '#f87171';
+        busyPromo = false;
+        return;
+      }
+
+      var mark = await supabaseClient
+        .from('promo_codes')
+        .update({ is_used: true, used_by: userId, used_at: new Date().toISOString() })
+        .eq('code', code)
+        .eq('is_used', false);
+      if (mark.error) throw mark.error;
+
+      var prof = await supabaseClient
+        .from('profiles')
+        .select('main_wallet, investable_balance, total_deposit')
+        .eq('id', userId)
+        .single();
+
+      var main = Number((prof.data && prof.data.main_wallet) || 0);
+      var inv = Number(prof.data && prof.data.investable_balance);
+      if (prof.data == null || prof.data.investable_balance === null || prof.data.investable_balance === undefined || isNaN(inv)) {
+        inv = main;
+      }
+      var dep = Number((prof.data && prof.data.total_deposit) || 0);
+
+      var newMain = Math.round((main + amount) * 100) / 100;
+      var newInv = Math.round((inv + amount) * 100) / 100;
+      var newDep = Math.round((dep + amount) * 100) / 100;
+
+      await supabaseClient.from('profiles').update({
+        main_wallet: newMain,
+        investable_balance: newInv,
+        total_deposit: newDep
+      }).eq('id', userId);
+
+      await supabaseClient.from('transactions').insert({
+        user_id: userId,
+        type: 'promo',
+        title: 'Promo Code',
+        amount: amount,
+        tx_id: generateTxId(),
+        status: 'Success',
+        meta: JSON.stringify({ code: code })
+      });
+
+      localStorage.setItem('userMainWallet', String(newMain));
+      localStorage.setItem('userInvestable', String(newInv));
+      localStorage.removeItem('userTransactions');
+
+      msg.textContent = '';
+      input.value = '';
+      showPromoSuccess(amount);
+    } catch (err) {
+      console.error(err);
+      msg.textContent = err.message || t('promoFail');
+      msg.style.color = '#f87171';
+    }
+    busyPromo = false;
+  }
+
+  async function logout() {
+    try { await supabaseClient.auth.signOut(); } catch (e) {}
+    [
+      'userFirstName','userLastName','userEmail','userId','userMainWallet','userProfitWallet',
+      'userInvestable','userReferralCode','userTransactions','userRegistrationId','userJoined',
+      'userSignupTxId','userSignupTxDate','selectedProduct','lastInvestment','rememberMe','rememberedEmail'
+    ].forEach(function (k) { localStorage.removeItem(k); });
+    window.location.href = 'login.html';
+  }
+
+  window.applyPromo = applyPromo;
+  window.saveProfile = saveProfile;
+  window.logout = logout;
+  window.copyReg = copyReg;
+  window.openEdit = openEdit;
+  window.closeEdit = closeEdit;
+  window.closePromoSuccess = closePromoSuccess;
+
+  document.getElementById('promoSuccess').addEventListener('click', function (e) {
+    if (e.target === this) closePromoSuccess();
+  });
+
+  syncUser();
+</script>
+</body>
+</html>

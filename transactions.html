@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Digital Affiliate – Transactions</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{font-family:"Inter",sans-serif;background:#0b0e14;color:#e5e7eb;min-height:100vh;min-height:100dvh;padding-bottom:95px;-webkit-font-smoothing:antialiased}
+    .top-bar{background:#161b22;padding:12px 16px;padding-top:max(11px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50}
+    .back-btn{display:flex;align-items:center;gap:6px;color:#9ca3af;text-decoration:none;font-size:13px;font-weight:500;background:none;border:none;font-family:inherit;cursor:pointer}
+    .back-btn svg{width:18px;height:18px}
+    .page-title{font-size:14px;font-weight:600;color:#f3f4f6;line-height:1.2}
+    .lang-wrap{display:flex;align-items:center;gap:6px}
+    .lang-label{font-size:11px;color:#9ca3af}
+    .lang-select{background:#0d1117;border:1px solid #30363d;color:#e5e7eb;padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:'Roboto Mono',monospace;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center}
+    .summary{margin:16px 16px 8px;background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);border-radius:16px;padding:18px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(245,158,11,0.28)}
+    .summary-label{font-size:12px;font-weight:500;color:#1f2937;margin-bottom:4px;line-height:1.25}
+    .summary-value{font-size:22px;font-weight:700;color:#111}
+    .summary-sub{font-size:11px;color:#374151;margin-top:2px}
+    .filters{display:flex;gap:8px;padding:12px 16px 8px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .filters::-webkit-scrollbar{display:none}
+    .filter-btn{flex-shrink:0;background:#1c2128;border:1px solid #30363d;color:#9ca3af;font-family:inherit;font-size:12px;font-weight:500;padding:8px 14px;border-radius:20px;cursor:pointer}
+    .filter-btn.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.45);color:#fbbf24}
+    .section-label{font-size:11px;font-weight:500;color:#6b7280;letter-spacing:0.8px;text-transform:uppercase;padding:8px 16px 10px}
+    #txList{padding-bottom:20px}
+    .tx-card{margin:0 16px 12px;background:rgba(22,27,34,0.9);border:1px solid #30363d;border-radius:14px;padding:14px;cursor:pointer}
+    .tx-card:active{opacity:0.9}
+    .tx-card.installment-card{border-color:rgba(124,58,237,0.5);box-shadow:0 0 0 1px rgba(124,58,237,0.12)}
+    .tx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .tx-left{display:flex;gap:10px;min-width:0;flex:1}
+    .tx-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;flex-shrink:0;background:#7c3aed}
+    .tx-icon.green{background:#16a34a}
+    .tx-icon.gold{background:#d97706}
+    .tx-icon.blue{background:#2563eb}
+    .tx-icon.red{background:#dc2626}
+    .tx-icon.cyan{background:#0891b2}
+    .tx-icon.pink{background:#db2777}
+    .tx-icon.pending{background:#f59e0b}
+    .tx-icon.fail{background:#dc2626}
+    .tx-icon.installment{background:#7c3aed}
+    .tx-title{font-size:13.5px;font-weight:600;color:#f3f4f6;line-height:1.3}
+    .tx-date{font-size:11px;color:#9ca3af;margin-top:3px;line-height:1.4}
+    .tx-amount{font-size:13.5px;font-weight:600;text-align:right;white-space:nowrap}
+    .tx-sub{font-size:11px;color:#9ca3af;text-align:right;margin-top:2px;max-width:130px;overflow:hidden;text-overflow:ellipsis;line-height:1.3}
+    .tx-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #30363d;gap:8px}
+    .tx-id{font-size:11px;color:#6b7280;word-break:break-all;padding-right:8px;min-width:0}
+    .tx-status{font-size:11px;font-weight:600;padding:3px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:5px;flex-shrink:0}
+    .tx-status::before{content:'';width:6px;height:6px;border-radius:50%}
+    .tx-status.ok{color:#22c55e;background:rgba(34,197,94,0.12)}
+    .tx-status.ok::before{background:#22c55e}
+    .tx-status.pending{color:#fbbf24;background:rgba(251,191,36,0.15)}
+    .tx-status.pending::before{background:#fbbf24}
+    .tx-status.failed{color:#f87171;background:rgba(248,113,113,0.12)}
+    .tx-status.failed::before{background:#f87171}
+    .tx-status.installment{color:#a78bfa;background:rgba(124,58,237,0.18)}
+    .tx-status.installment::before{background:#a78bfa}
+    .empty{text-align:center;padding:48px 24px;color:#6b7280}
+    .empty p{font-size:13px;line-height:1.5}
+    .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40}
+    .nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:500;color:#6b7280;min-width:56px;text-decoration:none;background:none;border:none;font-family:inherit;text-align:center;line-height:1.15}
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <button class="back-btn" onclick="history.back()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      <span data-i18n="back">Back</span>
+    </button>
+    <div class="page-title" data-i18n="transactions">Transactions</div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="language">LANG</span>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="summary">
+    <div>
+      <div class="summary-label" data-i18n="allTransactions">All Transactions</div>
+      <div class="summary-value" id="totalCount">0</div>
+      <div class="summary-sub" id="totalLabel" data-i18n="records">records</div>
+    </div>
+    <div style="text-align:right">
+      <div class="summary-label" data-i18n="totalIn">Total In</div>
+      <div class="summary-value" id="totalIn" style="font-size:18px">$0.00</div>
+    </div>
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" data-filter="all" type="button" onclick="setFilter('all')"><span data-i18n="filterAll">All</span></button>
+    <button class="filter-btn" data-filter="bonus" type="button" onclick="setFilter('bonus')"><span data-i18n="filterBonus">Bonus</span></button>
+    <button class="filter-btn" data-filter="referral" type="button" onclick="setFilter('referral')"><span data-i18n="filterReferral">Referral</span></button>
+    <button class="filter-btn" data-filter="deposit" type="button" onclick="setFilter('deposit')"><span data-i18n="filterDeposit">Deposit</span></button>
+    <button class="filter-btn" data-filter="invest" type="button" onclick="setFilter('invest')"><span data-i18n="filterInvest">Invest</span></button>
+    <button class="filter-btn" data-filter="withdraw" type="button" onclick="setFilter('withdraw')"><span data-i18n="filterWithdraw">Withdraw</span></button>
+    <button class="filter-btn" data-filter="promo" type="button" onclick="setFilter('promo')"><span data-i18n="filterPromo">Promo</span></button>
+    <button class="filter-btn" data-filter="installment" type="button" onclick="setFilter('installment')"><span data-i18n="filterInstallment">Installment</span></button>
+  </div>
+
+  <div class="section-label" data-i18n="history">HISTORY</div>
+  <div id="txList"></div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="transactions.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l5-5-5-5M13 17l5-5-5-5"/></svg>
+      <span data-i18n="navHistory">History</span>
+    </a>
+    <a href="referral.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="navReferral">Referral</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var allTxs = [];
+  var currentFilter = 'all';
+
+  var translations = {
+    en: {
+      language: 'LANG',
+      back: 'Back',
+      transactions: 'Transactions',
+      allTransactions: 'All Transactions',
+      records: 'records',
+      record: 'record',
+      totalIn: 'Total In',
+      history: 'HISTORY',
+      filterAll: 'All',
+      filterBonus: 'Bonus',
+      filterReferral: 'Referral',
+      filterDeposit: 'Deposit',
+      filterInvest: 'Invest',
+      filterWithdraw: 'Withdraw',
+      filterPromo: 'Promo',
+      filterInstallment: 'Installment',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navHistory: 'History',
+      navReferral: 'Referral',
+      navSettings: 'Settings',
+      empty: 'No transactions in this filter',
+      signupBonus: 'Signup Bonus',
+      referralBonus: 'Referral Bonus',
+      system: 'System',
+      systemDeposit: 'System Deposit',
+      systemWithdraw: 'System Withdrawal',
+      systemCredit: 'System Credit',
+      systemDebit: 'System Debit',
+      profitReturn: 'Profit Return',
+      promoCode: 'Promo Code',
+      transaction: 'Transaction',
+      statusSuccess: 'Success',
+      statusPending: 'Pending',
+      statusFailed: 'Failed',
+      statusCancelled: 'Cancelled',
+      statusInstallment: 'Installment',
+      installmentLabel: 'Installment',
+      code: 'Code'
+    },
+    de: {
+      language: 'SPRACHE',
+      back: 'Zurück',
+      transactions: 'Transaktionen',
+      allTransactions: 'Alle Transaktionen',
+      records: 'Einträge',
+      record: 'Eintrag',
+      totalIn: 'Gesamt Eingang',
+      history: 'VERLAUF',
+      filterAll: 'Alle',
+      filterBonus: 'Bonus',
+      filterReferral: 'Empfehlung',
+      filterDeposit: 'Einzahlung',
+      filterInvest: 'Investition',
+      filterWithdraw: 'Auszahlung',
+      filterPromo: 'Promo',
+      filterInstallment: 'Rate',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navHistory: 'Verlauf',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen',
+      empty: 'Keine Transaktionen in diesem Filter',
+      signupBonus: 'Anmeldebonus',
+      referralBonus: 'Empfehlungsbonus',
+      system: 'System',
+      systemDeposit: 'System-Einzahlung',
+      systemWithdraw: 'System-Auszahlung',
+      systemCredit: 'System-Gutschrift',
+      systemDebit: 'System-Abbuchung',
+      profitReturn: 'Gewinnrückgabe',
+      promoCode: 'Promo-Code',
+      transaction: 'Transaktion',
+      statusSuccess: 'Erfolg',
+      statusPending: 'Ausstehend',
+      statusFailed: 'Fehlgeschlagen',
+      statusCancelled: 'Abgebrochen',
+      statusInstallment: 'Rate',
+      installmentLabel: 'Rate',
+      code: 'Code'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    renderList();
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function generateTxId() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = 'TRX';
+    for (var i = 0; i < 10; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+
+  function formatDate(date) {
+    var d = new Date(date);
+    if (isNaN(d.getTime())) return '—';
+    var monthsEn = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var monthsDe = ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez'];
+    var months = currentLang() === 'de' ? monthsDe : monthsEn;
+    var hours = d.getHours();
+    var minutes = String(d.getMinutes()).padStart(2, '0');
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + '  ·  ' + hours + ':' + minutes + ' ' + ampm;
+  }
+
+  function formatMoney(amount) {
+    var n = Number(amount);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatMoneyPlain(amount) {
+    var n = Number(amount);
+    if (isNaN(n)) n = 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function parseMeta(meta) {
+    if (!meta) return {};
+    if (typeof meta === 'object') return meta;
+    try { return JSON.parse(meta); } catch (e) { return {}; }
+  }
+
+  /* Only true when admin set installment on meta */
+  function isInstallmentTx(tx) {
+    if (!tx) return false;
+    var meta = parseMeta(tx.meta);
+    if (meta.installment === true || meta.installment === 'true') return true;
+    if (meta.fee_installment === true || meta.fee_installment === 'true') return true;
+    return false;
+  }
+
+  function cleanAdminText(str) {
+    if (!str) return str;
+    var s = String(str);
+    s = s.replace(/admin\s*deposit/gi, t('systemDeposit'));
+    s = s.replace(/admin\s*withdraw(?:al)?/gi, t('systemWithdraw'));
+    s = s.replace(/admin\s*credit/gi, t('systemCredit'));
+    s = s.replace(/admin\s*debit/gi, t('systemDebit'));
+    s = s.replace(/\badmin\b/gi, t('system'));
+    return s;
+  }
+
+  function metaLabel(tx) {
+    if (isInstallmentTx(tx)) return t('installmentLabel');
+    var m = parseMeta(tx.meta);
+    if (m.product_name) return cleanAdminText(m.product_name);
+    if (m.code) return t('code') + ' ' + m.code;
+    if (m.methodName) return cleanAdminText(m.methodName);
+    if (typeof tx.meta === 'string' && tx.meta.indexOf('{') !== 0) {
+      return cleanAdminText(tx.meta) || t('system');
+    }
+    return t('system');
+  }
+
+  function getSignupBonus() {
+    var txId = localStorage.getItem('userSignupTxId');
+    var txDate = localStorage.getItem('userSignupTxDate');
+    if (!txId) {
+      txId = generateTxId();
+      localStorage.setItem('userSignupTxId', txId);
+    }
+    if (!txDate) {
+      txDate = new Date().toISOString();
+      localStorage.setItem('userSignupTxDate', txDate);
+    }
+    return {
+      title: t('signupBonus'),
+      amount: 10,
+      tx_id: txId,
+      status: 'Success',
+      meta: t('system'),
+      created_at: txDate,
+      type: 'signup_bonus'
+    };
+  }
+
+  function displayTitle(tx) {
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '');
+    var titleL = title.toLowerCase();
+
+    if (type.indexOf('signup') !== -1 || titleL.indexOf('signup') !== -1) return t('signupBonus');
+    if (type.indexOf('referral') !== -1 || titleL.indexOf('referral') !== -1) return t('referralBonus');
+    if (type === 'investment_return' || titleL.indexOf('profit return') !== -1) return t('profitReturn');
+    if (type.indexOf('promo') !== -1 || titleL.indexOf('promo') !== -1) return t('promoCode');
+
+    if (type.indexOf('admin') !== -1 || titleL.indexOf('admin') !== -1) {
+      if (type.indexOf('deposit') !== -1 || titleL.indexOf('deposit') !== -1) return t('systemDeposit');
+      if (type.indexOf('withdraw') !== -1 || titleL.indexOf('withdraw') !== -1) return t('systemWithdraw');
+      if (Number(tx.amount) < 0) return t('systemDebit');
+      return t('systemCredit');
+    }
+
+    if (title) return cleanAdminText(title);
+    return t('transaction');
+  }
+
+  function displayStatus(status, tx) {
+    if (tx && isInstallmentTx(tx) && String(status || '').toLowerCase().indexOf('pending') !== -1) {
+      return t('statusInstallment');
+    }
+    var s = String(status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return t('statusPending');
+    if (s.indexOf('fail') !== -1) return t('statusFailed');
+    if (s.indexOf('cancel') !== -1) return t('statusCancelled');
+    return t('statusSuccess');
+  }
+
+  function getStatusClass(status, tx) {
+    if (tx && isInstallmentTx(tx) && String(status || '').toLowerCase().indexOf('pending') !== -1) {
+      return 'installment';
+    }
+    var s = String(status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return 'pending';
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) return 'failed';
+    return 'ok';
+  }
+
+  function iconClass(tx) {
+    if (isInstallmentTx(tx) && String(tx.status || '').toLowerCase().indexOf('pending') !== -1) {
+      return 'installment';
+    }
+    var st = String(tx.status || '').toLowerCase();
+    if (st.indexOf('pending') !== -1) return 'pending';
+    if (st.indexOf('fail') !== -1 || st.indexOf('cancel') !== -1) return 'fail';
+
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '').toLowerCase();
+    if (type.indexOf('signup') !== -1 || title.indexOf('signup') !== -1) return 'green';
+    if (type.indexOf('referral') !== -1 || title.indexOf('referral') !== -1) return 'gold';
+    if (type.indexOf('promo') !== -1 || title.indexOf('promo') !== -1) return 'gold';
+    if (type.indexOf('deposit') !== -1 || title.indexOf('deposit') !== -1) return 'blue';
+    if (type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1) return 'cyan';
+    if (type.indexOf('return') !== -1 || title.indexOf('profit return') !== -1) return 'green';
+    if (type.indexOf('exchange') !== -1 || type.indexOf('transfer') !== -1) return 'pink';
+    if (type.indexOf('withdraw') !== -1 || title.indexOf('withdraw') !== -1) return 'red';
+    if (type.indexOf('admin') !== -1 || type.indexOf('system') !== -1) return 'pink';
+    return '';
+  }
+
+  function amountColor(tx, amt) {
+    if (isInstallmentTx(tx) && String(tx.status || '').toLowerCase().indexOf('pending') !== -1) {
+      return '#a78bfa';
+    }
+    var s = String(tx.status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return '#fbbf24';
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) return '#f87171';
+    if (amt < 0) return '#f87171';
+    return '#22c55e';
+  }
+
+  function matchesFilter(tx, filter) {
+    if (filter === 'all') return true;
+    if (filter === 'installment') return isInstallmentTx(tx);
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '').toLowerCase();
+    if (filter === 'bonus') {
+      return type.indexOf('signup') !== -1 || type.indexOf('bonus') !== -1 ||
+        title.indexOf('signup') !== -1 || (title.indexOf('bonus') !== -1 && type.indexOf('referral') === -1);
+    }
+    if (filter === 'referral') return type.indexOf('referral') !== -1 || title.indexOf('referral') !== -1;
+    if (filter === 'deposit') {
+      return type.indexOf('deposit') !== -1 || title.indexOf('deposit') !== -1 ||
+        (type.indexOf('admin') !== -1 && Number(tx.amount) > 0);
+    }
+    if (filter === 'invest') {
+      return type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1 ||
+        type.indexOf('return') !== -1 || title.indexOf('profit return') !== -1;
+    }
+    if (filter === 'withdraw') {
+      return type.indexOf('withdraw') !== -1 || title.indexOf('withdraw') !== -1 ||
+        (type.indexOf('admin') !== -1 && Number(tx.amount) < 0);
+    }
+    if (filter === 'promo') return type.indexOf('promo') !== -1 || title.indexOf('promo') !== -1;
+    return true;
+  }
+
+  function openInstallmentIfNeeded(index) {
+    var tx = allTxs.filter(function (x) { return matchesFilter(x, currentFilter); })[index];
+    if (!tx) return;
+    if (!isInstallmentTx(tx)) return;
+    if (String(tx.status || '').toLowerCase().indexOf('pending') === -1) return;
+
+    var meta = parseMeta(tx.meta);
+    var payload = {
+      tx_id: tx.tx_id,
+      title: tx.title,
+      amount: tx.amount,
+      status: tx.status,
+      type: tx.type,
+      created_at: tx.created_at,
+      meta: meta,
+      fee_total: Number(meta.fee_total != null ? meta.fee_total : (meta.fee != null ? meta.fee : 0)) || 0,
+      parts: Number(meta.parts) || 3,
+      parts_paid: Number(meta.parts_paid) || 0,
+      amount_per_part: Number(meta.amount_per_part) || 0
+    };
+    if (!payload.amount_per_part && payload.parts > 0 && payload.fee_total > 0) {
+      payload.amount_per_part = Math.round((payload.fee_total / payload.parts) * 100) / 100;
+    }
+    localStorage.setItem('installmentDraft', JSON.stringify(payload));
+    window.location.href = 'installment.html';
+  }
+  window.openInstallmentIfNeeded = openInstallmentIfNeeded;
+
+  function renderList() {
+    var list = document.getElementById('txList');
+    var filtered = allTxs.filter(function (tx) { return matchesFilter(tx, currentFilter); });
+
+    var totalIn = 0;
+    for (var i = 0; i < allTxs.length; i++) {
+      var a = Number(allTxs[i].amount);
+      if (!isNaN(a) && a > 0) totalIn += a;
+    }
+
+    document.getElementById('totalCount').textContent = String(filtered.length);
+    document.getElementById('totalLabel').textContent = filtered.length === 1 ? t('record') : t('records');
+    document.getElementById('totalIn').textContent = formatMoney(totalIn);
+
+    if (!filtered.length) {
+      list.innerHTML = '<div class="empty"><p>' + t('empty') + '</p></div>';
+      return;
+    }
+
+    var html = '';
+    for (var j = 0; j < filtered.length; j++) {
+      var tx = filtered[j];
+      var amt = Number(tx.amount);
+      if (isNaN(amt)) amt = 0;
+      var isNeg = amt < 0;
+      var status = tx.status || 'Success';
+      var stClass = getStatusClass(status, tx);
+      var color = amountColor(tx, amt);
+      var cardClass =
+        isInstallmentTx(tx) && String(status).toLowerCase().indexOf('pending') !== -1
+          ? 'tx-card installment-card'
+          : 'tx-card';
+
+      html +=
+        '<div class="' + cardClass + '" onclick="openInstallmentIfNeeded(' + j + ')">' +
+          '<div class="tx-top">' +
+            '<div class="tx-left">' +
+              '<div class="tx-icon ' + iconClass(tx) + '">$</div>' +
+              '<div>' +
+                '<div class="tx-title">' + displayTitle(tx) + '</div>' +
+                '<div class="tx-date">' + formatDate(tx.created_at) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<div class="tx-amount" style="color:' + color + '">' +
+                (isNeg ? '- ' : '+ ') + formatMoneyPlain(Math.abs(amt)) + ' USD' +
+              '</div>' +
+              '<div class="tx-sub">' + metaLabel(tx) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="tx-bottom">' +
+            '<div class="tx-id">' + (tx.tx_id || '—') + '</div>' +
+            '<div class="tx-status ' + stClass + '">' + displayStatus(status, tx) + '</div>' +
+          '</div>' +
+        '</div>';
+    }
+    list.innerHTML = html;
+  }
+
+  function setFilter(filter) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(function (btn) {
+      btn.classList.toggle('active', btn.getAttribute('data-filter') === filter);
+    });
+    renderList();
+  }
+  window.setFilter = setFilter;
+
+  async function loadTransactions() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var result = await supabaseClient
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(200);
+
+      var txs = result.data || [];
+      var hasSignup = false;
+      for (var i = 0; i < txs.length; i++) {
+        var x = txs[i];
+        if (x.type === 'signup_bonus' || (x.title && String(x.title).toLowerCase().indexOf('signup') !== -1)) {
+          hasSignup = true;
+          break;
+        }
+      }
+      if (!hasSignup) txs.push(getSignupBonus());
+
+      txs.sort(function (a, b) { return new Date(b.created_at) - new Date(a.created_at); });
+      allTxs = txs;
+      localStorage.setItem('userTransactions', JSON.stringify(txs));
+      renderList();
+    } catch (err) {
+      allTxs = [getSignupBonus()];
+      renderList();
+    }
+  }
+
+  (function () {
+    var cached = localStorage.getItem('userTransactions');
+    if (cached) {
+      try {
+        allTxs = JSON.parse(cached);
+        if (!allTxs.length) allTxs = [getSignupBonus()];
+        renderList();
+      } catch (e) {
+        allTxs = [getSignupBonus()];
+        renderList();
+      }
+    } else {
+      allTxs = [getSignupBonus()];
+      renderList();
+    }
+  })();
+
+  loadTransactions();
+</script>
+</body>
+</html>

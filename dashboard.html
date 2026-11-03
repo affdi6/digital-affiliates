@@ -1,0 +1,1506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Digital Affiliate – Dashboard</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:95px;-webkit-font-smoothing:antialiased;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;
+      padding-top:max(11px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+
+    .header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px}
+    .header-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .logo{
+      width:36px;height:36px;background:#0d1117;border:1.5px solid #30363d;
+      border-radius:9px;display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;
+    }
+    .logo span{font-weight:800;font-size:12px;color:#fff}
+    .logo::after{
+      content:'';position:absolute;top:-2px;right:-2px;width:10px;height:10px;
+      background:#fbbf24;border-radius:50%;
+    }
+    .greeting{font-size:14px;font-weight:600;color:#fbbf24;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .header-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+    .icon-btn,.avatar{
+      width:34px;height:34px;border-radius:50%;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;
+    }
+
+    .wallet-card{
+      margin:6px 16px 18px;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      border-radius:18px;padding:28px 18px;position:relative;overflow:hidden;
+      box-shadow:0 10px 28px rgba(245,158,11,0.3);
+    }
+    .wallet-card::before{
+      content:'';position:absolute;top:-40px;right:-30px;width:160px;height:160px;
+      background:rgba(255,255,255,0.15);border-radius:40% 60% 70% 30%;transform:rotate(25deg);
+    }
+    .wallet-row{position:relative;z-index:2;margin-bottom:16px}
+    .wallet-row:last-child{margin-bottom:0}
+    .wallet-amount{font-size:26px;font-weight:800;color:#111;letter-spacing:-0.4px}
+    .wallet-label{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:#1f2937;margin-top:3px}
+
+    .actions{display:flex;gap:8px;padding:0 16px 22px}
+    .action-btn{
+      flex:1;min-width:0;background:rgba(28,33,40,0.9);border:1px solid #30363d;border-radius:30px;
+      padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:5px;
+      color:#e5e7eb;font-size:11.5px;font-weight:600;font-family:inherit;text-decoration:none;
+      text-align:center;line-height:1.2;
+    }
+    .action-btn svg{width:22px;height:22px;flex-shrink:0}
+    .action-btn span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+
+    .section-title{
+      font-size:11px;font-weight:600;color:#9ca3af;letter-spacing:0.6px;
+      padding:0 16px 12px;text-transform:uppercase;line-height:1.3;
+    }
+
+    .nav-grid{
+      margin:0 16px 12px;background:rgba(22,27,34,0.9);border:1px solid #30363d;
+      border-radius:18px;padding:16px 8px 14px;display:grid;grid-template-columns:repeat(3,1fr);
+      gap:12px 4px;position:relative;overflow:hidden;
+    }
+    .nav-grid::after{
+      content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#f59e0b,#d97706);border-radius:0 0 18px 18px;
+    }
+    .nav-item{
+      display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 2px;
+      border-radius:12px;font-size:10.5px;font-weight:500;color:#d1d5db;text-align:center;text-decoration:none;
+      line-height:1.2;word-break:break-word;
+    }
+    .nav-item svg{width:24px;height:24px;opacity:0.9;flex-shrink:0}
+    .extra-nav{display:none}.extra-nav.show{display:flex}
+
+    .load-btn{
+      display:block;width:fit-content;max-width:calc(100% - 32px);margin:0 auto 24px;background:#1c2128;border:1px solid #30363d;
+      color:#9ca3af;font-family:inherit;font-size:12.5px;font-weight:600;padding:8px 18px;
+      border-radius:30px;cursor:pointer;text-align:center;
+    }
+
+    .stat-list{padding:0 16px 8px;display:flex;flex-direction:column;gap:10px}
+    .stat-card{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;font-weight:700}
+    .stat-card.green{background:#EFFBC0;color:#030303}
+    .stat-card.blue{background:#eff6ff;color:#030303}
+    .stat-card.yellow{background:#fefce8;color:#030303}
+    .stat-card.lime{background:#f0fdf4;color:#030303}
+    .stat-card.sky{background:#f0f9ff;color:#030303}
+    .stat-card.amber{background:#FEF9D0;color:#030303}
+    .stat-card.slate{background:#f8fafc;color:#030303}
+    .stat-card.mint{background:#ecfdf5;color:#030303}
+    .stat-icon{width:36px;height:36px;border-radius:10px;background:rgba(0,0,0,0.07);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+    .stat-value{font-size:18px;line-height:1.15;font-weight:800}
+    .stat-label{font-size:12px;font-weight:500;opacity:0.85;margin-top:2px;line-height:1.25}
+    .extra-stat{display:none}.extra-stat.show{display:flex}
+
+    .tx-card{
+      margin:0 16px 12px;background:rgba(22,27,34,0.9);border:1px solid #30363d;
+      border-radius:14px;padding:14px;cursor:pointer;-webkit-tap-highlight-color:transparent;
+    }
+    .tx-card:active{opacity:0.88}
+    .tx-card.installment-card{
+      border-color:rgba(124,58,237,0.5);
+      box-shadow:0 0 0 1px rgba(124,58,237,0.15);
+    }
+    .tx-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+    .tx-left{display:flex;gap:12px;min-width:0;flex:1}
+    .tx-icon{
+      width:36px;height:36px;border-radius:50%;
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;font-size:13px;font-weight:700;flex-shrink:0;
+    }
+    .tx-icon.green{background:#16a34a}
+    .tx-icon.gold{background:#d97706}
+    .tx-icon.blue{background:#2563eb}
+    .tx-icon.purple{background:#7c3aed}
+    .tx-icon.red{background:#dc2626}
+    .tx-icon.cyan{background:#0891b2}
+    .tx-icon.pink{background:#db2777}
+    .tx-icon.pending{background:#f59e0b}
+    .tx-icon.fail{background:#dc2626}
+    .tx-icon.installment{background:#7c3aed}
+    .tx-title{font-size:13.5px;font-weight:600;color:#f3f4f6}
+    .tx-date{font-size:11.5px;color:#9ca3af;margin-top:5px;letter-spacing:0.2px;line-height:1.45}
+    .tx-amount{font-size:13.5px;font-weight:700;text-align:right;white-space:nowrap}
+    .tx-sub{font-size:11px;color:#9ca3af;text-align:right;margin-top:4px;line-height:1.4;max-width:120px}
+    .tx-bottom{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding-top:10px;border-top:1px solid #30363d}
+    .tx-id{font-size:11px;color:#6b7280;word-break:break-all;padding-right:8px}
+
+    .tx-status{
+      font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;
+      display:inline-flex;align-items:center;gap:5px;flex-shrink:0;
+    }
+    .tx-status::before{content:'';width:6px;height:6px;border-radius:50%}
+    .tx-status.ok{color:#22c55e;background:rgba(34,197,94,0.12)}
+    .tx-status.ok::before{background:#22c55e}
+    .tx-status.pending{color:#fbbf24;background:rgba(251,191,36,0.15)}
+    .tx-status.pending::before{background:#fbbf24}
+    .tx-status.fail{color:#f87171;background:rgba(239,68,68,0.12)}
+    .tx-status.fail::before{background:#f87171}
+    .tx-status.installment{color:#a78bfa;background:rgba(124,58,237,0.18)}
+    .tx-status.installment::before{background:#a78bfa}
+
+    .referral{margin:0 16px 28px}
+    .referral-box{
+      background:rgba(22,27,34,0.75);border:1px solid #30363d;border-radius:12px;
+      padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+    .referral-label{font-size:11px;color:#9ca3af;margin-bottom:4px;font-weight:500;line-height:1.3}
+    .referral-code{font-size:15px;color:#fbbf24;font-weight:700;letter-spacing:1.5px}
+    .copy-btn{
+      background:#1c2128;border:1px solid #30363d;width:38px;height:38px;border-radius:8px;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;cursor:pointer;margin-left:auto;flex-shrink:0;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 2px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9.5px;font-weight:600;
+      color:#6b7280;min-width:52px;max-width:72px;text-decoration:none;background:none;border:none;font-family:inherit;
+      text-align:center;line-height:1.15;padding:0 2px;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px;flex-shrink:0}
+
+    .chat-btn{
+      position:fixed;bottom:max(78px,env(safe-area-inset-bottom)+68px);right:16px;
+      width:52px;height:52px;background:linear-gradient(135deg,#3b82f6,#2563eb);border-radius:50%;
+      display:flex;align-items:center;justify-content:center;box-shadow:0 6px 20px rgba(37,99,235,0.45);
+      z-index:45;border:none;
+    }
+    .chat-btn svg{width:22px;height:22px;color:#fff}
+    .chat-dot{position:absolute;bottom:2px;left:2px;width:12px;height:12px;background:#22c55e;border:2px solid #0b0e14;border-radius:50%}
+
+    .toast{
+      position:fixed;top:80px;left:50%;transform:translateX(-50%);background:#22c55e;color:#111;
+      padding:10px 18px;border-radius:10px;font-size:13px;font-weight:700;z-index:200;
+      opacity:0;transition:opacity .3s;pointer-events:none;max-width:90%;text-align:center;
+    }
+    .toast.show{opacity:1}
+
+    .tx-modal-bg{
+      display:none;position:fixed;inset:0;background:rgba(0,0,0,0.72);
+      z-index:120;align-items:flex-end;justify-content:center;padding:0;
+    }
+    .tx-modal-bg.show{display:flex}
+    .tx-modal{
+      width:100%;max-width:440px;background:#0d121c;border:1px solid #30363d;
+      border-radius:20px 20px 0 0;padding:20px 18px max(24px,env(safe-area-inset-bottom));
+      max-height:88vh;overflow-y:auto;animation:sheetUp .28s ease;
+    }
+    @keyframes sheetUp{
+      from{transform:translateY(40px);opacity:0}
+      to{transform:translateY(0);opacity:1}
+    }
+    .tx-modal-handle{width:40px;height:4px;border-radius:4px;background:#30363d;margin:0 auto 16px}
+    .tx-modal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+    .tx-modal-head h3{font-size:16px;font-weight:800;color:#f3f4f6}
+    .tx-modal-close{
+      width:34px;height:34px;border-radius:10px;border:1px solid #30363d;background:#1c2128;
+      color:#9ca3af;font-size:20px;cursor:pointer;line-height:1;font-family:inherit;
+    }
+    .tx-modal-amount{
+      text-align:center;padding:14px;border-radius:14px;margin-bottom:14px;
+      background:#0b0e14;border:1px solid #30363d;
+    }
+    .tx-modal-amount .val{font-size:26px;font-weight:800}
+    .tx-modal-amount .lbl{font-size:12px;color:#9ca3af;margin-top:4px}
+    .tx-modal-row{
+      display:flex;justify-content:space-between;gap:12px;
+      padding:11px 0;border-bottom:1px solid #21262d;font-size:13px;
+    }
+    .tx-modal-row:last-child{border-bottom:none}
+    .tx-modal-row .l{color:#9ca3af}
+    .tx-modal-row .r{font-weight:700;color:#e5e7eb;text-align:right;word-break:break-all}
+    .tx-modal-msg{
+      margin-top:14px;padding:14px;border-radius:12px;font-size:13px;line-height:1.5;font-weight:600;
+    }
+    .tx-modal-msg.pending{background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.3);color:#fbbf24}
+    .tx-modal-msg.ok{background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);color:#4ade80}
+    .tx-modal-msg.fail{background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.3);color:#f87171}
+    .tx-modal-msg.installment{
+      background:rgba(124,58,237,0.14);
+      border:1px solid rgba(124,58,237,0.4);
+      color:#c4b5fd;
+    }
+
+    .tx-modal-action{
+      width:100%;margin-top:14px;padding:14px 16px;border:none;border-radius:14px;
+      background:linear-gradient(135deg,#8b5cf6,#7c3aed);color:#fff;
+      font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;
+      box-shadow:0 8px 22px rgba(124,58,237,0.3);
+    }
+    .tx-modal-action:active{transform:scale(0.98)}
+    .tx-modal-action.hidden{display:none}
+
+    .tier4-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.45);
+      backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+      z-index:9998;opacity:0;pointer-events:none;transition:opacity .35s ease;
+    }
+    .tier4-overlay.show{opacity:1;pointer-events:auto}
+    .tier4-popup{
+      position:fixed;top:50%;left:50%;width:calc(100% - 32px);max-width:390px;
+      transform:translate(130vw,-50%);
+      background:
+        radial-gradient(circle at 85% 10%,rgba(251,191,36,.16),transparent 30%),
+        radial-gradient(circle at 10% 90%,rgba(124,58,237,.13),transparent 35%),
+        #111720;
+      border:1px solid rgba(251,191,36,.28);border-radius:24px;padding:24px 20px 20px;
+      box-shadow:0 30px 80px rgba(0,0,0,.65),0 0 40px rgba(251,191,36,.10);
+      z-index:9999;opacity:0;overflow:hidden;
+    }
+    .tier4-popup.show{animation:tier4Enter .55s cubic-bezier(.22,1,.36,1) forwards}
+    .tier4-popup.hide{animation:tier4Exit .55s cubic-bezier(.65,0,.35,1) forwards}
+    @keyframes tier4Enter{
+      0%{transform:translate(130vw,-50%) scale(.88);opacity:0}
+      65%{transform:translate(-47%,-50%) scale(1.02);opacity:1}
+      100%{transform:translate(-50%,-50%) scale(1);opacity:1}
+    }
+    @keyframes tier4Exit{
+      0%{transform:translate(-50%,-50%) scale(1);opacity:1}
+      100%{transform:translate(-130vw,-50%) scale(.88);opacity:0}
+    }
+    .tier4-glow{position:absolute;width:180px;height:180px;right:-90px;top:-90px;border-radius:50%;background:rgba(251,191,36,.12);filter:blur(10px);pointer-events:none}
+    .tier4-icon{
+      width:64px;height:64px;margin:0 auto 14px;border-radius:20px;
+      display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b,#d97706);
+      box-shadow:0 10px 30px rgba(245,158,11,.32),inset 0 1px 0 rgba(255,255,255,.35);
+      font-size:30px;position:relative;z-index:2;
+    }
+    .tier4-title{text-align:center;color:#fff;font-size:18px;font-weight:800;letter-spacing:-.3px;position:relative;z-index:2;line-height:1.25}
+    .tier4-subtitle{text-align:center;color:#fbbf24;font-size:11.5px;font-weight:700;margin-top:6px;letter-spacing:.4px;text-transform:uppercase;position:relative;z-index:2}
+    .tier4-message{
+      margin-top:17px;padding:14px;border-radius:15px;background:rgba(255,255,255,.035);
+      border:1px solid rgba(255,255,255,.07);color:#cbd5e1;font-size:12.5px;line-height:1.55;text-align:center;position:relative;z-index:2;
+    }
+    .tier4-message strong{color:#fbbf24}
+    .tier4-close{
+      width:100%;margin-top:16px;padding:13px 14px;border-radius:13px;
+      border:1px solid rgba(251,191,36,.25);background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      color:#111;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer;position:relative;z-index:2;
+      box-shadow:0 8px 20px rgba(245,158,11,.18);line-height:1.3;
+    }
+    .tier4-close:active{transform:scale(.98)}
+    .tier4-feature{display:flex;align-items:flex-start;gap:9px;margin-top:13px;color:#9ca3af;font-size:11px;position:relative;z-index:2;line-height:1.35}
+    .tier4-feature-dot{width:7px;height:7px;border-radius:50%;background:#fbbf24;box-shadow:0 0 10px rgba(251,191,36,.65);flex-shrink:0;margin-top:3px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <div class="logo"><span>DA</span></div>
+      <div class="greeting" id="greeting">Hi, User</div>
+    </div>
+    <div class="header-right">
+      <div class="icon-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></div>
+      <a href="settings.html" class="avatar"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></a>
+    </div>
+  </div>
+
+  <div class="wallet-card">
+    <div class="wallet-row">
+      <div class="wallet-amount" id="mainWallet">$0.00</div>
+      <div class="wallet-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/></svg>
+        <span data-i18n="mainWallet">Main Wallet</span>
+      </div>
+    </div>
+    <div class="wallet-row">
+      <div class="wallet-amount" id="profitWallet">$10.00</div>
+      <div class="wallet-label">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span data-i18n="profitWallet">Profit Wallet</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a href="deposit.html" class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span data-i18n="deposit">Deposit</span></a>
+    <a href="invest.html" class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg><span data-i18n="invest">Invest</span></a>
+    <a href="withdraw.html" class="action-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-i18n="withdraw">Withdraw</span></a>
+  </div>
+
+  <div class="section-title" data-i18n="allNav">ALL NAVIGATIONS</div>
+  <div class="nav-grid">
+    <a href="schemas.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="navSchemas">Schemas</span></a>
+    <a href="invest-logs.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg><span data-i18n="navInvestLogs">Invest Logs</span></a>
+    <a href="transactions.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 17l5-5-5-5M13 17l5-5-5-5"/></svg><span data-i18n="navTransactions">Transactions</span></a>
+    <a href="deposit.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg><span data-i18n="deposit">Deposit</span></a>
+    <a href="deposit-log.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 20V10M18 20V4M6 20v-4"/></svg><span data-i18n="navDepositLog">Deposit Log</span></a>
+    <a href="wallet-exchange.html" class="nav-item"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg><span data-i18n="navWalletExch">Wallet Exch.</span></a>
+    <a href="transfer.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M5 12h14M12 5l7 7-7 7"/></svg><span data-i18n="navTransfer">Transfer</span></a>
+    <a href="transfer-log.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg><span data-i18n="navTransferLog">Transfer Log</span></a>
+    <a href="withdraw.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 19V5M5 12l7-7 7 7"/></svg><span data-i18n="withdraw">Withdraw</span></a>
+    <a href="withdraw-log.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span data-i18n="navWithdrawLog">Withdraw Log</span></a>
+    <a href="ranking.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="8" r="6"/><path d="M15.5 14.5L18 21l-6-3-6 3 2.5-6.5"/></svg><span data-i18n="navRanking">Ranking</span></a>
+    <a href="referral.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navReferral">Referral</span></a>
+    <a href="settings.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="navSettings">Settings</span></a>
+    <a href="#" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 17H2a3 3 0 0 0 3-3V9a7 7 0 0 1 14 0v5a3 3 0 0 0 3 3zm-8.27 4a2 2 0 0 1-3.46 0"/></svg><span data-i18n="navSupport">Support</span></a>
+    <a href="notifications.html" class="nav-item extra-nav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg><span data-i18n="navNotifications">Notifications</span></a>
+  </div>
+  <button class="load-btn" id="navToggle" type="button" onclick="toggleNav()" data-i18n="loadMore">Load more</button>
+
+  <div class="section-title" data-i18n="allStat">ALL STATISTIC</div>
+  <div class="stat-list">
+    <div class="stat-card green"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l5-5-5-5M13 17l5-5-5-5"/></svg></div><div><div class="stat-value" id="statTransactions">0</div><div class="stat-label" data-i18n="statAllTx">All Transactions</div></div></div>
+    <div class="stat-card blue"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><div><div class="stat-value" id="statDeposit">$0.00</div><div class="stat-label" data-i18n="statTotalDeposit">Total Deposit</div></div></div>
+    <div class="stat-card yellow"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><div class="stat-value" id="statInvestment">$0.00</div><div class="stat-label" data-i18n="statTotalInvest">Total Investment</div></div></div>
+    <div class="stat-card lime extra-stat"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12V8H6a2 2 0 0 1-2-2c0-1.1.9-2 2-2h12v4"/><path d="M4 6v12c0 1.1.9 2 2 2h14v-4"/><path d="M18 12a2 2 0 0 0-2 2c0 1.1.9 2 2 2h4v-4h-4z"/></svg></div><div><div class="stat-value" id="statProfit">$10.00</div><div class="stat-label" data-i18n="statTotalProfit">Total Profit</div></div></div>
+    <div class="stat-card sky extra-stat"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div><div><div class="stat-value" id="statTransfer">$0.00</div><div class="stat-label" data-i18n="statTotalTransfer">Total Transfer</div></div></div>
+    <div class="stat-card amber extra-stat"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div><div><div class="stat-value" id="statWithdraw">$0.00</div><div class="stat-label" data-i18n="statTotalWithdraw">Total Withdraw</div></div></div>
+    <div class="stat-card slate extra-stat"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></div><div><div class="stat-value" id="statRefBonus">$0.00</div><div class="stat-label" data-i18n="statRefBonus">Referral Bonus</div></div></div>
+    <div class="stat-card mint extra-stat"><div class="stat-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></div><div><div class="stat-value" id="statReferrals">0</div><div class="stat-label" data-i18n="statTotalRef">Total Referral</div></div></div>
+  </div>
+  <button class="load-btn" id="statToggle" type="button" onclick="toggleStats()" data-i18n="loadMore">Load more</button>
+
+  <div class="section-title" data-i18n="recentTx">RECENT TRANSACTIONS</div>
+  <div id="transactionsList"></div>
+  <button class="load-btn" id="viewAllTx" type="button" style="display:none;margin-bottom:20px" onclick="location.href='transactions.html'" data-i18n="viewAll">View all</button>
+
+  <div class="section-title" data-i18n="referralCode">YOUR REFERRAL CODE</div>
+  <div class="referral">
+    <div class="referral-box">
+      <div class="referral-left">
+        <div class="referral-label" data-i18n="yourRefIs">Your referral code is:</div>
+        <div class="referral-code" id="referralCode">—</div>
+      </div>
+      <button class="copy-btn" type="button" onclick="copyReferral()" aria-label="Copy">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-btn active"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span data-i18n="navHome">Home</span></div>
+    <a href="deposit.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg><span data-i18n="deposit">Deposit</span></a>
+    <a href="invest.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg><span data-i18n="invest">Invest</span></a>
+    <a href="referral.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg><span data-i18n="navReferral">Referral</span></a>
+    <a href="settings.html" class="nav-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span data-i18n="navSettings">Settings</span></a>
+  </div>
+
+  <button class="chat-btn" type="button">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="chat-dot"></span>
+  </button>
+  <div class="toast" id="toast" data-i18n="copied">Copied!</div>
+
+  <div class="tx-modal-bg" id="txModal" onclick="if(event.target===this)closeTxModal()">
+    <div class="tx-modal">
+      <div class="tx-modal-handle"></div>
+      <div class="tx-modal-head">
+        <h3 id="txmTitle">Transaction</h3>
+        <button type="button" class="tx-modal-close" onclick="closeTxModal()">×</button>
+      </div>
+      <div class="tx-modal-amount">
+        <div class="val" id="txmAmount">$0.00</div>
+        <div class="lbl" id="txmStatusLabel">Status</div>
+      </div>
+      <div id="txmRows"></div>
+      <div class="tx-modal-msg" id="txmMsg"></div>
+      <button type="button" class="tx-modal-action hidden" id="txmInstallmentBtn" onclick="goInstallment()">Pay in installments</button>
+    </div>
+  </div>
+
+  <div class="tier4-overlay" id="tier4Overlay"></div>
+  <div class="tier4-popup" id="tier4Popup" role="dialog" aria-modal="true" aria-labelledby="tier4Title">
+    <div class="tier4-glow"></div>
+    <div class="tier4-icon">💎</div>
+    <div class="tier4-title" id="tier4Title" data-i18n="tier4Title">Upgrade to Tier 4 💎</div>
+    <div class="tier4-subtitle" data-i18n="tier4Sub">Premium Feature Locked</div>
+    <div class="tier4-message" id="tier4Message"></div>
+    <div class="tier4-feature"><span class="tier4-feature-dot"></span><span data-i18n="tier4F1">Transfer funds securely between accounts</span></div>
+    <div class="tier4-feature"><span class="tier4-feature-dot"></span><span data-i18n="tier4F2">Access Transfer History & Logs</span></div>
+    <div class="tier4-feature"><span class="tier4-feature-dot"></span><span data-i18n="tier4F3">Unlock additional premium account features</span></div>
+    <button type="button" class="tier4-close" id="tier4Close" data-i18n="tier4Btn">Upgrade to Tier 4 💎</button>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var MATURITY_HOURS = 24;
+  var currentProfile = null;
+  var payingReturns = false;
+  var recentTxCache = [];
+  var selectedInstallmentTx = null;
+  var navExpanded = false;
+  var statsExpanded = false;
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      mainWallet: 'Main Wallet',
+      profitWallet: 'Profit Wallet',
+      deposit: 'Deposit',
+      invest: 'Invest',
+      withdraw: 'Withdraw',
+      allNav: 'ALL NAVIGATIONS',
+      allStat: 'ALL STATISTIC',
+      recentTx: 'RECENT TRANSACTIONS',
+      referralCode: 'YOUR REFERRAL CODE',
+      yourRefIs: 'Your referral code is:',
+      loadMore: 'Load more',
+      loadLess: 'Load less',
+      viewAll: 'View all',
+      copied: 'Copied!',
+      navHome: 'Home',
+      navSchemas: 'Schemas',
+      navInvestLogs: 'Invest Logs',
+      navTransactions: 'Transactions',
+      navDepositLog: 'Deposit Log',
+      navWalletExch: 'Wallet Exch.',
+      navTransfer: 'Transfer',
+      navTransferLog: 'Transfer Log',
+      navWithdrawLog: 'Withdraw Log',
+      navRanking: 'Ranking',
+      navReferral: 'Referral',
+      navSettings: 'Settings',
+      navSupport: 'Support',
+      navNotifications: 'Notifications',
+      statAllTx: 'All Transactions',
+      statTotalDeposit: 'Total Deposit',
+      statTotalInvest: 'Total Investment',
+      statTotalProfit: 'Total Profit',
+      statTotalTransfer: 'Total Transfer',
+      statTotalWithdraw: 'Total Withdraw',
+      statRefBonus: 'Referral Bonus',
+      statTotalRef: 'Total Referral',
+      hi: 'Hi, ',
+      system: 'System',
+      signupBonus: 'Signup Bonus',
+      statusOk: 'Success',
+      statusPending: 'Pending',
+      statusFail: 'Failed',
+      statusInstallment: 'Installment',
+      tier4Title: 'Upgrade to Tier 4 💎',
+      tier4Sub: 'Premium Feature Locked',
+      tier4Msg: 'The <strong>Transfer</strong> feature is available exclusively to <strong>Tier 4</strong> members. Upgrade your account to unlock transfers and access the full range of premium account features.',
+      tier4F1: 'Transfer funds securely between accounts',
+      tier4F2: 'Access Transfer History & Logs',
+      tier4F3: 'Unlock additional premium account features',
+      tier4Btn: 'Upgrade to Tier 4 💎',
+      refShare: 'Hey friend! Use my referral code {code} when you join Digital Affiliate. You get $10 and I get $15!',
+      msgWithdrawFail: 'No payment was found. This withdrawal was declined. Transaction fee was not cleared. Please review the fee and try again. No funds were sent to your payout details.',
+      msgWithdrawPending: 'Withdrawal request received and pending. Your funds will be sent once transaction fees are confirmed.',
+      msgWithdrawOk: 'Withdrawal approved. Funds are being processed to your payout details.',
+      msgDepositPending: 'Deposit is pending approval. Your deposit will be credited once confirmed.',
+      msgDepositFail: 'Deposit was declined. No funds were added.',
+      msgFail: 'This transaction failed or was cancelled.',
+      msgPending: 'This transaction is still pending confirmation.',
+      msgOk: 'This transaction completed successfully.',
+      msgInstallment: 'This payment is pending. Fees will be paid in installments. Your funds are held until fees are being cleared, kindly clear your fees to get a successful transaction',
+      btnInstallment: 'Pay in installments',
+      lblReference: 'Reference',
+      lblType: 'Type',
+      lblStatus: 'Status',
+      lblDate: 'Date',
+      lblPayout: 'Payout method',
+      lblFee: 'Transaction fee',
+      lblReceive: 'You receive',
+      lblFeeNet: 'Fee network',
+      lblProduct: 'Product',
+      lblFeeTotal: 'Total fee',
+      lblParts: 'Installments',
+      lblPartsPaid: 'Parts paid',
+      lblNextPart: 'Next part'
+    },
+    de: {
+      language: 'SPRACHE',
+      mainWallet: 'Haupt-Wallet',
+      profitWallet: 'Gewinn-Wallet',
+      deposit: 'Einzahlen',
+      invest: 'Investieren',
+      withdraw: 'Abheben',
+      allNav: 'ALLE NAVIGATIONEN',
+      allStat: 'ALLE STATISTIKEN',
+      recentTx: 'LETZTE TRANSAKTIONEN',
+      referralCode: 'IHR EMPFEHLUNGSCODE',
+      yourRefIs: 'Ihr Empfehlungscode:',
+      loadMore: 'Mehr laden',
+      loadLess: 'Weniger',
+      viewAll: 'Alle anzeigen',
+      copied: 'Kopiert!',
+      navHome: 'Start',
+      navSchemas: 'Pläne',
+      navInvestLogs: 'Invest-Log',
+      navTransactions: 'Transaktionen',
+      navDepositLog: 'Einzahl-Log',
+      navWalletExch: 'Wallet-Tausch',
+      navTransfer: 'Transfer',
+      navTransferLog: 'Transfer-Log',
+      navWithdrawLog: 'Abhebe-Log',
+      navRanking: 'Rangliste',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen',
+      navSupport: 'Support',
+      navNotifications: 'Mitteilungen',
+      statAllTx: 'Alle Transaktionen',
+      statTotalDeposit: 'Gesamte Einzahlung',
+      statTotalInvest: 'Gesamtinvestition',
+      statTotalProfit: 'Gesamtgewinn',
+      statTotalTransfer: 'Gesamttransfer',
+      statTotalWithdraw: 'Gesamtabhebung',
+      statRefBonus: 'Empfehlungsbonus',
+      statTotalRef: 'Empfehlungen gesamt',
+      hi: 'Hallo, ',
+      system: 'System',
+      signupBonus: 'Anmeldebonus',
+      statusOk: 'Erfolg',
+      statusPending: 'Ausstehend',
+      statusFail: 'Fehlgeschlagen',
+      statusInstallment: 'Rate',
+      tier4Title: 'Upgrade auf Stufe 4 💎',
+      tier4Sub: 'Premium-Funktion gesperrt',
+      tier4Msg: 'Die <strong>Transfer</strong>-Funktion ist nur für <strong>Stufe 4</strong>-Mitglieder verfügbar. Upgraden Sie Ihr Konto, um Transfers und weitere Premium-Funktionen freizuschalten.',
+      tier4F1: 'Sicher zwischen Konten transferieren',
+      tier4F2: 'Transfer-Historie & Protokolle',
+      tier4F3: 'Weitere Premium-Funktionen freischalten',
+      tier4Btn: 'Auf Stufe 4 upgraden 💎',
+      refShare: 'Hallo! Nutze meinen Empfehlungscode {code} bei Digital Affiliate. Du erhältst $10 und ich $15!',
+      msgWithdrawFail: 'Keine Zahlung gefunden. Diese Abhebung wurde abgelehnt. Die Gebühr wurde nicht beglichen. Bitte prüfen und erneut versuchen. Es wurden keine Mittel gesendet.',
+      msgWithdrawPending: 'Abhebungsantrag eingegangen und ausstehend. Die Auszahlung erfolgt nach Bestätigung der Gebühren.',
+      msgWithdrawOk: 'Abhebung genehmigt. Die Mittel werden an Ihre Auszahlungsdaten gesendet.',
+      msgDepositPending: 'Einzahlung wartet auf Freigabe. Gutschrift nach Bestätigung.',
+      msgDepositFail: 'Einzahlung abgelehnt. Keine Gutschrift.',
+      msgFail: 'Diese Transaktion ist fehlgeschlagen oder wurde storniert.',
+      msgPending: 'Diese Transaktion wartet noch auf Bestätigung.',
+      msgOk: 'Diese Transaktion wurde erfolgreich abgeschlossen.',
+      msgInstallment: 'Diese Zahlung steht noch aus. Die Gebühren werden in Raten gezahlt. Ihr Geld wird einbehalten, bis die Gebühren beglichen werden. Bitte begleichen Sie Ihre Gebühren, um eine erfolgreiche Transaktion zu erhalten',
+      btnInstallment: 'In Raten zahlen',
+      lblReference: 'Referenz',
+      lblType: 'Typ',
+      lblStatus: 'Status',
+      lblDate: 'Datum',
+      lblPayout: 'Auszahlungsmethode',
+      lblFee: 'Gebühr',
+      lblReceive: 'Sie erhalten',
+      lblFeeNet: 'Gebührennetzwerk',
+      lblProduct: 'Produkt',
+      lblFeeTotal: 'Gesamtgebühr',
+      lblParts: 'Raten',
+      lblPartsPaid: 'Bezahlt',
+      lblNextPart: 'Nächste Rate'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return (lang === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    var dict = translations[lang] || translations.en;
+
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+
+    var msg = document.getElementById('tier4Message');
+    if (msg) msg.innerHTML = dict.tier4Msg || translations.en.tier4Msg;
+
+    var navBtn = document.getElementById('navToggle');
+    if (navBtn) navBtn.textContent = navExpanded ? dict.loadLess : dict.loadMore;
+
+    var statBtn = document.getElementById('statToggle');
+    if (statBtn) statBtn.textContent = statsExpanded ? dict.loadLess : dict.loadMore;
+
+    var viewAll = document.getElementById('viewAllTx');
+    if (viewAll && viewAll.style.display !== 'none') viewAll.textContent = dict.viewAll;
+
+    var instBtn = document.getElementById('txmInstallmentBtn');
+    if (instBtn) instBtn.textContent = dict.btnInstallment;
+
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+
+    if (recentTxCache.length) {
+      renderTransactions(recentTxCache.filter(function (x) {
+        return x.type !== 'signup_bonus_local';
+      }), currentProfile || {});
+    }
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var savedLang = currentLang();
+  document.getElementById('languageSelect').value = savedLang;
+  setLanguage(savedLang);
+
+  function generateCode(len) {
+    len = len || 8;
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = '';
+    for (var i = 0; i < len; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+
+  function generateTxId() {
+    return 'TRX' + generateCode(10);
+  }
+
+  function formatDate(date) {
+    var d = new Date(date);
+    var months = currentLang() === 'de'
+      ? ['Jan','Feb','Mär','Apr','Mai','Jun','Jul','Aug','Sep','Okt','Nov','Dez']
+      : ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var hours = d.getHours();
+    var minutes = String(d.getMinutes()).padStart(2, '0');
+    var ampm = hours >= 12 ? 'PM' : 'AM';
+    hours = hours % 12 || 12;
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear() + '  ·  ' + hours + ':' + minutes + ' ' + ampm;
+  }
+
+  function formatDateFull(date) {
+    var d = new Date(date);
+    if (isNaN(d.getTime())) return '—';
+    return d.toLocaleString(currentLang() === 'de' ? 'de-DE' : 'en-US', {
+      year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit'
+    });
+  }
+
+  function formatMoney(amount) {
+    var n = Number(amount);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatMoneyPlain(amount) {
+    var n = Number(amount);
+    if (isNaN(n)) n = 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function clearUserCache() {
+    ['userFirstName','userLastName','userReferralCode','userSignupTxId','userSignupTxDate','userMainWallet','userProfitWallet','userId','userEmail','userTransactions'].forEach(function (k) {
+      localStorage.removeItem(k);
+    });
+  }
+
+  function toggleNav() {
+    document.querySelectorAll('.extra-nav').forEach(function (el) {
+      el.classList.toggle('show', !navExpanded);
+    });
+    navExpanded = !navExpanded;
+    document.getElementById('navToggle').textContent = navExpanded ? t('loadLess') : t('loadMore');
+  }
+
+  function toggleStats() {
+    document.querySelectorAll('.extra-stat').forEach(function (el) {
+      el.classList.toggle('show', !statsExpanded);
+    });
+    statsExpanded = !statsExpanded;
+    document.getElementById('statToggle').textContent = statsExpanded ? t('loadLess') : t('loadMore');
+  }
+
+  function getSignupBonusTx() {
+    var txId = localStorage.getItem('userSignupTxId');
+    var txDate = localStorage.getItem('userSignupTxDate');
+    if (!txId) { txId = generateTxId(); localStorage.setItem('userSignupTxId', txId); }
+    if (!txDate) { txDate = new Date().toISOString(); localStorage.setItem('userSignupTxDate', txDate); }
+    return {
+      title: t('signupBonus'),
+      amount: 10,
+      tx_id: txId,
+      status: 'Success',
+      meta: t('system'),
+      created_at: txDate,
+      type: 'signup_bonus'
+    };
+  }
+
+  function parseMeta(meta) {
+    if (!meta) return {};
+    if (typeof meta === 'object') return meta;
+    try { return JSON.parse(meta); } catch (e) { return {}; }
+  }
+
+  /* ONLY true when admin set installment on meta — not by title text */
+  function isInstallmentTx(tx) {
+    if (!tx) return false;
+    var meta = parseMeta(tx.meta);
+    if (meta.installment === true || meta.installment === 'true') return true;
+    if (meta.fee_installment === true || meta.fee_installment === 'true') return true;
+    return false;
+  }
+
+  function txIconClass(tx) {
+    if (isInstallmentTx(tx) && String(tx.status || '').toLowerCase().indexOf('pending') !== -1) {
+      return 'installment';
+    }
+    var st = String(tx.status || '').toLowerCase();
+    if (st.indexOf('pending') !== -1) return 'pending';
+    if (st.indexOf('fail') !== -1 || st.indexOf('cancel') !== -1) return 'fail';
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '').toLowerCase();
+    if (type.indexOf('signup') !== -1 || title.indexOf('signup') !== -1) return 'green';
+    if (type.indexOf('referral') !== -1 || title.indexOf('referral') !== -1) return 'gold';
+    if (type.indexOf('profit') !== -1 || title.indexOf('profit return') !== -1 || title.indexOf('investment return') !== -1) return 'green';
+    if (type.indexOf('system') !== -1 || type.indexOf('admin') !== -1 || title.indexOf('system') !== -1) return 'pink';
+    if (type.indexOf('deposit') !== -1 || title.indexOf('deposit') !== -1) return 'blue';
+    if (type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1) return 'cyan';
+    if (type.indexOf('exchange') !== -1 || type.indexOf('transfer') !== -1) return 'purple';
+    if (type.indexOf('withdraw') !== -1 || title.indexOf('withdraw') !== -1) return 'red';
+    if (type.indexOf('promo') !== -1) return 'gold';
+    return 'purple';
+  }
+
+  function getStatusClass(status, tx) {
+    if (tx && isInstallmentTx(tx) && String(status || '').toLowerCase().indexOf('pending') !== -1) {
+      return 'installment';
+    }
+    var s = String(status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return 'pending';
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) return 'fail';
+    return 'ok';
+  }
+
+  function displayStatus(status, tx) {
+    if (tx && isInstallmentTx(tx) && String(status || '').toLowerCase().indexOf('pending') !== -1) {
+      return t('statusInstallment');
+    }
+    var s = String(status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return t('statusPending');
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) return t('statusFail');
+    return t('statusOk');
+  }
+
+  function getAmountColor(tx, amt) {
+    if (isInstallmentTx(tx) && String(tx.status || '').toLowerCase().indexOf('pending') !== -1) {
+      return '#a78bfa';
+    }
+    var s = String(tx.status || 'Success').toLowerCase();
+    if (s.indexOf('pending') !== -1) return '#fbbf24';
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1) return '#f87171';
+    if (amt < 0) return '#f87171';
+    return '#22c55e';
+  }
+
+  function metaSubLabel(tx) {
+    var m = parseMeta(tx.meta);
+    if (isInstallmentTx(tx)) return currentLang() === 'de' ? 'Raten' : 'Installment';
+    if (m.product_name) return m.product_name;
+    if (m.methodName) return m.methodName;
+    if (typeof tx.meta === 'string' && tx.meta.indexOf('{') !== 0) return tx.meta;
+    return t('system');
+  }
+
+  function buildTxCard(tx, index) {
+    var amt = Number(tx.amount);
+    if (isNaN(amt)) amt = 0;
+    var isNeg = amt < 0;
+    var color = getAmountColor(tx, amt);
+    var sign = isNeg ? '- ' : '+ ';
+    var icon = txIconClass(tx);
+    var st = tx.status || 'Success';
+    var stClass = getStatusClass(st, tx);
+    var title = tx.title || 'Transaction';
+    if (String(tx.type || '').toLowerCase().indexOf('signup') !== -1) title = t('signupBonus');
+    var cardClass =
+      isInstallmentTx(tx) && String(st).toLowerCase().indexOf('pending') !== -1
+        ? 'tx-card installment-card'
+        : 'tx-card';
+
+    return (
+      '<div class="' + cardClass + '" onclick="openTxDetail(' + index + ')">' +
+        '<div class="tx-top">' +
+          '<div class="tx-left">' +
+            '<div class="tx-icon ' + icon + '">$</div>' +
+            '<div>' +
+              '<div class="tx-title">' + title + '</div>' +
+              '<div class="tx-date">' + formatDate(tx.created_at) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div>' +
+            '<div class="tx-amount" style="color:' + color + '">' + sign + formatMoneyPlain(Math.abs(amt)) + ' USD</div>' +
+            '<div class="tx-sub">' + metaSubLabel(tx) + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tx-bottom">' +
+          '<div class="tx-id">' + (tx.tx_id || '—') + '</div>' +
+          '<div class="tx-status ' + stClass + '">' + displayStatus(st, tx) + '</div>' +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function detailLabel(key) {
+    var map = {
+      btc_address: 'Bitcoin address',
+      paypal_email: 'PayPal email',
+      cashtag: 'Cash App $Cashtag',
+      cashapp_name: 'Name on Cash App',
+      bank_name: 'Bank name',
+      account_name: 'Account name',
+      account_number: 'Account number',
+      routing: 'Routing / Sort code',
+      usdt_network: 'USDT network',
+      usdt_address: 'USDT address',
+      wise_email: 'Wise email',
+      wise_name: 'Account holder',
+      methodName: t('lblPayout'),
+      method: t('lblPayout'),
+      fee: t('lblFee'),
+      receive: t('lblReceive'),
+      fee_network: t('lblFeeNet'),
+      product_name: t('lblProduct'),
+      fee_total: t('lblFeeTotal'),
+      parts: t('lblParts'),
+      parts_paid: t('lblPartsPaid'),
+      amount_per_part: t('lblNextPart')
+    };
+    return map[key] || key.replace(/_/g, ' ');
+  }
+
+  function openTxDetail(index) {
+    var tx = recentTxCache[index];
+    if (!tx) return;
+
+    var amt = Number(tx.amount) || 0;
+    var status = String(tx.status || 'Success');
+    var st = status.toLowerCase();
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || 'Transaction');
+    if (type.indexOf('signup') !== -1) title = t('signupBonus');
+    var meta = parseMeta(tx.meta);
+
+    var isWithdraw = type.indexOf('withdraw') !== -1 || title.toLowerCase().indexOf('withdraw') !== -1;
+    var isPending = st.indexOf('pending') !== -1;
+    var isFail = st.indexOf('fail') !== -1 || st.indexOf('cancel') !== -1;
+    var isOk = !isPending && !isFail;
+    var installment = isInstallmentTx(tx);
+    var sign = amt < 0 ? '−' : '+';
+    var color = getAmountColor(tx, amt);
+
+    selectedInstallmentTx = installment ? tx : null;
+
+    document.getElementById('txmTitle').textContent = title;
+    document.getElementById('txmAmount').textContent = sign + formatMoneyPlain(Math.abs(amt)) + ' USD';
+    document.getElementById('txmAmount').style.color = color;
+    document.getElementById('txmStatusLabel').textContent = displayStatus(status, tx);
+
+    var rows = '';
+    function addRow(label, value) {
+      if (value === undefined || value === null || value === '') return;
+      rows += '<div class="tx-modal-row"><span class="l">' + label + '</span><span class="r">' + value + '</span></div>';
+    }
+
+    addRow(t('lblReference'), tx.tx_id || '—');
+    addRow(t('lblType'), tx.type || '—');
+    addRow(t('lblStatus'), displayStatus(status, tx));
+    addRow(t('lblDate'), formatDateFull(tx.created_at));
+    if (meta.methodName || meta.method) addRow(t('lblPayout'), meta.methodName || meta.method);
+    if (meta.fee != null) addRow(t('lblFee'), formatMoney(meta.fee));
+    if (meta.fee_total != null) addRow(t('lblFeeTotal'), formatMoney(meta.fee_total));
+    if (meta.parts != null) addRow(t('lblParts'), String(meta.parts));
+    if (meta.parts_paid != null) addRow(t('lblPartsPaid'), String(meta.parts_paid) + (meta.parts != null ? ' / ' + meta.parts : ''));
+    if (meta.amount_per_part != null) addRow(t('lblNextPart'), formatMoney(meta.amount_per_part));
+    if (meta.receive != null) addRow(t('lblReceive'), formatMoney(meta.receive));
+    if (meta.fee_network) addRow(t('lblFeeNet'), String(meta.fee_network).toUpperCase());
+    if (meta.product_name) addRow(t('lblProduct'), meta.product_name);
+    if (meta.details && typeof meta.details === 'object') {
+      Object.keys(meta.details).forEach(function (k) {
+        if (meta.details[k]) addRow(detailLabel(k), meta.details[k]);
+      });
+    }
+
+    document.getElementById('txmRows').innerHTML = rows;
+    var msg = document.getElementById('txmMsg');
+    msg.className = 'tx-modal-msg';
+
+    var btn = document.getElementById('txmInstallmentBtn');
+    btn.classList.add('hidden');
+    btn.textContent = t('btnInstallment');
+
+    if (installment && isPending) {
+      msg.classList.add('installment');
+      msg.textContent = t('msgInstallment');
+      btn.classList.remove('hidden');
+    } else if (isWithdraw && isFail) {
+      msg.classList.add('fail'); msg.textContent = t('msgWithdrawFail');
+    } else if (isWithdraw && isPending) {
+      msg.classList.add('pending'); msg.textContent = t('msgWithdrawPending');
+    } else if (isWithdraw && isOk) {
+      msg.classList.add('ok'); msg.textContent = t('msgWithdrawOk');
+    } else if (type.indexOf('deposit') !== -1 && isPending) {
+      msg.classList.add('pending'); msg.textContent = t('msgDepositPending');
+    } else if (type.indexOf('deposit') !== -1 && isFail) {
+      msg.classList.add('fail'); msg.textContent = t('msgDepositFail');
+    } else if (isFail) {
+      msg.classList.add('fail'); msg.textContent = t('msgFail');
+    } else if (isPending) {
+      msg.classList.add('pending'); msg.textContent = t('msgPending');
+    } else {
+      msg.classList.add('ok'); msg.textContent = t('msgOk');
+    }
+
+    document.getElementById('txModal').classList.add('show');
+  }
+
+  function closeTxModal() {
+    document.getElementById('txModal').classList.remove('show');
+    selectedInstallmentTx = null;
+  }
+
+  function goInstallment() {
+    if (!selectedInstallmentTx) return;
+    var meta = parseMeta(selectedInstallmentTx.meta);
+    var payload = {
+      tx_id: selectedInstallmentTx.tx_id,
+      title: selectedInstallmentTx.title,
+      amount: selectedInstallmentTx.amount,
+      status: selectedInstallmentTx.status,
+      type: selectedInstallmentTx.type,
+      created_at: selectedInstallmentTx.created_at,
+      meta: meta,
+      fee_total: Number(meta.fee_total != null ? meta.fee_total : (meta.fee != null ? meta.fee : 0)) || 0,
+      parts: Number(meta.parts) || 3,
+      parts_paid: Number(meta.parts_paid) || 0,
+      amount_per_part: Number(meta.amount_per_part) || 0
+    };
+    if (!payload.amount_per_part && payload.parts > 0 && payload.fee_total > 0) {
+      payload.amount_per_part = Math.round((payload.fee_total / payload.parts) * 100) / 100;
+    }
+    localStorage.setItem('installmentDraft', JSON.stringify(payload));
+    window.location.href = 'installment.html';
+  }
+
+  function sumByTypes(txs, types) {
+    var total = 0;
+    for (var i = 0; i < (txs || []).length; i++) {
+      var tx = txs[i];
+      var type = String(tx.type || '').toLowerCase();
+      var title = String(tx.title || '').toLowerCase();
+      for (var j = 0; j < types.length; j++) {
+        var key = types[j];
+        if (type.indexOf(key) !== -1 || title.indexOf(key) !== -1) {
+          total += Math.abs(Number(tx.amount) || 0);
+          break;
+        }
+      }
+    }
+    return total;
+  }
+
+  function updateStatsFromTxs(txs, profile) {
+    profile = profile || {};
+    var deposit = Number(profile.total_deposit);
+    if (profile.total_deposit === null || profile.total_deposit === undefined || isNaN(deposit)) {
+      deposit = sumByTypes(txs, ['deposit', 'admin_credit', 'admin', 'promo', 'system_deposit']);
+    }
+    var investment = Number(profile.total_investment);
+    if (profile.total_investment === null || profile.total_investment === undefined || isNaN(investment)) {
+      investment = sumByTypes(txs, ['invest']);
+    }
+    var transfer = Number(profile.total_transfer);
+    if (profile.total_transfer === null || profile.total_transfer === undefined || isNaN(transfer)) {
+      transfer = sumByTypes(txs, ['transfer', 'exchange']);
+    }
+    var withdraw = sumByTypes(txs, ['withdraw', 'admin_remove', 'system_withdrawal']);
+
+    var el;
+    el = document.getElementById('statDeposit'); if (el) el.textContent = formatMoney(deposit);
+    el = document.getElementById('statInvestment'); if (el) el.textContent = formatMoney(investment);
+    el = document.getElementById('statTransfer'); if (el) el.textContent = formatMoney(transfer);
+    el = document.getElementById('statWithdraw'); if (el) el.textContent = formatMoney(withdraw);
+  }
+
+  function renderTransactions(txs, profile) {
+    var list = document.getElementById('transactionsList');
+    var viewAllBtn = document.getElementById('viewAllTx');
+    var signup = getSignupBonusTx();
+    var rows = [];
+
+    if (txs && txs.length) {
+      var hasSignup = false;
+      for (var i = 0; i < txs.length; i++) {
+        var item = txs[i];
+        if (item.type === 'signup_bonus' || (item.title && String(item.title).toLowerCase().indexOf('signup') !== -1)) {
+          hasSignup = true;
+        }
+        rows.push(item);
+      }
+      if (!hasSignup) rows.push(signup);
+    } else {
+      rows = [signup];
+    }
+
+    rows.sort(function (a, b) {
+      return new Date(b.created_at) - new Date(a.created_at);
+    });
+
+    recentTxCache = rows;
+    var total = rows.length;
+    var show = rows.slice(0, 2);
+    var html = '';
+    for (var j = 0; j < show.length; j++) html += buildTxCard(show[j], j);
+    list.innerHTML = html;
+
+    var st = document.getElementById('statTransactions');
+    if (st) st.textContent = String(total);
+
+    if (viewAllBtn) {
+      viewAllBtn.style.display = total >= 3 ? 'block' : 'none';
+      if (total >= 3) viewAllBtn.textContent = t('viewAll');
+    }
+
+    updateStatsFromTxs(txs || [], profile || currentProfile || {});
+  }
+
+  function applyUserToUI(profile) {
+    var firstName = profile.first_name || localStorage.getItem('userFirstName') || 'User';
+    var lastName = profile.last_name || localStorage.getItem('userLastName') || '';
+    var refCode = profile.referral_code || localStorage.getItem('userReferralCode') || generateCode(8);
+    var mainWallet = Number(profile.main_wallet); if (isNaN(mainWallet)) mainWallet = 0;
+    var profitWallet = Number(profile.profit_wallet);
+    if (isNaN(profitWallet) || profile.profit_wallet === null || profile.profit_wallet === undefined) profitWallet = 10;
+    var profitEarned = Number(profile.total_profit_earned);
+    if (isNaN(profitEarned) || profile.total_profit_earned === null || profile.total_profit_earned === undefined) profitEarned = profitWallet;
+
+    document.getElementById('greeting').textContent = t('hi') + firstName;
+    document.getElementById('mainWallet').textContent = formatMoney(mainWallet);
+    document.getElementById('profitWallet').textContent = formatMoney(profitWallet);
+    document.getElementById('referralCode').textContent = refCode;
+
+    var el;
+    el = document.getElementById('statProfit'); if (el) el.textContent = formatMoney(profitEarned);
+    el = document.getElementById('statRefBonus'); if (el) el.textContent = formatMoney(profile.referral_bonus || 0);
+    el = document.getElementById('statReferrals'); if (el) el.textContent = String(profile.total_referrals || 0);
+    el = document.getElementById('statDeposit'); if (el) el.textContent = formatMoney(profile.total_deposit || 0);
+    el = document.getElementById('statInvestment'); if (el) el.textContent = formatMoney(profile.total_investment || 0);
+    el = document.getElementById('statTransfer'); if (el) el.textContent = formatMoney(profile.total_transfer || 0);
+
+    if (profile.signup_tx_id) localStorage.setItem('userSignupTxId', profile.signup_tx_id);
+    if (profile.signup_tx_date) localStorage.setItem('userSignupTxDate', profile.signup_tx_date);
+    localStorage.setItem('userFirstName', firstName);
+    if (lastName) localStorage.setItem('userLastName', lastName);
+    localStorage.setItem('userReferralCode', refCode);
+    localStorage.setItem('userMainWallet', String(mainWallet));
+    localStorage.setItem('userProfitWallet', String(profitWallet));
+    if (profile.id) localStorage.setItem('userId', profile.id);
+  }
+
+  /* Hold main wallet once when installment is pending. Never auto-fail. */
+  async function applyInstallmentHolds(userId, txs) {
+    if (!userId || !txs || !txs.length) return false;
+    var changed = false;
+
+    for (var i = 0; i < txs.length; i++) {
+      var tx = txs[i];
+      if (!isInstallmentTx(tx)) continue;
+      if (String(tx.status || '').toLowerCase().indexOf('pending') === -1) continue;
+
+      var meta = parseMeta(tx.meta);
+      if (meta.funds_locked === true) continue;
+
+      var type = String(tx.type || '').toLowerCase();
+      var title = String(tx.title || '').toLowerCase();
+      var isWithdraw = type.indexOf('withdraw') !== -1 || title.indexOf('withdraw') !== -1;
+      var amt = Math.abs(Number(tx.amount) || 0);
+
+      if (isWithdraw && amt > 0) {
+        try {
+          var pr = await supabaseClient.from('profiles').select('main_wallet, investable_balance').eq('id', userId).single();
+          var mainNow = Number((pr.data && pr.data.main_wallet) || 0);
+          var inv = Number(pr.data && pr.data.investable_balance);
+          if (pr.data && (pr.data.investable_balance === null || pr.data.investable_balance === undefined || isNaN(inv))) inv = mainNow;
+          var newMain = Math.max(0, Math.round((mainNow - amt) * 100) / 100);
+          var newInv = Math.max(0, Math.round((inv - amt) * 100) / 100);
+          await supabaseClient.from('profiles').update({
+            main_wallet: newMain,
+            investable_balance: newInv
+          }).eq('id', userId);
+          localStorage.setItem('userMainWallet', String(newMain));
+          localStorage.setItem('userInvestable', String(newInv));
+          document.getElementById('mainWallet').textContent = formatMoney(newMain);
+          if (currentProfile) {
+            currentProfile.main_wallet = newMain;
+            currentProfile.investable_balance = newInv;
+          }
+          meta.held_amount = amt;
+        } catch (e) {
+          console.error('hold funds error', e);
+        }
+      }
+
+      meta.funds_locked = true;
+      meta.never_auto_fail = true;
+      try {
+        var q = supabaseClient.from('transactions').update({ meta: JSON.stringify(meta) });
+        if (tx.id) q = q.eq('id', tx.id);
+        else q = q.eq('user_id', userId).eq('tx_id', tx.tx_id);
+        await q;
+      } catch (e2) {
+        console.error(e2);
+      }
+      changed = true;
+    }
+    return changed;
+  }
+
+  async function processMaturedInvestments(userId, txs) {
+    if (payingReturns || !userId) return false;
+    payingReturns = true;
+    var paidAny = false;
+    try {
+      var investments = (txs || []).filter(function (tx) {
+        var type = String(tx.type || '').toLowerCase();
+        var title = String(tx.title || '').toLowerCase();
+        return type === 'investment' || type.indexOf('invest') !== -1 || title.indexOf('invest') !== -1;
+      });
+      var paidKeys = {};
+      (txs || []).forEach(function (tx) {
+        var type = String(tx.type || '').toLowerCase();
+        var m = parseMeta(tx.meta);
+        if (type === 'investment_return' || type === 'profit_return' || type === 'profit_payout') {
+          if (m.source_tx_id) paidKeys[m.source_tx_id] = true;
+          if (m.investment_tx_id) paidKeys[m.investment_tx_id] = true;
+        }
+      });
+
+      for (var i = 0; i < investments.length; i++) {
+        var inv = investments[i];
+        var meta = parseMeta(inv.meta);
+        if (meta.paid === true || meta.return_paid === true || meta.profit_paid === true) continue;
+        if (inv.tx_id && paidKeys[inv.tx_id]) continue;
+
+        var returnAt = meta.return_at ? new Date(meta.return_at).getTime() : (meta.end ? new Date(meta.end).getTime() : null);
+        var created = new Date(inv.created_at).getTime();
+        var matureAt = returnAt || (created + MATURITY_HOURS * 60 * 60 * 1000);
+        if (!matureAt || Date.now() < matureAt) continue;
+
+        var principal = Math.abs(Number(inv.amount) || 0);
+        var expected = Number(meta.expected_return);
+        var profit = Number(meta.profit);
+        if (isNaN(profit) || profit <= 0) {
+          if (!isNaN(expected) && expected > 0) profit = Math.round((expected - principal) * 100) / 100;
+          else profit = Math.round(principal * 7.0157 * 100) / 100;
+        }
+        if (profit <= 0) continue;
+
+        var pr = await supabaseClient.from('profiles').select('profit_wallet, total_profit_earned').eq('id', userId).single();
+        var pw = Number((pr.data && pr.data.profit_wallet) || 0);
+        var pe = Number((pr.data && pr.data.total_profit_earned) || 0);
+        var newPw = Math.round((pw + profit) * 100) / 100;
+        var newPe = Math.round((pe + profit) * 100) / 100;
+
+        await supabaseClient.from('profiles').update({ profit_wallet: newPw, total_profit_earned: newPe }).eq('id', userId);
+        var retTx = generateTxId();
+        await supabaseClient.from('transactions').insert({
+          user_id: userId,
+          type: 'investment_return',
+          title: 'Profit Return · ' + (meta.product_name || inv.title || 'Investment'),
+          amount: profit,
+          tx_id: retTx,
+          status: 'Success',
+          meta: JSON.stringify({ source_tx_id: inv.tx_id, investment_tx_id: inv.tx_id, product_name: meta.product_name || '', profit: profit })
+        });
+        meta.paid = true; meta.return_paid = true; meta.profit_paid = true; meta.return_tx_id = retTx;
+        await supabaseClient.from('transactions').update({ meta: JSON.stringify(meta) }).eq('user_id', userId).eq('tx_id', inv.tx_id);
+        paidKeys[inv.tx_id] = true;
+        paidAny = true;
+        localStorage.setItem('userProfitWallet', String(newPw));
+      }
+    } catch (err) {
+      console.error('maturity pay error', err);
+    }
+    payingReturns = false;
+    return paidAny;
+  }
+
+  async function loadRecentTransactions(userId) {
+    try {
+      var result = await supabaseClient.from('transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80);
+      var txs = result.data || [];
+
+      var held = await applyInstallmentHolds(userId, txs);
+      if (held) {
+        var again0 = await supabaseClient.from('transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80);
+        txs = again0.data || [];
+        var prof0 = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+        if (prof0.data) {
+          prof0.data.id = userId;
+          currentProfile = prof0.data;
+          applyUserToUI(prof0.data);
+        }
+      }
+
+      var paid = await processMaturedInvestments(userId, txs);
+      if (paid) {
+        var again = await supabaseClient.from('transactions').select('*').eq('user_id', userId).order('created_at', { ascending: false }).limit(80);
+        txs = again.data || [];
+        var prof = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+        if (prof.data) {
+          prof.data.id = userId;
+          currentProfile = prof.data;
+          applyUserToUI(prof.data);
+        }
+      }
+      localStorage.setItem('userTransactions', JSON.stringify(txs));
+      renderTransactions(txs, currentProfile || {});
+    } catch (err) {
+      renderTransactions([], currentProfile || {});
+    }
+  }
+
+  async function loadCurrentUser() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        clearUserCache();
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var cachedId = localStorage.getItem('userId');
+      if (cachedId && cachedId !== user.id) clearUserCache();
+      localStorage.setItem('userId', user.id);
+      localStorage.setItem('userEmail', user.email || '');
+
+      var profileRes = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+      var profile = profileRes.data;
+
+      if (!profile) {
+        var firstName = (user.user_metadata && user.user_metadata.first_name) || 'User';
+        var refCode = generateCode(8);
+        var txId = generateTxId();
+        var txDate = new Date().toISOString();
+        var metaRef = user.user_metadata && user.user_metadata.referral_code_used
+          ? String(user.user_metadata.referral_code_used).toUpperCase() : null;
+
+        await supabaseClient.from('profiles').insert({
+          id: user.id,
+          first_name: firstName,
+          last_name: (user.user_metadata && user.user_metadata.last_name) || '',
+          email: user.email,
+          country: (user.user_metadata && user.user_metadata.country) || '',
+          referral_code: refCode,
+          main_wallet: 0,
+          profit_wallet: 10,
+          total_profit_earned: 10,
+          referral_bonus: 0,
+          total_referrals: 0,
+          total_deposit: 0,
+          total_investment: 0,
+          total_transfer: 0,
+          referred_by: metaRef,
+          signup_tx_id: txId,
+          signup_tx_date: txDate
+        });
+
+        profile = {
+          id: user.id, first_name: firstName, referral_code: refCode,
+          main_wallet: 0, profit_wallet: 10, total_profit_earned: 10,
+          referral_bonus: 0, total_referrals: 0, total_deposit: 0,
+          total_investment: 0, total_transfer: 0, referred_by: metaRef,
+          signup_tx_id: txId, signup_tx_date: txDate
+        };
+      }
+
+      if (!profile.referral_code) {
+        profile.referral_code = localStorage.getItem('userReferralCode') || generateCode(8);
+        supabaseClient.from('profiles').update({ referral_code: profile.referral_code }).eq('id', user.id).then(function () {});
+      }
+
+      var profitRaw = profile.profit_wallet;
+      var profitNum = Number(profitRaw);
+      if (profitRaw === null || profitRaw === undefined || isNaN(profitNum)) {
+        profile.profit_wallet = 10;
+        if (profile.total_profit_earned === null || profile.total_profit_earned === undefined) profile.total_profit_earned = 10;
+        await supabaseClient.from('profiles').update({ profit_wallet: 10, total_profit_earned: profile.total_profit_earned || 10 }).eq('id', user.id);
+      } else if (profitNum === 0) {
+        var exch = await supabaseClient.from('transactions').select('id').eq('user_id', user.id).eq('type', 'wallet_exchange').limit(1);
+        var hasReturn = await supabaseClient.from('transactions').select('id').eq('user_id', user.id).eq('type', 'investment_return').limit(1);
+        if ((!exch.data || exch.data.length === 0) && (!hasReturn.data || hasReturn.data.length === 0)) {
+          profile.profit_wallet = 10;
+          if (profile.total_profit_earned === null || profile.total_profit_earned === undefined || Number(profile.total_profit_earned) === 0) {
+            profile.total_profit_earned = 10;
+          }
+          await supabaseClient.from('profiles').update({ profit_wallet: 10, total_profit_earned: profile.total_profit_earned || 10 }).eq('id', user.id);
+        }
+      }
+
+      if (profile.total_profit_earned === null || profile.total_profit_earned === undefined) {
+        profile.total_profit_earned = Number(profile.profit_wallet) || 10;
+        supabaseClient.from('profiles').update({ total_profit_earned: profile.total_profit_earned }).eq('id', user.id).then(function () {});
+      }
+
+      if (!profile.signup_tx_id) {
+        profile.signup_tx_id = generateTxId();
+        profile.signup_tx_date = profile.signup_tx_date || new Date().toISOString();
+        localStorage.setItem('userSignupTxId', profile.signup_tx_id);
+        localStorage.setItem('userSignupTxDate', profile.signup_tx_date);
+        supabaseClient.from('profiles').update({ signup_tx_id: profile.signup_tx_id, signup_tx_date: profile.signup_tx_date }).eq('id', user.id).then(function () {});
+      }
+
+      profile.id = user.id;
+      currentProfile = profile;
+      applyUserToUI(profile);
+      loadRecentTransactions(user.id);
+
+      (async function () {
+        try {
+          var refCodePay = (profile.referred_by || '') ||
+            (user.user_metadata && user.user_metadata.referral_code_used ? String(user.user_metadata.referral_code_used) : '') ||
+            (localStorage.getItem('pendingReferral') || '');
+          refCodePay = String(refCodePay).trim().toUpperCase();
+          if (!refCodePay) return;
+          await supabaseClient.rpc('manual_referral_award', { p_user_id: user.id, p_code: refCodePay });
+          localStorage.removeItem('pendingReferral');
+          var again = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+          if (again.data) {
+            again.data.id = user.id;
+            currentProfile = again.data;
+            applyUserToUI(again.data);
+            loadRecentTransactions(user.id);
+          }
+        } catch (e) {}
+      })();
+    } catch (err) {
+      console.error(err);
+    }
+  }
+
+  function copyReferral() {
+    var code = document.getElementById('referralCode').textContent;
+    var message = t('refShare').replace('{code}', code);
+    navigator.clipboard.writeText(message).then(function () {
+      var toast = document.getElementById('toast');
+      toast.textContent = t('copied');
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 2000);
+    });
+  }
+
+  window.openTxDetail = openTxDetail;
+  window.closeTxModal = closeTxModal;
+  window.goInstallment = goInstallment;
+  window.toggleNav = toggleNav;
+  window.toggleStats = toggleStats;
+  window.copyReferral = copyReferral;
+
+  var tier4PopupTimer = null;
+  function showTier4Popup() {
+    var overlay = document.getElementById('tier4Overlay');
+    var popup = document.getElementById('tier4Popup');
+    if (!overlay || !popup) return;
+    if (tier4PopupTimer) { clearTimeout(tier4PopupTimer); tier4PopupTimer = null; }
+    var msg = document.getElementById('tier4Message');
+    if (msg) msg.innerHTML = t('tier4Msg');
+    overlay.classList.add('show');
+    popup.classList.remove('hide');
+    popup.classList.remove('show');
+    void popup.offsetWidth;
+    popup.classList.add('show');
+    tier4PopupTimer = setTimeout(function () { hideTier4Popup(); }, 4200);
+  }
+
+  function hideTier4Popup() {
+    var overlay = document.getElementById('tier4Overlay');
+    var popup = document.getElementById('tier4Popup');
+    if (!overlay || !popup) return;
+    if (tier4PopupTimer) { clearTimeout(tier4PopupTimer); tier4PopupTimer = null; }
+    popup.classList.remove('show');
+    popup.classList.add('hide');
+    overlay.classList.remove('show');
+    setTimeout(function () { popup.classList.remove('hide'); }, 600);
+  }
+
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a');
+    if (!link) return;
+    var href = (link.getAttribute('href') || '').toLowerCase();
+    if (href === 'transfer.html' || href === 'transfer-log.html') {
+      event.preventDefault();
+      event.stopPropagation();
+      showTier4Popup();
+    }
+  }, true);
+
+  var tier4Close = document.getElementById('tier4Close');
+  if (tier4Close) tier4Close.addEventListener('click', function () { hideTier4Popup(); });
+  var tier4Overlay = document.getElementById('tier4Overlay');
+  if (tier4Overlay) tier4Overlay.addEventListener('click', function () { hideTier4Popup(); });
+
+  window.showTier4Popup = showTier4Popup;
+  window.hideTier4Popup = hideTier4Popup;
+
+  (function paintCache() {
+    var name = localStorage.getItem('userFirstName');
+    if (name) document.getElementById('greeting').textContent = t('hi') + name;
+    var main = localStorage.getItem('userMainWallet');
+    if (main !== null && main !== undefined && main !== '') document.getElementById('mainWallet').textContent = formatMoney(main);
+    var profit = localStorage.getItem('userProfitWallet');
+    if (profit !== null && profit !== undefined && profit !== '') document.getElementById('profitWallet').textContent = formatMoney(profit);
+    var ref = localStorage.getItem('userReferralCode');
+    if (ref) document.getElementById('referralCode').textContent = ref;
+    var cachedTx = localStorage.getItem('userTransactions');
+    if (cachedTx) {
+      try { renderTransactions(JSON.parse(cachedTx), {}); }
+      catch (e) { renderTransactions([], {}); }
+    } else {
+      renderTransactions([], {});
+    }
+  })();
+
+  loadCurrentUser();
+</script>
+</body>
+</html>

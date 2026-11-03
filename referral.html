@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Referral – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;
+      background:
+        radial-gradient(ellipse at 15% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 90% 80%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+      z-index:-1;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+
+    .header{
+      display:flex;align-items:center;gap:12px;padding:16px;
+    }
+    .back{
+      width:36px;height:36px;border-radius:10px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .header h1{font-size:17px;font-weight:800;color:#f3f4f6;line-height:1.2}
+    .header p{font-size:12px;color:#9ca3af;margin-top:2px;line-height:1.3}
+
+    .hero{
+      margin:0 16px 18px;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 45%,#d97706 100%);
+      border-radius:20px;padding:24px 18px;position:relative;overflow:hidden;
+      box-shadow:0 12px 32px rgba(245,158,11,0.28);
+    }
+    .hero::before{
+      content:'';position:absolute;top:-50px;right:-40px;width:180px;height:180px;
+      background:rgba(255,255,255,0.14);border-radius:40% 60% 70% 30%;
+    }
+    .hero::after{
+      content:'';position:absolute;bottom:-30px;left:-20px;width:120px;height:120px;
+      background:rgba(255,255,255,0.1);border-radius:50%;
+    }
+    .hero-inner{position:relative;z-index:2}
+    .hero-badge{
+      display:inline-block;background:rgba(17,24,39,0.18);color:#111;
+      font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:10px;
+    }
+    .hero h2{font-size:22px;font-weight:800;color:#111;line-height:1.25;margin-bottom:6px}
+    .hero p{font-size:13px;color:rgba(17,24,39,0.8);line-height:1.45;font-weight:500}
+
+    .stats{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+      padding:0 16px 18px;
+    }
+    .stat{
+      background:rgba(22,27,34,0.92);border:1px solid #30363d;
+      border-radius:16px;padding:16px 14px;
+    }
+    .stat .l{font-size:11px;color:#9ca3af;font-weight:600;margin-bottom:8px;line-height:1.3}
+    .stat .v{font-size:22px;font-weight:800;color:#f3f4f6}
+    .stat .v.gold{color:#fbbf24}
+
+    .code-card{
+      margin:0 16px 18px;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:18px;padding:18px 16px;
+    }
+    .code-card h3{font-size:13px;font-weight:700;color:#fbbf24;margin-bottom:12px;line-height:1.3}
+    .code-row{
+      display:flex;align-items:center;gap:10px;
+      background:#0d1117;border:1px dashed rgba(251,191,36,0.4);
+      border-radius:12px;padding:14px;
+    }
+    .code-text{
+      flex:1;min-width:0;font-size:18px;font-weight:800;color:#fbbf24;
+      letter-spacing:2px;word-break:break-all;
+    }
+    .copy-main{
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      border:none;border-radius:10px;padding:10px 14px;
+      font-family:inherit;font-size:12px;font-weight:800;color:#111;cursor:pointer;
+      white-space:nowrap;flex-shrink:0;
+    }
+    .share-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+    .share-btn{
+      background:#1c2128;border:1px solid #30363d;border-radius:12px;
+      padding:12px 8px;font-family:inherit;font-size:12px;font-weight:700;
+      color:#e5e7eb;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+      text-align:center;line-height:1.2;
+    }
+
+    .how{
+      margin:0 16px 18px;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:18px;padding:18px 16px;
+    }
+    .how h3{font-size:14px;font-weight:800;color:#f3f4f6;margin-bottom:16px}
+    .step{
+      display:flex;gap:12px;margin-bottom:16px;align-items:flex-start;
+    }
+    .step:last-child{margin-bottom:0}
+    .step-num{
+      width:32px;height:32px;border-radius:50%;flex-shrink:0;
+      background:linear-gradient(135deg,#fbbf24,#f59e0b);
+      color:#111;font-size:13px;font-weight:800;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .step-body h4{font-size:13px;font-weight:700;color:#f3f4f6;margin-bottom:4px;line-height:1.3}
+    .step-body p{font-size:12px;color:#9ca3af;line-height:1.5}
+
+    .rewards{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+      padding:0 16px 18px;
+    }
+    .reward{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:16px;padding:16px 12px;text-align:center;
+    }
+    .reward .icon{font-size:28px;margin-bottom:8px}
+    .reward .amt{font-size:20px;font-weight:800;color:#fbbf24;margin-bottom:4px}
+    .reward .who{font-size:11px;color:#9ca3af;font-weight:600;line-height:1.4}
+
+    .list-card{
+      margin:0 16px 20px;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:18px;padding:16px;
+    }
+    .list-card h3{font-size:13px;font-weight:700;color:#f3f4f6;margin-bottom:12px;line-height:1.3}
+    .ref-item{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 0;border-bottom:1px solid #30363d;gap:10px;
+    }
+    .ref-item:last-child{border-bottom:none}
+    .ref-name{font-size:13px;font-weight:700;color:#e5e7eb}
+    .ref-email{font-size:11px;color:#6b7280;margin-top:3px;word-break:break-all}
+    .ref-tag{
+      font-size:10px;font-weight:700;padding:3px 8px;border-radius:12px;
+      background:rgba(34,197,94,0.12);color:#4ade80;flex-shrink:0;
+    }
+    .empty{
+      text-align:center;padding:24px 10px;color:#6b7280;font-size:13px;line-height:1.5;
+    }
+
+    .tips{
+      margin:0 16px 24px;padding:14px 16px;
+      background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);
+      border-radius:14px;font-size:12px;color:#fcd34d;line-height:1.55;
+    }
+
+    .toast{
+      position:fixed;top:70px;left:50%;transform:translateX(-50%);
+      background:#22c55e;color:#111;padding:10px 18px;border-radius:10px;
+      font-size:12px;font-weight:700;z-index:100;opacity:0;transition:opacity .25s;
+      pointer-events:none;white-space:nowrap;
+    }
+    .toast.show{opacity:1}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;
+      border-top:1px solid #21262d;display:flex;justify-content:space-around;
+      padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;text-decoration:none;
+      text-align:center;line-height:1.15;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="header">
+    <a href="dashboard.html" class="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <div>
+      <h1 data-i18n="title">Referral Program</h1>
+      <p data-i18n="subtitle">Invite friends & earn together</p>
+    </div>
+  </div>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <div class="hero-badge" data-i18n="badge">EARN REWARDS</div>
+      <h2 data-i18n="heroTitle">Share your code. Get paid.</h2>
+      <p data-i18n="heroText">You earn $15 · Your friend earns $10 — both added to Main Wallet after signup.</p>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="l" data-i18n="totalRefs">Total referrals</div>
+      <div class="v" id="totalRefs">0</div>
+    </div>
+    <div class="stat">
+      <div class="l" data-i18n="totalBonus">Referral bonus</div>
+      <div class="v gold" id="totalBonus">$0.00</div>
+    </div>
+  </div>
+
+  <div class="code-card">
+    <h3 data-i18n="yourCode">Your referral code</h3>
+    <div class="code-row">
+      <div class="code-text" id="refCode">—</div>
+      <button class="copy-main" onclick="copyCode()" data-i18n="copy">Copy</button>
+    </div>
+    <div class="share-row">
+      <button class="share-btn" onclick="copyInvite()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        <span data-i18n="shareMsg">Share message</span>
+      </button>
+      <button class="share-btn" onclick="shareNative()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+        <span data-i18n="shareMore">Share more</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="rewards">
+    <div class="reward">
+      <div class="icon">🎁</div>
+      <div class="amt">$15</div>
+      <div class="who" data-i18n="youEarn">You earn when a friend joins with your code</div>
+    </div>
+    <div class="reward">
+      <div class="icon">✨</div>
+      <div class="amt">$10</div>
+      <div class="who" data-i18n="friendEarn">Friend earns as welcome referral bonus</div>
+    </div>
+  </div>
+
+  <div class="how">
+    <h3 data-i18n="howTitle">How referral works</h3>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-body">
+        <h4 data-i18n="s1t">Copy your unique code</h4>
+        <p data-i18n="s1d">Every account has a fixed referral code. It never changes.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-body">
+        <h4 data-i18n="s2t">Share with friends</h4>
+        <p data-i18n="s2d">Send the code or invite message. They enter it on the signup page.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-body">
+        <h4 data-i18n="s3t">Friend creates & verifies account</h4>
+        <p data-i18n="s3d">After email verification, the system links them to you automatically.</p>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-body">
+        <h4 data-i18n="s4t">Both get paid</h4>
+        <p data-i18n="s4d">You receive $15 and they receive $10 — both credited to Main Wallet. It shows in recent transactions.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="list-card">
+    <h3 data-i18n="peopleTitle">People you referred</h3>
+    <div id="refList">
+      <div class="empty" data-i18n="empty">No referrals yet. Share your code to start earning.</div>
+    </div>
+  </div>
+
+  <div class="tips" data-i18n="tip">
+    💡 Tip: Share with people who will really join. One successful referral = $15 in your Main Wallet.
+  </div>
+
+  <div class="toast" id="toast">Copied!</div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="referral.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="navReferral">Referral</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var myCode = '';
+  var myId = null;
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      title: 'Referral Program',
+      subtitle: 'Invite friends & earn together',
+      badge: 'EARN REWARDS',
+      heroTitle: 'Share your code. Get paid.',
+      heroText: 'You earn $15 · Your friend earns $10 — both added to Main Wallet after signup.',
+      totalRefs: 'Total referrals',
+      totalBonus: 'Referral bonus',
+      yourCode: 'Your referral code',
+      copy: 'Copy',
+      shareMsg: 'Share message',
+      shareMore: 'Share more',
+      youEarn: 'You earn when a friend joins with your code',
+      friendEarn: 'Friend earns as welcome referral bonus',
+      howTitle: 'How referral works',
+      s1t: 'Copy your unique code',
+      s1d: 'Every account has a fixed referral code. It never changes.',
+      s2t: 'Share with friends',
+      s2d: 'Send the code or invite message. They enter it on the signup page.',
+      s3t: 'Friend creates & verifies account',
+      s3d: 'After email verification, the system links them to you automatically.',
+      s4t: 'Both get paid',
+      s4d: 'You receive $15 and they receive $10 — both credited to Main Wallet. It shows in recent transactions.',
+      peopleTitle: 'People you referred',
+      empty: 'No referrals yet. Share your code to start earning.',
+      tip: '💡 Tip: Share with people who will really join. One successful referral = $15 in your Main Wallet.',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navReferral: 'Referral',
+      navSettings: 'Settings',
+      joined: 'Joined',
+      codeCopied: 'Code copied!',
+      inviteCopied: 'Invite message copied!',
+      inviteMsg: 'Hey friend! Use my referral code {code} when you join Digital Affiliate. You get $10 and I get $15!'
+    },
+    de: {
+      language: 'SPRACHE',
+      title: 'Empfehlungsprogramm',
+      subtitle: 'Freunde einladen & gemeinsam verdienen',
+      badge: 'BELÖHNUNGEN',
+      heroTitle: 'Code teilen. Geld erhalten.',
+      heroText: 'Sie verdienen $15 · Ihr Freund $10 — beide auf die Haupt-Wallet nach Anmeldung.',
+      totalRefs: 'Empfehlungen gesamt',
+      totalBonus: 'Empfehlungsbonus',
+      yourCode: 'Ihr Empfehlungscode',
+      copy: 'Kopieren',
+      shareMsg: 'Nachricht teilen',
+      shareMore: 'Mehr teilen',
+      youEarn: 'Sie verdienen, wenn ein Freund mit Ihrem Code beitritt',
+      friendEarn: 'Freund erhält Willkommensbonus',
+      howTitle: 'So funktioniert es',
+      s1t: 'Ihren Code kopieren',
+      s1d: 'Jedes Konto hat einen festen Empfehlungscode. Er ändert sich nie.',
+      s2t: 'Mit Freunden teilen',
+      s2d: 'Senden Sie den Code oder die Einladung. Sie geben ihn bei der Anmeldung ein.',
+      s3t: 'Freund erstellt & bestätigt Konto',
+      s3d: 'Nach E-Mail-Bestätigung verknüpft das System Sie automatisch.',
+      s4t: 'Beide werden bezahlt',
+      s4d: 'Sie erhalten $15 und sie $10 — beide auf die Haupt-Wallet. Sichtbar in den Transaktionen.',
+      peopleTitle: 'Von Ihnen empfohlene Personen',
+      empty: 'Noch keine Empfehlungen. Teilen Sie Ihren Code, um zu verdienen.',
+      tip: '💡 Tipp: Teilen Sie mit Personen, die wirklich beitreten. Eine erfolgreiche Empfehlung = $15 auf Ihre Haupt-Wallet.',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen',
+      joined: 'Beigetreten',
+      codeCopied: 'Code kopiert!',
+      inviteCopied: 'Einladung kopiert!',
+      inviteMsg: 'Hallo! Nutze meinen Empfehlungscode {code} bei Digital Affiliate. Du bekommst $10 und ich $15!'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    return (translations[currentLang()] || translations.en)[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    if (window.__refPeople) renderList(window.__refPeople);
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg || t('codeCopied');
+    el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 2000);
+  }
+
+  function inviteMessage() {
+    return t('inviteMsg').replace('{code}', myCode);
+  }
+
+  function copyCode() {
+    if (!myCode || myCode === '—') return;
+    navigator.clipboard.writeText(myCode).then(function () {
+      toast(t('codeCopied'));
+    });
+  }
+
+  function copyInvite() {
+    if (!myCode || myCode === '—') return;
+    navigator.clipboard.writeText(inviteMessage()).then(function () {
+      toast(t('inviteCopied'));
+    });
+  }
+
+  function shareNative() {
+    if (!myCode || myCode === '—') return;
+    var text = inviteMessage();
+    if (navigator.share) {
+      navigator.share({ title: 'Digital Affiliate', text: text }).catch(function () {
+        copyInvite();
+      });
+    } else {
+      copyInvite();
+    }
+  }
+
+  function renderList(people) {
+    window.__refPeople = people || [];
+    var box = document.getElementById('refList');
+    if (!people || !people.length) {
+      box.innerHTML = '<div class="empty">' + t('empty') + '</div>';
+      return;
+    }
+    var html = '';
+    people.forEach(function (p) {
+      html +=
+        '<div class="ref-item">' +
+          '<div>' +
+            '<div class="ref-name">' + (p.first_name || 'User') + ' ' + (p.last_name || '') + '</div>' +
+            '<div class="ref-email">' + (p.email || '—') + '</div>' +
+          '</div>' +
+          '<span class="ref-tag">' + t('joined') + '</span>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  async function load() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+      myId = user.id;
+
+      var res = await supabaseClient.from('profiles').select('*').eq('id', user.id).single();
+      var profile = res.data || {};
+
+      myCode = profile.referral_code || localStorage.getItem('userReferralCode') || '—';
+      document.getElementById('refCode').textContent = myCode;
+      document.getElementById('totalRefs').textContent = String(profile.total_referrals || 0);
+      document.getElementById('totalBonus').textContent = formatMoney(profile.referral_bonus || 0);
+
+      if (myCode && myCode !== '—') {
+        localStorage.setItem('userReferralCode', myCode);
+      }
+
+      var peopleRes = await supabaseClient
+        .from('profiles')
+        .select('first_name, last_name, email, created_at')
+        .ilike('referred_by', myCode)
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      var people = peopleRes.data || [];
+
+      if ((!people.length) && myCode && myCode !== '—') {
+        var all = await supabaseClient
+          .from('profiles')
+          .select('first_name, last_name, email, created_at, referred_by')
+          .not('referred_by', 'is', null)
+          .limit(200);
+        people = (all.data || []).filter(function (p) {
+          return String(p.referred_by || '').toUpperCase() === String(myCode).toUpperCase();
+        });
+      }
+
+      if (!profile.total_referrals && people.length) {
+        document.getElementById('totalRefs').textContent = String(people.length);
+      }
+
+      renderList(people);
+    } catch (err) {
+      console.error(err);
+      var cached = localStorage.getItem('userReferralCode');
+      if (cached) {
+        myCode = cached;
+        document.getElementById('refCode').textContent = cached;
+      }
+    }
+  }
+
+  load();
+</script>
+</body>
+</html>

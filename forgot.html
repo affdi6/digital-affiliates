@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>Digital Affiliate – Forgot Password</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{height:100%;overflow-x:hidden}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      display:flex;flex-direction:column;
+      -webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;width:420px;height:420px;left:-160px;top:-100px;
+      background:rgba(245,158,11,0.09);filter:blur(110px);border-radius:50%;z-index:0;pointer-events:none;
+    }
+    body::after{
+      content:'';position:fixed;width:360px;height:360px;right:-120px;bottom:-80px;
+      background:rgba(124,58,237,0.08);filter:blur(100px);border-radius:50%;z-index:0;pointer-events:none;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+    .lang-select:focus{border-color:#fbbf24}
+
+    .main{
+      flex:1;display:flex;align-items:center;justify-content:center;
+      padding:28px 16px 40px;position:relative;z-index:1;
+    }
+
+    .card{
+      width:100%;max-width:400px;
+      background:rgba(22,27,34,0.95);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid #30363d;border-radius:20px;
+      padding:28px 22px 26px;
+      box-shadow:0 24px 48px -12px rgba(0,0,0,0.55),0 0 0 1px rgba(251,191,36,0.04);
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#d97706);
+      border-radius:20px 20px 0 0;
+    }
+
+    .logo{
+      width:44px;height:44px;background:#0d1117;border:1.5px solid #30363d;
+      border-radius:12px;display:flex;align-items:center;justify-content:center;
+      margin-bottom:22px;position:relative;
+    }
+    .logo span{font-weight:800;font-size:14px;color:#f3f4f6}
+    .logo::after{
+      content:'';position:absolute;top:-3px;right:-3px;width:11px;height:11px;
+      background:linear-gradient(135deg,#fbbf24,#d97706);border-radius:50%;
+    }
+
+    .title{
+      font-size:22px;font-weight:800;color:#f3f4f6;margin-bottom:8px;
+      letter-spacing:-0.3px;
+    }
+    .subtitle{
+      font-size:13.5px;color:#9ca3af;margin-bottom:24px;line-height:1.55;font-weight:500;
+    }
+
+    .message{
+      padding:12px 14px;border-radius:10px;font-size:13px;margin-bottom:16px;
+      display:none;line-height:1.45;font-weight:500;
+    }
+    .message.error{
+      background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);color:#fca5a5;
+    }
+    .message.show{display:block}
+
+    .input-group{position:relative;margin-bottom:16px}
+    .input-group label{
+      display:block;font-size:11px;font-weight:700;color:#9ca3af;
+      margin-bottom:8px;text-transform:uppercase;letter-spacing:0.4px;
+    }
+    .input-group input{
+      width:100%;background:#0d1117;border:1.5px solid #30363d;border-radius:12px;
+      padding:14px 44px 14px 16px;font-size:15px;color:#f3f4f6;outline:none;
+      font-family:inherit;transition:border-color .2s,box-shadow .2s;-webkit-appearance:none;
+    }
+    .input-group input:focus{
+      border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,0.15);
+    }
+    .input-group input::placeholder{color:#6b7280}
+    .input-icon{
+      position:absolute;right:14px;bottom:14px;color:#6b7280;pointer-events:none;
+      display:flex;align-items:center;
+    }
+
+    .submit-btn{
+      width:100%;border:none;border-radius:12px;padding:15px;
+      font-size:15px;font-weight:800;font-family:inherit;cursor:pointer;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      color:#111;box-shadow:0 6px 20px rgba(245,158,11,0.35);
+      transition:transform .15s,opacity .2s;
+    }
+    .submit-btn:active{transform:scale(0.98)}
+    .submit-btn:disabled{opacity:0.65;cursor:not-allowed;transform:none}
+
+    .back-link{text-align:center;margin-top:22px;font-size:13px;color:#9ca3af;font-weight:500}
+    .back-link a{color:#fbbf24;font-weight:700;text-decoration:none}
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="main">
+    <div class="card">
+      <div class="logo"><span>DA</span></div>
+      <h1 class="title" data-i18n="title">Forgot Password?</h1>
+      <p class="subtitle" data-i18n="subtitle">Enter your email. We’ll send a verification code to reset your password.</p>
+
+      <div class="message" id="message"></div>
+
+      <form id="forgotForm">
+        <div class="input-group">
+          <label data-i18n="emailLabel">Email</label>
+          <input type="email" id="email" required placeholder="Email Address" data-i18n-placeholder="emailPlaceholder" autocomplete="email" />
+          <span class="input-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+              <polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </span>
+        </div>
+        <button type="submit" class="submit-btn" id="submitBtn" data-i18n="submitBtn">Send Code</button>
+      </form>
+
+      <p class="back-link">
+        <a href="login.html" data-i18n="backLogin">← Back to Login</a>
+      </p>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      title: 'Forgot Password?',
+      subtitle: 'Enter your email. We’ll send a verification code to reset your password.',
+      emailLabel: 'Email',
+      emailPlaceholder: 'Email Address',
+      submitBtn: 'Send Code',
+      backLogin: '← Back to Login',
+      noAccount: 'No account found with this email.',
+      sending: 'Sending...',
+      error: 'Something went wrong. Try again.'
+    },
+    de: {
+      language: 'SPRACHE',
+      title: 'Passwort vergessen?',
+      subtitle: 'Geben Sie Ihre E-Mail ein. Wir senden einen Bestätigungscode zum Zurücksetzen.',
+      emailLabel: 'E-Mail',
+      emailPlaceholder: 'E-Mail-Adresse',
+      submitBtn: 'Code senden',
+      backLogin: '← Zurück zum Login',
+      noAccount: 'Kein Konto mit dieser E-Mail gefunden.',
+      sending: 'Wird gesendet...',
+      error: 'Etwas ist schiefgelaufen. Bitte erneut versuchen.'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var lang = currentLang();
+    return (translations[lang] && translations[lang][key]) || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
+    var sel = document.getElementById('languageSelect');
+    if (sel) sel.value = lang;
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+  setLanguage(currentLang());
+
+  function generateCode() {
+    return Math.floor(100000 + Math.random() * 900000).toString();
+  }
+
+  document.getElementById('forgotForm').addEventListener('submit', async function (e) {
+    e.preventDefault();
+
+    var email = document.getElementById('email').value.trim().toLowerCase();
+    var btn = document.getElementById('submitBtn');
+    var msg = document.getElementById('message');
+    msg.classList.remove('show');
+
+    btn.disabled = true;
+    btn.textContent = t('sending');
+
+    try {
+      var prof = await supabaseClient
+        .from('profiles')
+        .select('id, email')
+        .eq('email', email)
+        .limit(1);
+
+      if (prof.error) throw prof.error;
+
+      if (!prof.data || prof.data.length === 0) {
+        msg.textContent = t('noAccount');
+        msg.className = 'message error show';
+        btn.disabled = false;
+        btn.textContent = t('submitBtn');
+        return;
+      }
+
+      var code = generateCode();
+      var ins = await supabaseClient.from('verification_codes').insert({
+        email: email,
+        code: code
+      });
+      if (ins.error) throw ins.error;
+
+      try {
+        await supabaseClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/reset.html'
+        });
+      } catch (e) {}
+
+      localStorage.setItem('resetEmail', email);
+      localStorage.setItem('resetCodeTemp', code);
+      localStorage.setItem('resetResendCount', '0');
+      localStorage.setItem('resendCount', '0');
+
+      window.location.href = 'forgotten-verify.html';
+    } catch (err) {
+      console.error(err);
+      msg.textContent = err.message || t('error');
+      msg.className = 'message error show';
+      btn.disabled = false;
+      btn.textContent = t('submitBtn');
+    }
+  });
+</script>
+</body>
+</html>

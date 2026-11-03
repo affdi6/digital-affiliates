@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Confirm Withdraw – Digital Affiliate</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" type="image/png" href="photo-output.png?v=2">
+  <link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js"></script>
+  <script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:40px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 90% 85%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+    }
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6}
+    .wrap{max-width:440px;margin:0 auto;padding:16px 16px 28px}
+
+    .warn{
+      background:rgba(251,191,36,0.1);border:1px solid rgba(251,191,36,0.4);
+      border-radius:16px;padding:16px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start;
+    }
+    .warn-ico{
+      width:40px;height:40px;border-radius:12px;flex-shrink:0;
+      background:rgba(251,191,36,0.2);display:flex;align-items:center;justify-content:center;color:#fbbf24;
+    }
+    .warn-ico svg{width:20px;height:20px}
+    .warn h3{font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:4px}
+    .warn p{font-size:12.5px;color:#d1d5db;line-height:1.5}
+
+    .card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;
+      border-radius:16px;padding:16px;margin-bottom:14px;
+    }
+    .card-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:0.7px;
+      text-transform:uppercase;margin-bottom:12px;
+    }
+    .row{
+      display:flex;justify-content:space-between;align-items:flex-start;gap:12px;
+      padding:10px 0;border-bottom:1px solid #21262d;
+    }
+    .row:last-child{border-bottom:none;padding-bottom:0}
+    .row:first-of-type{padding-top:0}
+    .row .l{font-size:12.5px;color:#9ca3af;flex-shrink:0}
+    .row .r{font-size:13px;font-weight:700;color:#f3f4f6;text-align:right;word-break:break-all}
+    .row .r.gold{color:#fbbf24}
+    .row .r.green{color:#22c55e}
+
+    .details-list .item{
+      background:#0d1117;border:1px solid #30363d;border-radius:10px;
+      padding:10px 12px;margin-top:8px;
+    }
+    .details-list .k{font-size:11px;color:#6b7280;margin-bottom:2px}
+    .details-list .v{font-size:13px;font-weight:600;color:#e5e7eb;word-break:break-all}
+
+    /* Loader */
+    .loader-card{
+      background:linear-gradient(160deg,rgba(22,27,34,0.98),rgba(13,17,23,0.98));
+      border:1px solid rgba(251,191,36,0.25);border-radius:20px;
+      padding:40px 22px 36px;text-align:center;margin-bottom:14px;
+      position:relative;overflow:hidden;box-shadow:0 16px 40px rgba(0,0,0,0.35);
+    }
+    .loader-card::before{
+      content:'';position:absolute;inset:-40% -20%;
+      background:radial-gradient(circle at 30% 20%,rgba(251,191,36,0.12),transparent 55%),
+                 radial-gradient(circle at 80% 90%,rgba(124,58,237,0.1),transparent 50%);
+      pointer-events:none;
+    }
+    .loader-ring-wrap{width:88px;height:88px;margin:0 auto 18px;position:relative}
+    .loader-ring{
+      width:88px;height:88px;border-radius:50%;
+      background:conic-gradient(from 0deg,#fbbf24,#f59e0b,transparent 70%);
+      animation:spin 1.1s linear infinite;
+      -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);
+      mask:radial-gradient(farthest-side,transparent calc(100% - 5px),#000 0);
+    }
+    .loader-core{
+      position:absolute;inset:14px;border-radius:50%;background:#0d1117;
+      border:1px solid rgba(251,191,36,0.25);
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:800;color:#fbbf24;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loader-title{font-size:16px;font-weight:800;color:#f3f4f6;margin-bottom:8px;position:relative}
+    .loader-sub{font-size:12.5px;color:#9ca3af;line-height:1.5;max-width:280px;margin:0 auto;position:relative}
+    .loader-dots{display:flex;justify-content:center;gap:6px;margin-top:18px;position:relative}
+    .loader-dots span{
+      width:7px;height:7px;border-radius:50%;background:#fbbf24;opacity:0.35;
+      animation:dotPulse 1.2s ease-in-out infinite;
+    }
+    .loader-dots span:nth-child(2){animation-delay:.2s}
+    .loader-dots span:nth-child(3){animation-delay:.4s}
+    @keyframes dotPulse{0%,100%{opacity:.3;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+    .loader-bar{
+      height:4px;border-radius:99px;background:rgba(255,255,255,0.06);
+      margin:20px auto 0;max-width:200px;overflow:hidden;
+    }
+    .loader-bar > i{
+      display:block;height:100%;width:0%;border-radius:99px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);
+      animation:barFill 20s linear forwards;
+    }
+    @keyframes barFill{to{width:100%}}
+
+    .pay-block{display:none}
+    .pay-block.show{display:block}
+
+    .pay-title{font-size:15px;font-weight:800;color:#f3f4f6;margin-bottom:6px}
+    .pay-sub{font-size:12.5px;color:#9ca3af;line-height:1.5;margin-bottom:14px}
+
+    .fee-hero{
+      background:linear-gradient(135deg,rgba(251,191,36,0.18),rgba(245,158,11,0.06));
+      border:1px solid rgba(251,191,36,0.4);border-radius:14px;padding:16px;text-align:center;margin-bottom:14px;
+    }
+    .fee-hero .l{font-size:12px;color:#9ca3af;margin-bottom:4px}
+    .fee-hero .v{font-size:28px;font-weight:800;color:#fbbf24}
+    .fee-hero .copy-amt{
+      margin-top:10px;border:1px solid rgba(251,191,36,0.45);background:rgba(0,0,0,0.25);
+      color:#fbbf24;border-radius:10px;padding:8px 14px;font-family:inherit;
+      font-size:12px;font-weight:700;cursor:pointer;
+    }
+
+    .pay-methods{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+    .pay-m{
+      background:#0d1117;border:1.5px solid #30363d;border-radius:12px;
+      padding:12px 8px;text-align:center;cursor:pointer;transition:all .15s;
+    }
+    .pay-m.active{
+      border-color:rgba(251,191,36,0.65);
+      background:rgba(251,191,36,0.1);
+      box-shadow:0 0 0 1px rgba(251,191,36,0.2);
+    }
+    .pay-m .dot{width:10px;height:10px;border-radius:50%;margin:0 auto 6px}
+    .pay-m .dot.btc{background:#f7931a}
+    .pay-m .dot.usdt{background:#26a17b}
+    .pay-m .dot.eth{background:#627eea}
+    .pay-m .n{font-size:12px;font-weight:800;color:#e5e7eb}
+    .pay-m .s{font-size:10px;color:#6b7280;margin-top:2px}
+
+    .addr-box{
+      background:#0d1117;border:1px solid #30363d;border-radius:14px;padding:14px;margin-bottom:4px;
+    }
+    .addr-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+    .addr-label{font-size:13px;font-weight:800;color:#f3f4f6}
+    .copy-btn{
+      border:1px solid #30363d;background:#1c2128;color:#e5e7eb;border-radius:8px;
+      padding:7px 12px;font-family:inherit;font-size:11px;font-weight:700;cursor:pointer;
+    }
+    .addr{
+      font-size:12.5px;color:#d1d5db;word-break:break-all;line-height:1.5;
+      background:#161b22;border-radius:8px;padding:12px;border:1px solid #21262d;
+    }
+    .net-note{font-size:11px;color:#6b7280;margin-top:8px;line-height:1.4}
+
+    /* Screenshot upload — local only */
+    .upload-zone{
+      border:1.5px dashed rgba(251,191,36,0.45);
+      background:linear-gradient(160deg,rgba(251,191,36,0.06),rgba(13,17,23,0.4));
+      border-radius:16px;padding:22px 16px;text-align:center;cursor:pointer;
+    }
+    .upload-zone:active{border-color:#fbbf24;background:rgba(251,191,36,0.1)}
+    .upload-ico{
+      width:52px;height:52px;border-radius:16px;margin:0 auto 12px;
+      background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);
+      display:flex;align-items:center;justify-content:center;color:#fbbf24;
+    }
+    .upload-ico svg{width:24px;height:24px}
+    .upload-title{font-size:14px;font-weight:800;color:#f3f4f6;margin-bottom:4px}
+    .upload-sub{font-size:12px;color:#9ca3af;line-height:1.45}
+    .upload-input{display:none}
+    .preview-wrap{display:none;margin-top:12px}
+    .preview-wrap.show{display:block}
+    .preview-box{border-radius:14px;overflow:hidden;border:1px solid #30363d;background:#0d1117}
+    .preview-box img{display:block;width:100%;max-height:240px;object-fit:cover}
+    .preview-actions{display:flex;gap:8px;padding:10px;background:rgba(13,17,23,0.95)}
+    .preview-actions button{
+      flex:1;border-radius:10px;padding:10px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .btn-change{border:1px solid #30363d;background:#1c2128;color:#e5e7eb}
+    .btn-remove{border:1px solid rgba(239,68,68,0.35);background:rgba(239,68,68,0.12);color:#f87171}
+    .file-name{font-size:11px;color:#6b7280;margin-top:8px;word-break:break-all}
+
+    .steps{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:16px;
+      padding:16px;margin-bottom:16px;
+    }
+    .steps h3{font-size:13px;font-weight:800;margin-bottom:12px;color:#f3f4f6}
+    .step{display:flex;gap:10px;margin-bottom:12px}
+    .step:last-child{margin-bottom:0}
+    .step-n{
+      width:24px;height:24px;border-radius:50%;flex-shrink:0;
+      background:rgba(251,191,36,0.15);color:#fbbf24;font-size:11px;font-weight:800;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .step p{font-size:12.5px;color:#9ca3af;line-height:1.45}
+
+    .confirm{
+      width:100%;border:none;border-radius:14px;padding:16px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#111;
+      font-family:inherit;font-size:15px;font-weight:800;cursor:pointer;
+    }
+    .confirm:disabled{opacity:.5;cursor:not-allowed}
+
+    .toast{
+      position:fixed;top:80px;left:50%;transform:translateX(-50%);
+      background:#22c55e;color:#111;padding:10px 16px;border-radius:10px;
+      font-size:13px;font-weight:700;opacity:0;transition:opacity .25s;z-index:100;pointer-events:none;
+    }
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <a href="withdraw.html" class="back">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    </a>
+    <div class="top-title" data-i18n="pageTitle">Confirm withdrawal</div>
+  </div>
+
+  <div class="wrap">
+    <div class="warn">
+      <div class="warn-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <h3 data-i18n="warnTitle">Check your details carefully</h3>
+        <p data-i18n="warnText">Make sure every payout detail is correct. Wrong details can send funds to the wrong account and may not be recoverable.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="summaryTitle">Withdrawal summary</div>
+      <div class="row">
+        <span class="l" data-i18n="youReceive">You receive</span>
+        <span class="r green" id="sumReceive">$0.00</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="txFee">Transaction fee</span>
+        <span class="r gold" id="sumFee">$0.00</span>
+      </div>
+      <div class="row">
+        <span class="l" data-i18n="method">Method</span>
+        <span class="r" id="sumMethod">—</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title" data-i18n="payoutTitle">Your payout details</div>
+      <div class="details-list" id="detailsList"></div>
+    </div>
+
+    <!-- LOADER 20s -->
+    <div class="loader-card" id="loaderCard">
+      <div class="loader-ring-wrap">
+        <div class="loader-ring"></div>
+        <div class="loader-core">DA</div>
+      </div>
+      <div class="loader-title" data-i18n="loadingTitle">Loading payment account</div>
+      <div class="loader-sub" data-i18n="loadingSub">Preparing fee payment details. Please wait…</div>
+      <div class="loader-dots"><span></span><span></span><span></span></div>
+      <div class="loader-bar"><i></i></div>
+    </div>
+
+    <!-- AFTER LOAD -->
+    <div class="pay-block" id="payBlock">
+      <div class="card">
+        <div class="pay-title" data-i18n="payTitle">Pay the transaction fee</div>
+        <div class="pay-sub" data-i18n="paySub">Choose how you want to pay the fee, then send the exact amount to the address shown.</div>
+
+        <div class="fee-hero">
+          <div class="l" data-i18n="feeToSend">Fee to send</div>
+          <div class="v" id="feeBig">$0.00</div>
+          <button type="button" class="copy-amt" onclick="copyFeeAmount()" data-i18n="copyAmount">Copy amount</button>
+        </div>
+
+        <div class="card-title" style="margin-bottom:10px" data-i18n="selectNetwork">Select payment network</div>
+        <div class="pay-methods">
+          <div class="pay-m active" data-pay="btc" onclick="pickPay(this)">
+            <div class="dot btc"></div>
+            <div class="n" data-i18n="netBtc">Bitcoin</div>
+            <div class="s">BTC</div>
+          </div>
+          <div class="pay-m" data-pay="usdt" onclick="pickPay(this)">
+            <div class="dot usdt"></div>
+            <div class="n">USDT</div>
+            <div class="s">TRC20</div>
+          </div>
+          <div class="pay-m" data-pay="eth" onclick="pickPay(this)">
+            <div class="dot eth"></div>
+            <div class="n" data-i18n="netEth">Ethereum</div>
+            <div class="s">ETH</div>
+          </div>
+        </div>
+
+        <div class="addr-box">
+          <div class="addr-top">
+            <div class="addr-label" id="payLabel">Bitcoin (BTC) address</div>
+            <button type="button" class="copy-btn" id="copyAddrBtn" onclick="copyAddress()" data-i18n="copy">Copy</button>
+          </div>
+          <div class="addr" id="payAddress">—</div>
+          <div class="net-note" id="payNote">Send only BTC to this address.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" data-i18n="proofTitle">Fee payment screenshot</div>
+        <p class="pay-sub" style="margin-bottom:12px" data-i18n="proofHint">Add a screenshot of your fee payment for your own records. Gallery or camera.</p>
+
+        <div class="upload-zone" id="uploadZone" onclick="document.getElementById('proofInput').click()">
+          <div class="upload-ico">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="upload-title" data-i18n="uploadTitle">Add payment screenshot</div>
+          <div class="upload-sub" data-i18n="uploadSub">Tap to choose image or take a photo · JPG, PNG · max 5MB</div>
+          <input class="upload-input" id="proofInput" type="file" accept="image/*">
+        </div>
+
+        <div class="preview-wrap" id="previewWrap">
+          <div class="preview-box">
+            <img id="previewImg" alt="Fee proof">
+            <div class="preview-actions">
+              <button type="button" class="btn-change" onclick="document.getElementById('proofInput').click()" data-i18n="changeImg">Change</button>
+              <button type="button" class="btn-remove" onclick="removeProof()" data-i18n="removeImg">Remove</button>
+            </div>
+          </div>
+          <div class="file-name" id="fileName"></div>
+        </div>
+      </div>
+
+      <div class="steps">
+        <h3 data-i18n="howToPay">How to pay</h3>
+        <div class="step">
+          <div class="step-n">1</div>
+          <p data-i18n="step1">Copy the exact fee amount.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">2</div>
+          <p data-i18n="step2">Select Bitcoin, USDT (TRC20), or Ethereum.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">3</div>
+          <p data-i18n="step3">Copy the address and send the fee on the correct network.</p>
+        </div>
+        <div class="step">
+          <div class="step-n">4</div>
+          <p data-i18n="step4">Save a screenshot, then tap Confirm. Withdrawal stays pending until confirmed.</p>
+        </div>
+      </div>
+    </div>
+
+    <button type="button" class="confirm" id="confirmBtn" onclick="confirmWithdraw()" disabled data-i18n="confirmBtn">
+      I have paid the fee — Confirm
+    </button>
+  </div>
+
+  <div class="toast" id="toast">Copied</div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var FEE_WALLETS = {
+    btc:  'bc1q8cjx99n4arp3902t0u8aah43aujk6yws5dw8v4',
+    usdt: '0x34ff207A5d685AaEE1d91887d6552742FCd5EAf9',
+    eth:  '0x34ff207A5d685AaEE1d91887d6552742FCd5EAf9'
+  };
+
+  var draft = null;
+  var selectedPay = 'btc';
+  var busy = false;
+  var detailsReady = false;
+  var proofPreviewUrl = null;
+
+  var translations = {
+    en: {
+      pageTitle: 'Confirm withdrawal',
+      warnTitle: 'Check your details carefully',
+      warnText: 'Make sure every payout detail is correct. Wrong details can send funds to the wrong account and may not be recoverable.',
+      summaryTitle: 'Withdrawal summary',
+      youReceive: 'You receive',
+      txFee: 'Transaction fee',
+      method: 'Method',
+      payoutTitle: 'Your payout details',
+      loadingTitle: 'Loading payment account',
+      loadingSub: 'Preparing fee payment details. Please wait…',
+      payTitle: 'Pay the transaction fee',
+      paySub: 'Choose how you want to pay the fee, then send the exact amount to the address shown.',
+      feeToSend: 'Fee to send',
+      copyAmount: 'Copy amount',
+      selectNetwork: 'Select payment network',
+      netBtc: 'Bitcoin',
+      netEth: 'Ethereum',
+      copy: 'Copy',
+      copied: 'Copied',
+      proofTitle: 'Fee payment screenshot',
+      proofHint: 'Add a screenshot of your fee payment for your own records. Gallery or camera.',
+      uploadTitle: 'Add payment screenshot',
+      uploadSub: 'Tap to choose image or take a photo · JPG, PNG · max 5MB',
+      changeImg: 'Change',
+      removeImg: 'Remove',
+      howToPay: 'How to pay',
+      step1: 'Copy the exact fee amount.',
+      step2: 'Select Bitcoin, USDT (TRC20), or Ethereum.',
+      step3: 'Copy the address and send the fee on the correct network.',
+      step4: 'Save a screenshot, then tap Confirm. Withdrawal stays pending until confirmed.',
+      confirmBtn: 'I have paid the fee — Confirm',
+      waitDetails: 'Please wait for payment details…',
+      submitting: 'Submitting...',
+      noDetails: 'No details',
+      toastAddr: 'Address copied',
+      toastFee: 'Fee amount copied',
+      toastCopied: 'Copied',
+      labelBtc: 'Bitcoin (BTC) address',
+      labelUsdt: 'USDT (TRC20) address',
+      labelEth: 'Ethereum (ETH) address',
+      noteBtc: 'Send only BTC to this address.',
+      noteUsdt: 'Use TRC20 network only. Wrong network = lost funds.',
+      noteEth: 'Send only ETH on Ethereum network.',
+      k_btc_address: 'Bitcoin address',
+      k_paypal_email: 'PayPal email',
+      k_cashtag: 'Cash App $Cashtag',
+      k_cashapp_name: 'Name on Cash App',
+      k_bank_name: 'Bank name',
+      k_account_name: 'Account name',
+      k_account_number: 'Account number / IBAN',
+      k_routing: 'Routing / Sort code',
+      k_usdt_network: 'USDT network',
+      k_usdt_address: 'USDT address',
+      k_wise_email: 'Wise email',
+      k_wise_name: 'Account holder',
+      errSubmit: 'Could not submit. Try again.',
+      badFile: 'Please choose a JPG or PNG image under 5MB.'
+    },
+    de: {
+      pageTitle: 'Abhebung bestätigen',
+      warnTitle: 'Prüfen Sie Ihre Angaben sorgfältig',
+      warnText: 'Stellen Sie sicher, dass alle Auszahlungsdaten korrekt sind. Falsche Angaben können dazu führen, dass Mittel verloren gehen.',
+      summaryTitle: 'Abhebungsübersicht',
+      youReceive: 'Sie erhalten',
+      txFee: 'Transaktionsgebühr',
+      method: 'Methode',
+      payoutTitle: 'Ihre Auszahlungsdaten',
+      loadingTitle: 'Zahlungskonto wird geladen',
+      loadingSub: 'Gebühren-Details werden vorbereitet. Bitte warten…',
+      payTitle: 'Transaktionsgebühr zahlen',
+      paySub: 'Wählen Sie, wie Sie die Gebühr zahlen möchten, und senden Sie den genauen Betrag.',
+      feeToSend: 'Zu sendende Gebühr',
+      copyAmount: 'Betrag kopieren',
+      selectNetwork: 'Zahlungsnetzwerk wählen',
+      netBtc: 'Bitcoin',
+      netEth: 'Ethereum',
+      copy: 'Kopieren',
+      copied: 'Kopiert',
+      proofTitle: 'Gebühren-Screenshot',
+      proofHint: 'Screenshot der Gebührenzahlung für Ihre Unterlagen. Galerie oder Kamera.',
+      uploadTitle: 'Screenshot hinzufügen',
+      uploadSub: 'Bild wählen oder Foto · JPG, PNG · max. 5MB',
+      changeImg: 'Ändern',
+      removeImg: 'Entfernen',
+      howToPay: 'So zahlen Sie',
+      step1: 'Kopieren Sie den genauen Gebührenbetrag.',
+      step2: 'Wählen Sie Bitcoin, USDT (TRC20) oder Ethereum.',
+      step3: 'Kopieren Sie die Adresse und senden Sie die Gebühr im richtigen Netzwerk.',
+      step4: 'Screenshot speichern, dann Bestätigen tippen. Abhebung bleibt ausstehend.',
+      confirmBtn: 'Gebühr gezahlt — Bestätigen',
+      waitDetails: 'Bitte warten…',
+      submitting: 'Wird gesendet...',
+      noDetails: 'Keine Angaben',
+      toastAddr: 'Adresse kopiert',
+      toastFee: 'Gebührenbetrag kopiert',
+      toastCopied: 'Kopiert',
+      labelBtc: 'Bitcoin-(BTC)-Adresse',
+      labelUsdt: 'USDT-(TRC20)-Adresse',
+      labelEth: 'Ethereum-(ETH)-Adresse',
+      noteBtc: 'Senden Sie nur BTC an diese Adresse.',
+      noteUsdt: 'Nur TRC20-Netzwerk verwenden. Falsches Netzwerk = verlorene Mittel.',
+      noteEth: 'Senden Sie nur ETH im Ethereum-Netzwerk.',
+      k_btc_address: 'Bitcoin-Adresse',
+      k_paypal_email: 'PayPal-E-Mail',
+      k_cashtag: 'Cash App $Cashtag',
+      k_cashapp_name: 'Name bei Cash App',
+      k_bank_name: 'Bankname',
+      k_account_name: 'Kontoinhaber',
+      k_account_number: 'Kontonummer / IBAN',
+      k_routing: 'Routing- / Sortiercode',
+      k_usdt_network: 'USDT-Netzwerk',
+      k_usdt_address: 'USDT-Adresse',
+      k_wise_email: 'Wise-E-Mail',
+      k_wise_name: 'Kontoinhaber',
+      errSubmit: 'Absenden fehlgeschlagen. Bitte erneut versuchen.',
+      badFile: 'Bitte JPG oder PNG unter 5MB wählen.'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return (lang === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function setLanguage() {
+    var lang = currentLang();
+    var dict = translations[lang] || translations.en;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (dict[key]) el.textContent = dict[key];
+    });
+    document.documentElement.lang = lang;
+    document.title = t('pageTitle') + ' – Digital Affiliate';
+    if (!detailsReady) {
+      document.getElementById('confirmBtn').textContent = t('waitDetails');
+    } else if (!busy) {
+      document.getElementById('confirmBtn').textContent = t('confirmBtn');
+    }
+    showPayAddress();
+  }
+
+  function formatMoney(n) {
+    n = Number(n);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function generateTxId() {
+    var c = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = 'TRX';
+    for (var i = 0; i < 10; i++) s += c.charAt(Math.floor(Math.random() * c.length));
+    return s;
+  }
+
+  function toast(msg) {
+    var el = document.getElementById('toast');
+    el.textContent = msg || t('toastCopied');
+    el.classList.add('show');
+    setTimeout(function () { el.classList.remove('show'); }, 1600);
+  }
+
+  function currentAddress() {
+    return FEE_WALLETS[selectedPay] || '';
+  }
+
+  function payInfo(key) {
+    if (key === 'usdt') return { label: t('labelUsdt'), note: t('noteUsdt') };
+    if (key === 'eth') return { label: t('labelEth'), note: t('noteEth') };
+    return { label: t('labelBtc'), note: t('noteBtc') };
+  }
+
+  function showPayAddress() {
+    var info = payInfo(selectedPay);
+    document.getElementById('payLabel').textContent = info.label;
+    document.getElementById('payAddress').textContent = currentAddress();
+    document.getElementById('payNote').textContent = info.note;
+  }
+
+  function pickPay(el) {
+    if (!detailsReady) return;
+    document.querySelectorAll('.pay-m').forEach(function (m) {
+      m.classList.remove('active');
+    });
+    el.classList.add('active');
+    selectedPay = el.getAttribute('data-pay') || 'btc';
+    showPayAddress();
+  }
+
+  function copyAddress() {
+    if (!detailsReady) return;
+    var text = currentAddress();
+    if (!text) return;
+    navigator.clipboard.writeText(text).then(function () {
+      toast(t('toastAddr'));
+      var btn = document.getElementById('copyAddrBtn');
+      var old = t('copy');
+      btn.textContent = t('copied');
+      setTimeout(function () { btn.textContent = old; }, 1200);
+    });
+  }
+
+  function copyFeeAmount() {
+    if (!draft || !detailsReady) return;
+    navigator.clipboard.writeText(String(draft.fee)).then(function () {
+      toast(t('toastFee'));
+    });
+  }
+
+  function labelKey(key) {
+    var mapped = t('k_' + key);
+    if (mapped && mapped !== 'k_' + key) return mapped;
+    return key;
+  }
+
+  function handleProofFile(file) {
+    if (!file) return;
+    if (!file.type || file.type.indexOf('image/') !== 0 || file.size > 5 * 1024 * 1024) {
+      alert(t('badFile'));
+      return;
+    }
+    if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl);
+    proofPreviewUrl = URL.createObjectURL(file);
+    document.getElementById('previewImg').src = proofPreviewUrl;
+    document.getElementById('fileName').textContent = file.name || 'fee-proof.jpg';
+    document.getElementById('previewWrap').classList.add('show');
+    document.getElementById('uploadZone').style.display = 'none';
+  }
+
+  function removeProof() {
+    if (proofPreviewUrl) URL.revokeObjectURL(proofPreviewUrl);
+    proofPreviewUrl = null;
+    document.getElementById('proofInput').value = '';
+    document.getElementById('previewWrap').classList.remove('show');
+    document.getElementById('uploadZone').style.display = 'block';
+  }
+
+  document.getElementById('proofInput').addEventListener('change', function () {
+    handleProofFile(this.files && this.files[0]);
+  });
+
+  function revealPayment() {
+    detailsReady = true;
+    document.getElementById('loaderCard').style.display = 'none';
+    document.getElementById('payBlock').classList.add('show');
+    var btn = document.getElementById('confirmBtn');
+    btn.disabled = false;
+    btn.textContent = t('confirmBtn');
+    showPayAddress();
+  }
+
+  function loadDraft() {
+    var raw = localStorage.getItem('withdrawDraft');
+    if (!raw) {
+      window.location.href = 'withdraw.html';
+      return;
+    }
+    try {
+      draft = JSON.parse(raw);
+    } catch (e) {
+      window.location.href = 'withdraw.html';
+      return;
+    }
+
+    document.getElementById('sumReceive').textContent = formatMoney(draft.receive || draft.amount);
+    document.getElementById('sumFee').textContent = formatMoney(draft.fee);
+    document.getElementById('sumMethod').textContent = draft.methodName || draft.method || '—';
+    document.getElementById('feeBig').textContent = formatMoney(draft.fee);
+
+    var details = draft.details || {};
+    var html = '';
+    Object.keys(details).forEach(function (k) {
+      if (!details[k]) return;
+      html +=
+        '<div class="item">' +
+          '<div class="k">' + labelKey(k) + '</div>' +
+          '<div class="v">' + details[k] + '</div>' +
+        '</div>';
+    });
+    if (!html) {
+      html = '<div class="item"><div class="v">' + t('noDetails') + '</div></div>';
+    }
+    document.getElementById('detailsList').innerHTML = html;
+
+    var btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+    btn.textContent = t('waitDetails');
+
+    setTimeout(revealPayment, 20000);
+  }
+
+  async function confirmWithdraw() {
+    if (busy || !draft || !detailsReady) return;
+    busy = true;
+    var btn = document.getElementById('confirmBtn');
+    btn.disabled = true;
+    btn.textContent = t('submitting');
+
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var txId = generateTxId();
+      var amount = Math.abs(Number(draft.amount) || 0);
+      var fee = Math.abs(Number(draft.fee) || 0);
+
+      var meta = {
+        method: draft.method,
+        methodName: draft.methodName,
+        details: draft.details,
+        fee: fee,
+        receive: amount,
+        fee_network: selectedPay,
+        fee_paid_claim: true
+      };
+
+      var ins = await supabaseClient.from('transactions').insert({
+        user_id: user.id,
+        type: 'withdraw',
+        title: 'Withdrawal – ' + (draft.methodName || draft.method || 'Request'),
+        amount: -amount,
+        tx_id: txId,
+        status: 'Pending',
+        meta: JSON.stringify(meta)
+      });
+
+      if (ins.error) throw ins.error;
+
+      localStorage.setItem('lastWithdraw', JSON.stringify({
+        tx_id: txId,
+        amount: amount,
+        fee: fee,
+        methodName: draft.methodName || draft.method,
+        details: draft.details,
+        fee_network: selectedPay,
+        status: 'Pending'
+      }));
+      localStorage.removeItem('withdrawDraft');
+      localStorage.removeItem('userTransactions');
+
+      window.location.href = 'withdraw-pending.html';
+    } catch (err) {
+      console.error(err);
+      alert(err.message || t('errSubmit'));
+      busy = false;
+      btn.disabled = false;
+      btn.textContent = t('confirmBtn');
+    }
+  }
+
+  window.pickPay = pickPay;
+  window.copyAddress = copyAddress;
+  window.copyFeeAmount = copyFeeAmount;
+  window.confirmWithdraw = confirmWithdraw;
+  window.removeProof = removeProof;
+
+  setLanguage();
+  loadDraft();
+</script>
+</body>
+</html>

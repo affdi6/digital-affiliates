@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Admin Login – Digital Affiliate</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto+Mono:wght@400;500;600;700&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Roboto Mono', monospace;
+      background: #070a10;
+      color: #e5e7eb;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      width: 420px;
+      height: 420px;
+      left: -160px;
+      top: -100px;
+      background: rgba(245, 158, 11, 0.1);
+      filter: blur(110px);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      width: 380px;
+      height: 380px;
+      right: -140px;
+      bottom: -80px;
+      background: rgba(124, 58, 237, 0.08);
+      filter: blur(100px);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(13, 18, 28, 0.95);
+      border: 1px solid #1f2937;
+      border-radius: 20px;
+      padding: 28px 22px 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #0d1117;
+      border: 1.5px solid #30363d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      color: #fff;
+      position: relative;
+    }
+
+    .logo::after {
+      content: '';
+      position: absolute;
+      top: -2px;
+      right: -2px;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fbbf24, #d97706);
+    }
+
+    .brand-text h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #f3f4f6;
+    }
+
+    .brand-text p {
+      font-size: 12px;
+      color: #9ca3af;
+      margin-top: 2px;
+    }
+
+    .badge {
+      display: inline-block;
+      margin-bottom: 18px;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 20px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      color: #9ca3af;
+      margin-bottom: 7px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .field input {
+      width: 100%;
+      background: #0b0e14;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 13px 14px;
+      color: #f3f4f6;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .field input:focus {
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.12);
+    }
+
+    .field input::placeholder {
+      color: #6b7280;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: #9ca3af;
+      cursor: pointer;
+      padding: 4px;
+      display: flex;
+    }
+
+    .toggle-pass svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .error {
+      display: none;
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      color: #fca5a5;
+      font-size: 12.5px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .error.show {
+      display: block;
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 30px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      font-family: inherit;
+      color: #111;
+      cursor: pointer;
+      background: linear-gradient(90deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+      box-shadow: 0 8px 22px rgba(245, 158, 11, 0.3);
+      margin-top: 6px;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .foot {
+      text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      color: #6b7280;
+    }
+
+    .foot a {
+      color: #fbbf24;
+      text-decoration: none;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="brand">
+        <div class="logo">AG</div>
+        <div class="brand-text">
+          <h1>D Affiliate</h1>
+          <p>Administration Panel</p>
+        </div>
+      </div>
+
+      <div class="badge">Admin Access Only</div>
+
+      <div class="error" id="errorMsg"></div>
+
+      <form id="adminLoginForm" onsubmit="return handleAdminLogin(event)">
+        <div class="field">
+          <label for="email">Admin Email</label>
+          <input id="email" type="email" placeholder="admin@example.com" required autocomplete="username">
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password">
+            <button type="button" class="toggle-pass" onclick="togglePassword()" aria-label="Show password">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn" id="loginBtn" type="submit">Sign in as Admin</button>
+      </form>
+
+      <div class="foot">
+        Not an admin? <a href="login.html">User login</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  
+  var ADMIN_EMAILS = [
+    'globalprime.office.de@gmail.com',
+    'alerudestiny1@gmail.com'
+  ];
+  
+  function showError(msg) {
+    var el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+  
+  function togglePassword() {
+    var input = document.getElementById('password');
+    var icon = document.getElementById('eyeIcon');
+    if (input.type === 'password') {
+      input.type = 'text';
+      icon.innerHTML = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+    } else {
+      input.type = 'password';
+      icon.innerHTML = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+    }
+  }
+  
+  function isAdminEmail(email) {
+    email = String(email || '').toLowerCase().trim();
+    for (var i = 0; i < ADMIN_EMAILS.length; i++) {
+      if (ADMIN_EMAILS[i].toLowerCase().trim() === email) return true;
+    }
+    return false;
+  }
+  
+  async function handleAdminLogin(e) {
+    e.preventDefault();
+    document.getElementById('errorMsg').classList.remove('show');
+    
+    var email = document.getElementById('email').value.trim().toLowerCase();
+    var password = document.getElementById('password').value;
+    var btn = document.getElementById('loginBtn');
+    
+    if (!isAdminEmail(email)) {
+      showError('Invalid login credentials.');
+      return false;
+    }
+    
+    btn.disabled = true;
+    btn.textContent = 'Signing in...';
+    
+    try {
+      var res = await supabaseClient.auth.signInWithPassword({
+        email: email,
+        password: password
+      });
+      
+      if (res.error) {
+        showError(res.error.message || 'Invalid email or password');
+        btn.disabled = false;
+        btn.textContent = 'Sign in as Admin';
+        return false;
+      }
+      
+      localStorage.setItem('isAdmin', '1');
+      localStorage.setItem('adminEmail', email);
+      
+      window.location.href = 'admin-dashboard.html';
+    } catch (err) {
+      showError(err.message || 'Login failed');
+      btn.disabled = false;
+      btn.textContent = 'Sign in as Admin';
+    }
+    
+    return false;
+  }
+  
+  (async function() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (user && isAdminEmail(user.email) && localStorage.getItem('isAdmin') === '1') {
+        window.location.href = 'admin-dashboard.html';
+      }
+    } catch (e) {}
+  })();
+</script>
+</body>
+</html>

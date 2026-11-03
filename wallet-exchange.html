@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Digital Affiliate – Wallet Exchange</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;
+      padding-bottom:100px;-webkit-font-smoothing:antialiased;position:relative;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 45%),
+        radial-gradient(ellipse at 85% 100%,rgba(124,58,237,0.08) 0%,transparent 40%),
+        #0b0e14;
+    }
+
+    .top-bar{
+      background:#161b22;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;justify-content:flex-end;align-items:center;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .lang-label{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:#9ca3af}
+    .lang-label svg{width:14px;height:14px}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 12px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;outline:none;cursor:pointer;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 9px center;
+    }
+    .lang-select:focus{border-color:#fbbf24}
+
+    .header{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 16px 8px;
+    }
+    .header-left{display:flex;align-items:center;gap:10px}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;
+    }
+    .back svg{width:18px;height:18px}
+    .page-title{font-size:17px;font-weight:800;color:#f3f4f6;letter-spacing:-0.2px}
+
+    .bal-row{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;
+      padding:0 16px 12px;
+    }
+    .bal-card{
+      background:rgba(22,27,34,0.9);border:1px solid #30363d;border-radius:14px;
+      padding:12px 14px;
+    }
+    .bal-card .l{font-size:11px;color:#9ca3af;font-weight:600;margin-bottom:6px}
+    .bal-card .v{font-size:16px;font-weight:800;color:#f3f4f6}
+    .bal-card.gold .v{color:#fbbf24}
+
+    .card{
+      margin:4px 16px 20px;
+      background:rgba(22,27,34,0.95);
+      border:1px solid #30363d;border-radius:18px;
+      padding:20px 16px 22px;
+      box-shadow:0 12px 32px rgba(0,0,0,0.25);
+      position:relative;overflow:hidden;
+    }
+    .card::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#fbbf24,#f59e0b,#d97706);
+    }
+
+    .field-label{
+      font-size:11px;font-weight:700;color:#9ca3af;margin-bottom:8px;
+      text-transform:uppercase;letter-spacing:0.4px;
+    }
+    .field-group{margin-bottom:16px}
+    select.field,input.field{
+      width:100%;background:#0d1117;border:1.5px solid #30363d;border-radius:12px;
+      padding:14px 16px;color:#f3f4f6;font-size:14px;font-family:inherit;outline:none;
+      appearance:none;transition:border-color .2s,box-shadow .2s;
+    }
+    select.field{
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center;padding-right:40px;
+    }
+    select.field:focus,input.field:focus{
+      border-color:#fbbf24;box-shadow:0 0 0 3px rgba(251,191,36,0.15);
+    }
+    input.field::placeholder{color:#6b7280}
+    .input-wrap{position:relative}
+    .input-wrap .suffix{
+      position:absolute;right:14px;top:50%;transform:translateY(-50%);
+      color:#fbbf24;font-size:14px;font-weight:800;pointer-events:none;
+    }
+    input.field.has-suffix{padding-right:36px}
+
+    .review-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:0.5px;
+      text-transform:uppercase;margin:4px 0 10px;
+    }
+    .review-box{
+      border:1px solid #30363d;border-radius:14px;padding:4px 0;
+      margin-bottom:18px;background:#0b0e14;
+    }
+    .review-row{
+      display:flex;justify-content:space-between;align-items:center;
+      padding:12px 14px;border-bottom:1px solid #1f2937;
+    }
+    .review-row:last-child{border-bottom:none}
+    .review-row span:first-child{font-size:13px;color:#9ca3af;font-weight:500}
+    .review-row span:last-child{font-size:13.5px;font-weight:700;color:#f3f4f6}
+    .review-row.total span:last-child{color:#fbbf24;font-size:15px;font-weight:800}
+
+    .error-msg{
+      background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);
+      color:#fca5a5;font-size:13px;padding:11px 12px;border-radius:10px;
+      margin-bottom:14px;display:none;font-weight:500;line-height:1.4;
+    }
+    .error-msg.show{display:block}
+
+    .proceed-btn{
+      width:100%;border:none;border-radius:12px;padding:15px 20px;
+      font-size:15px;font-weight:800;font-family:inherit;color:#111;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      box-shadow:0 6px 20px rgba(245,158,11,0.35);
+      transition:transform .15s,opacity .2s;
+    }
+    .proceed-btn:active{transform:scale(0.98)}
+    .proceed-btn:disabled{opacity:0.55;cursor:not-allowed;transform:none}
+    .proceed-btn svg{width:18px;height:18px}
+
+    .success-screen{
+      display:none;margin:8px 16px 20px;
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:18px;
+      padding:28px 20px 26px;text-align:center;position:relative;overflow:hidden;
+    }
+    .success-screen::before{
+      content:'';position:absolute;top:0;left:0;right:0;height:3px;
+      background:linear-gradient(90deg,#22c55e,#4ade80);
+    }
+    .success-screen.show{display:block}
+    .success-title{
+      font-size:14px;font-weight:700;color:#e5e7eb;
+      padding-bottom:14px;border-bottom:1px solid #30363d;margin-bottom:24px;
+    }
+    .success-check{
+      width:76px;height:76px;margin:0 auto 18px;border-radius:50%;
+      background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.35);
+      display:flex;align-items:center;justify-content:center;position:relative;
+    }
+    .success-check::before{
+      content:'';position:absolute;width:48px;height:48px;border-radius:50%;background:#22c55e;
+    }
+    .success-check svg{position:relative;z-index:1;width:26px;height:26px;color:#fff}
+    .success-amount{font-size:18px;font-weight:800;color:#fff;line-height:1.35;margin-bottom:8px}
+    .success-dir{font-size:13px;color:#9ca3af;margin-bottom:16px;font-weight:500}
+    .success-txid{
+      display:inline-block;background:#0d1117;border:1px solid #30363d;border-radius:20px;
+      padding:8px 14px;font-size:12px;color:#d1d5db;margin-bottom:22px;font-weight:600;
+      word-break:break-all;
+    }
+    .again-btn{
+      width:100%;border:none;border-radius:12px;padding:15px 20px;
+      font-size:14.5px;font-weight:800;font-family:inherit;color:#111;cursor:pointer;
+      display:flex;align-items:center;justify-content:center;gap:8px;
+      background:linear-gradient(135deg,#fbbf24 0%,#f59e0b 50%,#d97706 100%);
+      box-shadow:0 6px 20px rgba(245,158,11,0.35);
+    }
+    .again-btn svg{width:18px;height:18px}
+    .form-screen.hide{display:none}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;
+      border-top:1px solid #21262d;display:flex;justify-content:space-around;
+      padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:56px;
+      text-decoration:none;background:none;border:none;font-family:inherit;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="lang-label">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+      </svg>
+      <span data-i18n="language">LANGUAGE</span>
+    </div>
+    <select class="lang-select" id="languageSelect">
+      <option value="en">English</option>
+      <option value="de">Deutsch</option>
+    </select>
+  </div>
+
+  <div class="header">
+    <div class="header-left">
+      <a href="dashboard.html" class="back" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </a>
+      <div class="page-title" data-i18n="walletExchange">Wallet Exchange</div>
+    </div>
+  </div>
+
+  <div class="bal-row">
+    <div class="bal-card gold">
+      <div class="l" data-i18n="mainWallet">Main Wallet</div>
+      <div class="v" id="mainBalText">$0.00</div>
+    </div>
+    <div class="bal-card">
+      <div class="l" data-i18n="profitWallet">Profit Wallet</div>
+      <div class="v" id="profitBalText">$0.00</div>
+    </div>
+  </div>
+
+  <div class="card form-screen" id="formScreen">
+    <div class="error-msg" id="errorMsg"></div>
+
+    <div class="field-group">
+      <div class="field-label" data-i18n="fromWallet">From Wallet</div>
+      <select class="field" id="fromWallet" onchange="updateReview()"></select>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" data-i18n="enterAmount">Enter Amount</div>
+      <div class="input-wrap">
+        <input class="field has-suffix" id="amount" type="number" inputmode="decimal" min="0" step="0.01" placeholder="Enter Amount" data-i18n-placeholder="amountPlaceholder" oninput="updateReview()">
+        <span class="suffix">$</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field-label" data-i18n="toWallet">To Wallet</div>
+      <select class="field" id="toWallet" onchange="updateReview()"></select>
+    </div>
+
+    <div class="review-title" data-i18n="reviewDetails">Review details</div>
+    <div class="review-box">
+      <div class="review-row"><span data-i18n="amount">Amount</span><span id="reviewAmount">$0.00</span></div>
+      <div class="review-row"><span data-i18n="charge">Charge</span><span id="reviewCharge">$0.00</span></div>
+      <div class="review-row total"><span data-i18n="total">Total</span><span id="reviewTotal">$0.00</span></div>
+    </div>
+
+    <button class="proceed-btn" id="proceedBtn" type="button" onclick="doExchange()">
+      <span data-i18n="proceed">Proceed to exchange</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+    </button>
+  </div>
+
+  <div class="success-screen" id="successScreen">
+    <div class="success-title" data-i18n="successTitle">Wallet Exchange Success</div>
+    <div class="success-check">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+    </div>
+    <div class="success-amount" id="successAmount">$0.00</div>
+    <div class="success-dir" id="successDir">—</div>
+    <div class="success-txid" id="successTxId">Transaction ID: —</div>
+    <button class="again-btn" type="button" onclick="resetForm()">
+      <span data-i18n="exchangeAgain">Exchange again</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>
+    </button>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="schemas.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navSchemas">Schemas</span>
+    </a>
+    <a href="referral.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="navReferral">Referral</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var EXCHANGE_FEE_RATE = 0;
+  var mainBal = 0;
+  var profitBal = 0;
+  var currentUser = null;
+
+  var translations = {
+    en: {
+      language: 'LANGUAGE',
+      walletExchange: 'Wallet Exchange',
+      fromWallet: 'From Wallet',
+      toWallet: 'To Wallet',
+      enterAmount: 'Enter Amount',
+      amountPlaceholder: 'Enter Amount',
+      reviewDetails: 'Review details',
+      amount: 'Amount',
+      charge: 'Charge',
+      total: 'Total',
+      proceed: 'Proceed to exchange',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navSchemas: 'Schemas',
+      navReferral: 'Referral',
+      navSettings: 'Settings',
+      profitWallet: 'Profit Wallet',
+      mainWallet: 'Main Wallet',
+      errAmount: 'Enter a valid amount',
+      errFunds: 'Not enough balance',
+      errSame: 'Choose different wallets',
+      successTitle: 'Wallet Exchange Success',
+      exchangeAgain: 'Exchange again',
+      successLine: 'exchanged successfully',
+      exchanged: 'Exchanged',
+      loginAgain: 'Please login again',
+      failed: 'Exchange failed'
+    },
+    de: {
+      language: 'SPRACHE',
+      walletExchange: 'Wallet-Tausch',
+      fromWallet: 'Von Wallet',
+      toWallet: 'Zu Wallet',
+      enterAmount: 'Betrag eingeben',
+      amountPlaceholder: 'Betrag eingeben',
+      reviewDetails: 'Details prüfen',
+      amount: 'Betrag',
+      charge: 'Gebühr',
+      total: 'Gesamt',
+      proceed: 'Tausch fortsetzen',
+      navHome: 'Start',
+      navDeposit: 'Einzahlung',
+      navSchemas: 'Schemas',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen',
+      profitWallet: 'Profit-Wallet',
+      mainWallet: 'Haupt-Wallet',
+      errAmount: 'Gültigen Betrag eingeben',
+      errFunds: 'Nicht genug Guthaben',
+      errSame: 'Andere Wallets wählen',
+      successTitle: 'Tausch erfolgreich',
+      exchangeAgain: 'Erneut tauschen',
+      successLine: 'erfolgreich getauscht',
+      exchanged: 'Getauscht',
+      loginAgain: 'Bitte erneut anmelden',
+      failed: 'Tausch fehlgeschlagen'
+    }
+  };
+
+  function currentLang() {
+    var lang = localStorage.getItem('lang') || 'en';
+    return lang === 'de' ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var lang = currentLang();
+    return (translations[lang] && translations[lang][key]) || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'en' && lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n');
+      if (key) el.textContent = t(key);
+    });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) {
+      var key = el.getAttribute('data-i18n-placeholder');
+      if (key) el.placeholder = t(key);
+    });
+    var sel = document.getElementById('languageSelect');
+    if (sel) sel.value = lang;
+    refreshWalletOptions();
+    paintBalances();
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  function formatMoney(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatMoneyPlain(n) {
+    n = Number(n); if (isNaN(n)) n = 0;
+    return n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function generateTxId() {
+    var chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    var s = 'TRX';
+    for (var i = 0; i < 12; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+    return s;
+  }
+
+  function paintBalances() {
+    document.getElementById('mainBalText').textContent = formatMoney(mainBal);
+    document.getElementById('profitBalText').textContent = formatMoney(profitBal);
+  }
+
+  function refreshWalletOptions() {
+    var from = document.getElementById('fromWallet');
+    var to = document.getElementById('toWallet');
+    var fromVal = from.value || 'profit';
+    var toVal = to.value || 'main';
+
+    from.innerHTML =
+      '<option value="profit">' + t('profitWallet') + ' (' + formatMoneyPlain(profitBal) + ' USD)</option>' +
+      '<option value="main">' + t('mainWallet') + ' (' + formatMoneyPlain(mainBal) + ' USD)</option>';
+    to.innerHTML =
+      '<option value="main">' + t('mainWallet') + ' (' + formatMoneyPlain(mainBal) + ' USD)</option>' +
+      '<option value="profit">' + t('profitWallet') + ' (' + formatMoneyPlain(profitBal) + ' USD)</option>';
+
+    from.value = fromVal;
+    to.value = toVal;
+  }
+
+  function updateReview() {
+    var amount = parseFloat(document.getElementById('amount').value);
+    if (isNaN(amount) || amount < 0) amount = 0;
+    var charge = amount * EXCHANGE_FEE_RATE;
+    document.getElementById('reviewAmount').textContent = formatMoney(amount);
+    document.getElementById('reviewCharge').textContent = formatMoney(charge);
+    document.getElementById('reviewTotal').textContent = formatMoney(amount + charge);
+  }
+
+  function showError(msg) {
+    var el = document.getElementById('errorMsg');
+    el.textContent = msg;
+    el.classList.add('show');
+  }
+
+  function showSuccessScreen(amount, from, to, txId) {
+    document.getElementById('formScreen').classList.add('hide');
+    document.getElementById('successScreen').classList.add('show');
+
+    document.getElementById('successAmount').textContent =
+      formatMoney(amount) + ' ' + t('successLine');
+
+    var fromName = from === 'main' ? t('mainWallet') : t('profitWallet');
+    var toName = to === 'main' ? t('mainWallet') : t('profitWallet');
+    document.getElementById('successDir').textContent =
+      fromName + ' → ' + toName + ' · ' + t('exchanged');
+
+    document.getElementById('successTxId').textContent = 'Transaction ID: ' + txId;
+  }
+
+  function resetForm() {
+    document.getElementById('successScreen').classList.remove('show');
+    document.getElementById('formScreen').classList.remove('hide');
+    document.getElementById('amount').value = '';
+    document.getElementById('errorMsg').classList.remove('show');
+    refreshWalletOptions();
+    paintBalances();
+    updateReview();
+  }
+
+  async function loadBalances() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      currentUser = auth.data.user;
+      if (!currentUser) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var res = await supabaseClient
+        .from('profiles')
+        .select('main_wallet, profit_wallet')
+        .eq('id', currentUser.id)
+        .single();
+
+      if (res.data) {
+        mainBal = Number(res.data.main_wallet || 0);
+        profitBal = Number(res.data.profit_wallet || 0);
+        if (isNaN(profitBal)) profitBal = 0;
+        if (isNaN(mainBal)) mainBal = 0;
+      }
+
+      localStorage.setItem('userMainWallet', String(mainBal));
+      localStorage.setItem('userProfitWallet', String(profitBal));
+      refreshWalletOptions();
+      paintBalances();
+    } catch (e) {
+      mainBal = Number(localStorage.getItem('userMainWallet') || 0);
+      profitBal = Number(localStorage.getItem('userProfitWallet') || 0);
+      if (isNaN(profitBal)) profitBal = 0;
+      refreshWalletOptions();
+      paintBalances();
+    }
+  }
+
+  async function doExchange() {
+    document.getElementById('errorMsg').classList.remove('show');
+
+    var amount = parseFloat(document.getElementById('amount').value);
+    var from = document.getElementById('fromWallet').value;
+    var to = document.getElementById('toWallet').value;
+    var btn = document.getElementById('proceedBtn');
+
+    if (isNaN(amount) || amount <= 0) {
+      showError(t('errAmount'));
+      return;
+    }
+    if (from === to) {
+      showError(t('errSame'));
+      return;
+    }
+
+    var fromBal = from === 'main' ? mainBal : profitBal;
+    if (amount > fromBal) {
+      showError(t('errFunds'));
+      return;
+    }
+    if (!currentUser) {
+      showError(t('loginAgain'));
+      return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '...';
+
+    try {
+      var newMain = mainBal;
+      var newProfit = profitBal;
+
+      if (from === 'profit' && to === 'main') {
+        newProfit = Math.round((profitBal - amount) * 100) / 100;
+        newMain = Math.round((mainBal + amount) * 100) / 100;
+      } else if (from === 'main' && to === 'profit') {
+        newMain = Math.round((mainBal - amount) * 100) / 100;
+        newProfit = Math.round((profitBal + amount) * 100) / 100;
+      }
+
+      var upd = await supabaseClient
+        .from('profiles')
+        .update({ main_wallet: newMain, profit_wallet: newProfit })
+        .eq('id', currentUser.id);
+
+      if (upd.error) throw upd.error;
+
+      var txId = generateTxId();
+      var dirLabel = (from === 'main' ? 'Main' : 'Profit') + ' → ' + (to === 'main' ? 'Main' : 'Profit');
+
+      try {
+        await supabaseClient.from('transactions').insert({
+          user_id: currentUser.id,
+          type: 'wallet_exchange',
+          title: 'Wallet Exchange',
+          amount: -Math.abs(amount),
+          tx_id: txId,
+          status: 'Success',
+          meta: JSON.stringify({ direction: dirLabel, from: from, to: to })
+        });
+      } catch (e) {}
+
+      mainBal = newMain;
+      profitBal = newProfit;
+      localStorage.setItem('userMainWallet', String(mainBal));
+      localStorage.setItem('userProfitWallet', String(profitBal));
+      localStorage.removeItem('userTransactions');
+
+      paintBalances();
+      showSuccessScreen(amount, from, to, txId);
+    } catch (err) {
+      console.error(err);
+      showError(err.message || t('failed'));
+    }
+
+    btn.disabled = false;
+    btn.innerHTML =
+      '<span data-i18n="proceed">' + t('proceed') + '</span>' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M7 7h10v10"/></svg>';
+  }
+
+  // Instant from cache
+  mainBal = Number(localStorage.getItem('userMainWallet') || 0);
+  profitBal = Number(localStorage.getItem('userProfitWallet') || 0);
+  if (isNaN(mainBal)) mainBal = 0;
+  if (isNaN(profitBal)) profitBal = 0;
+
+  setLanguage(currentLang());
+  refreshWalletOptions();
+  paintBalances();
+  updateReview();
+  loadBalances();
+
+  window.updateReview = updateReview;
+  window.doExchange = doExchange;
+  window.resetForm = resetForm;
+</script>
+</body>
+</html>

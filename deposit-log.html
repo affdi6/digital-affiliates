@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Deposit Logs – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.12) 0%,transparent 48%),
+        radial-gradient(ellipse at 85% 90%,rgba(59,130,246,0.08) 0%,transparent 42%),
+        #0b0e14;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6}
+    .lang-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .lang-label{font-size:11px;color:#9ca3af;font-weight:500}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .wrap{max-width:440px;margin:0 auto;padding:16px 16px 24px}
+
+    .hero{
+      background:linear-gradient(145deg,rgba(251,191,36,0.14),rgba(22,27,34,0.95) 55%);
+      border:1px solid rgba(251,191,36,0.32);
+      border-radius:20px;padding:18px 16px;margin-bottom:14px;
+    }
+    .hero h1{font-size:20px;font-weight:800;color:#f9fafb;margin-bottom:6px}
+    .hero p{font-size:12.5px;color:#9ca3af;line-height:1.5}
+
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+    .stat{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:14px;
+      padding:12px 8px;text-align:center;
+    }
+    .stat .v{font-size:14px;font-weight:800;margin-bottom:3px}
+    .stat .v.ok{color:#22c55e}
+    .stat .v.pend{color:#fbbf24}
+    .stat .v.fail{color:#f87171}
+    .stat .l{font-size:10px;color:#9ca3af;font-weight:600;line-height:1.25}
+
+    .filters{display:flex;gap:8px;overflow-x:auto;margin-bottom:14px;padding-bottom:2px}
+    .chip{
+      flex-shrink:0;border:1px solid #30363d;background:#1c2128;color:#9ca3af;
+      border-radius:20px;padding:8px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .chip.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.5);color:#fbbf24}
+
+    .card{
+      background:rgba(22,27,34,0.96);border:1px solid #30363d;border-radius:16px;
+      padding:14px;margin-bottom:10px;
+    }
+    .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+    .left{display:flex;gap:10px;align-items:flex-start;min-width:0}
+    .ico{
+      width:40px;height:40px;border-radius:12px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .ico svg{width:18px;height:18px}
+    .ico.ok{background:rgba(34,197,94,0.12);color:#22c55e;border:1px solid rgba(34,197,94,0.25)}
+    .ico.pend{background:rgba(251,191,36,0.12);color:#fbbf24;border:1px solid rgba(251,191,36,0.3)}
+    .ico.fail{background:rgba(239,68,68,0.12);color:#f87171;border:1px solid rgba(239,68,68,0.3)}
+    .title{font-size:13.5px;font-weight:700;color:#f3f4f6;line-height:1.3}
+    .meta{font-size:11px;color:#6b7280;margin-top:3px}
+    .amt{font-size:15px;font-weight:800;white-space:nowrap}
+    .amt.ok{color:#22c55e}
+    .amt.pend{color:#fbbf24}
+    .amt.fail{color:#f87171}
+
+    .row{
+      display:flex;justify-content:space-between;gap:10px;
+      padding-top:8px;border-top:1px solid #21262d;margin-top:8px;
+      font-size:12px;
+    }
+    .row .k{color:#9ca3af}
+    .row .v{color:#e5e7eb;font-weight:600;text-align:right;word-break:break-all}
+
+    .badge{
+      display:inline-flex;align-items:center;gap:5px;
+      font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-top:8px;
+    }
+    .badge.ok{background:rgba(34,197,94,0.12);color:#22c55e}
+    .badge.pend{background:rgba(251,191,36,0.12);color:#fbbf24}
+    .badge.fail{background:rgba(239,68,68,0.12);color:#f87171}
+    .badge::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+
+    .empty{
+      text-align:center;padding:36px 16px;color:#6b7280;font-size:13px;line-height:1.5;
+      background:rgba(22,27,34,0.6);border:1px dashed #30363d;border-radius:16px;
+    }
+    .empty a{color:#fbbf24;font-weight:700;text-decoration:none}
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:52px;max-width:72px;text-decoration:none;text-align:center;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Deposit logs</div>
+    </div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="language">Language</span>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <h1 data-i18n="heroTitle">Your deposits</h1>
+      <p data-i18n="heroSub">Track every deposit — pending, successful, and failed — in one place.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="v ok" id="statOk">0</div>
+        <div class="l" data-i18n="statOk">Successful</div>
+      </div>
+      <div class="stat">
+        <div class="v pend" id="statPend">0</div>
+        <div class="l" data-i18n="statPend">Pending</div>
+      </div>
+      <div class="stat">
+        <div class="v fail" id="statFail">0</div>
+        <div class="l" data-i18n="statFail">Failed</div>
+      </div>
+    </div>
+
+    <div class="filters">
+      <button type="button" class="chip active" data-filter="all" onclick="setFilter(this)" data-i18n="fAll">All</button>
+      <button type="button" class="chip" data-filter="pending" onclick="setFilter(this)" data-i18n="fPend">Pending</button>
+      <button type="button" class="chip" data-filter="success" onclick="setFilter(this)" data-i18n="fOk">Successful</button>
+      <button type="button" class="chip" data-filter="failed" onclick="setFilter(this)" data-i18n="fFail">Failed</button>
+    </div>
+
+    <div id="list"></div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="invest.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navInvest">Invest</span>
+    </a>
+    <a href="withdraw.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+      <span data-i18n="navWithdraw">Withdraw</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  const SUPABASE_URL = 'https://wqbncuypryuvlmmaasjv.supabase.co';
+  const SUPABASE_ANON_KEY = 'sb_publishable_LWIJ_plmtEhG_waEtGIu_g_BxBdxuVi';
+  const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+  var allLogs = [];
+  var currentFilter = 'all';
+
+  var translations = {
+    en: {
+      language: 'Language',
+      title: 'Deposit logs',
+      heroTitle: 'Your deposits',
+      heroSub: 'Track every deposit — pending, successful, and failed — in one place.',
+      statOk: 'Successful',
+      statPend: 'Pending',
+      statFail: 'Failed',
+      fAll: 'All',
+      fPend: 'Pending',
+      fOk: 'Successful',
+      fFail: 'Failed',
+      empty: 'No deposits yet.',
+      emptyLink: 'Make a deposit',
+      status: 'Status',
+      reference: 'Reference',
+      date: 'Date',
+      pending: 'Pending',
+      success: 'Successful',
+      failed: 'Failed',
+      cancelled: 'Cancelled',
+      deposit: 'Deposit',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navInvest: 'Invest',
+      navWithdraw: 'Withdraw',
+      navSettings: 'Settings'
+    },
+    de: {
+      language: 'Sprache',
+      title: 'Einzahlungsprotokoll',
+      heroTitle: 'Ihre Einzahlungen',
+      heroSub: 'Alle Einzahlungen — ausstehend, erfolgreich und fehlgeschlagen — an einem Ort.',
+      statOk: 'Erfolgreich',
+      statPend: 'Ausstehend',
+      statFail: 'Fehlgeschlagen',
+      fAll: 'Alle',
+      fPend: 'Ausstehend',
+      fOk: 'Erfolgreich',
+      fFail: 'Fehlgeschlagen',
+      empty: 'Noch keine Einzahlungen.',
+      emptyLink: 'Einzahlung tätigen',
+      status: 'Status',
+      reference: 'Referenz',
+      date: 'Datum',
+      pending: 'Ausstehend',
+      success: 'Erfolgreich',
+      failed: 'Fehlgeschlagen',
+      cancelled: 'Storniert',
+      deposit: 'Einzahlung',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navInvest: 'Investieren',
+      navWithdraw: 'Abheben',
+      navSettings: 'Einstellungen'
+    }
+  };
+
+  function currentLang() {
+    return (localStorage.getItem('lang') === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.title = t('title') + ' – Digital Affiliate';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    render();
+  }
+
+  function formatMoney(n) {
+    n = Math.abs(Number(n) || 0);
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    try {
+      var d = new Date(iso);
+      return d.toLocaleString(currentLang() === 'de' ? 'de-DE' : 'en-US', {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit'
+      });
+    } catch (e) {
+      return '—';
+    }
+  }
+
+  function statusKind(status) {
+    var s = String(status || 'Pending').toLowerCase();
+    if (s.indexOf('success') !== -1 || s === 'ok' || s === 'completed') return 'ok';
+    if (s.indexOf('fail') !== -1 || s.indexOf('cancel') !== -1 || s.indexOf('decline') !== -1) return 'fail';
+    return 'pend';
+  }
+
+  function statusLabel(status) {
+    var k = statusKind(status);
+    if (k === 'ok') return t('success');
+    if (k === 'fail') {
+      var s = String(status || '').toLowerCase();
+      return s.indexOf('cancel') !== -1 ? t('cancelled') : t('failed');
+    }
+    return t('pending');
+  }
+
+  function isDeposit(tx) {
+    var type = String(tx.type || '').toLowerCase();
+    var title = String(tx.title || '').toLowerCase();
+    return type === 'deposit' || type.indexOf('deposit') !== -1 || title.indexOf('deposit') !== -1;
+  }
+
+  function iconSvg(kind) {
+    if (kind === 'ok') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>';
+    }
+    if (kind === 'fail') {
+      return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>';
+    }
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>';
+  }
+
+  function updateStats() {
+    var ok = 0, pend = 0, fail = 0;
+    allLogs.forEach(function (tx) {
+      var k = statusKind(tx.status);
+      if (k === 'ok') ok++;
+      else if (k === 'fail') fail++;
+      else pend++;
+    });
+    document.getElementById('statOk').textContent = String(ok);
+    document.getElementById('statPend').textContent = String(pend);
+    document.getElementById('statFail').textContent = String(fail);
+  }
+
+  function filtered() {
+    return allLogs.filter(function (tx) {
+      var k = statusKind(tx.status);
+      if (currentFilter === 'all') return true;
+      if (currentFilter === 'success') return k === 'ok';
+      if (currentFilter === 'failed') return k === 'fail';
+      if (currentFilter === 'pending') return k === 'pend';
+      return true;
+    });
+  }
+
+  function render() {
+    updateStats();
+    var box = document.getElementById('list');
+    var rows = filtered();
+
+    if (!rows.length) {
+      box.innerHTML =
+        '<div class="empty">' +
+          t('empty') + '<br><br>' +
+          '<a href="deposit.html">' + t('emptyLink') + '</a>' +
+        '</div>';
+      return;
+    }
+
+    var html = '';
+    rows.forEach(function (tx) {
+      var kind = statusKind(tx.status);
+      var amount = Math.abs(Number(tx.amount) || 0);
+      var title = tx.title || t('deposit');
+      html +=
+        '<div class="card">' +
+          '<div class="card-top">' +
+            '<div class="left">' +
+              '<div class="ico ' + kind + '">' + iconSvg(kind) + '</div>' +
+              '<div>' +
+                '<div class="title">' + title + '</div>' +
+                '<div class="meta">' + formatDate(tx.created_at) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="amt ' + kind + '">+' + formatMoney(amount) + '</div>' +
+          '</div>' +
+          '<div class="row"><span class="k">' + t('reference') + '</span><span class="v">' + (tx.tx_id || '—') + '</span></div>' +
+          '<div class="row"><span class="k">' + t('status') + '</span><span class="v">' + statusLabel(tx.status) + '</span></div>' +
+          '<div class="badge ' + kind + '">' + statusLabel(tx.status) + '</div>' +
+        '</div>';
+    });
+    box.innerHTML = html;
+  }
+
+  function setFilter(btn) {
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+    currentFilter = btn.getAttribute('data-filter') || 'all';
+    render();
+  }
+
+  async function loadLogs() {
+    try {
+      var auth = await supabaseClient.auth.getUser();
+      var user = auth.data.user;
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      var res = await supabaseClient
+        .from('transactions')
+        .select('*')
+        .eq('user_id', user.id)
+        .order('created_at', { ascending: false })
+        .limit(150);
+
+      var rows = res.data || [];
+      allLogs = rows.filter(isDeposit);
+      localStorage.setItem('userDepositLogs', JSON.stringify(allLogs));
+      render();
+    } catch (err) {
+      console.error(err);
+      allLogs = [];
+      render();
+    }
+  }
+
+  // Instant from cache
+  (function () {
+    var cached = localStorage.getItem('userDepositLogs');
+    if (cached) {
+      try {
+        allLogs = JSON.parse(cached) || [];
+        render();
+      } catch (e) {
+        allLogs = [];
+      }
+    }
+  })();
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  window.setFilter = setFilter;
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+  loadLogs();
+</script>
+</body>
+</html>

@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Schemas – Digital Affiliate</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#080b12">
+<link rel="icon" type="image/png" href="photo-output.png?v=2">
+<link rel="apple-touch-icon" href="photo-output.png?v=2">
+<link rel="stylesheet" href="style.css">
+<script src="main.js"></script>
+<script src="auth-guard.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#0b0e14;color:#e5e7eb;
+      min-height:100vh;min-height:100dvh;padding-bottom:100px;-webkit-font-smoothing:antialiased;
+    }
+    body::before{
+      content:'';position:fixed;inset:0;z-index:-1;
+      background:
+        radial-gradient(ellipse at 20% 0%,rgba(251,191,36,0.14) 0%,transparent 48%),
+        radial-gradient(ellipse at 85% 90%,rgba(124,58,237,0.1) 0%,transparent 42%),
+        #0b0e14;
+    }
+
+    .top-bar{
+      background:rgba(22,27,34,0.95);backdrop-filter:blur(12px);
+      padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      border-bottom:1px solid #21262d;position:sticky;top:0;z-index:50;
+    }
+    .top-left{display:flex;align-items:center;gap:10px;min-width:0}
+    .back{
+      width:36px;height:36px;border-radius:12px;background:#1c2128;border:1px solid #30363d;
+      display:flex;align-items:center;justify-content:center;color:#9ca3af;text-decoration:none;flex-shrink:0;
+    }
+    .top-title{font-size:17px;font-weight:800;color:#f3f4f6}
+    .lang-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+    .lang-label{font-size:11px;color:#9ca3af;font-weight:500}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 26px 6px 10px;border-radius:8px;font-size:11px;font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2.5'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .wrap{max-width:440px;margin:0 auto;padding:16px 16px 24px}
+
+    .hero{
+      background:linear-gradient(145deg,rgba(251,191,36,0.16),rgba(22,27,34,0.95) 55%);
+      border:1px solid rgba(251,191,36,0.35);
+      border-radius:20px;padding:22px 18px;margin-bottom:16px;position:relative;overflow:hidden;
+    }
+    .hero::after{
+      content:'';position:absolute;right:-20px;top:-20px;width:110px;height:110px;
+      background:radial-gradient(circle,rgba(251,191,36,0.25),transparent 70%);
+    }
+    .hero-badge{
+      display:inline-flex;align-items:center;gap:6px;
+      background:rgba(0,0,0,0.25);border:1px solid rgba(251,191,36,0.35);
+      color:#fbbf24;font-size:11px;font-weight:700;padding:5px 10px;border-radius:20px;margin-bottom:12px;
+    }
+    .hero h1{font-size:22px;font-weight:800;color:#f9fafb;margin-bottom:8px;line-height:1.25}
+    .hero p{font-size:13px;color:#c4c9d4;line-height:1.55;max-width:320px}
+
+    .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:18px}
+    .stat{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:14px;
+      padding:12px 8px;text-align:center;
+    }
+    .stat .v{font-size:14px;font-weight:800;color:#fbbf24;margin-bottom:3px}
+    .stat .l{font-size:10px;color:#9ca3af;font-weight:600;line-height:1.25}
+
+    .section-title{
+      font-size:11px;font-weight:700;color:#9ca3af;letter-spacing:0.8px;text-transform:uppercase;margin-bottom:12px;
+    }
+
+    .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;-webkit-overflow-scrolling:touch}
+    .chip{
+      flex-shrink:0;border:1px solid #30363d;background:#1c2128;color:#9ca3af;
+      border-radius:20px;padding:8px 14px;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer;
+    }
+    .chip.active{background:rgba(251,191,36,0.15);border-color:rgba(251,191,36,0.5);color:#fbbf24}
+
+    .schema-card{
+      background:rgba(22,27,34,0.96);border:1px solid #30363d;border-radius:18px;
+      margin-bottom:12px;overflow:hidden;
+    }
+    .schema-top{display:flex;gap:12px;padding:14px 14px 12px;align-items:flex-start}
+    .schema-ico{
+      width:48px;height:48px;border-radius:14px;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;
+    }
+    .schema-ico.gold{background:rgba(251,191,36,0.15);color:#fbbf24;border:1px solid rgba(251,191,36,0.3)}
+    .schema-ico.violet{background:rgba(139,92,246,0.15);color:#a78bfa;border:1px solid rgba(139,92,246,0.3)}
+    .schema-ico.cyan{background:rgba(34,211,238,0.12);color:#22d3ee;border:1px solid rgba(34,211,238,0.25)}
+    .schema-ico.rose{background:rgba(244,63,94,0.12);color:#fb7185;border:1px solid rgba(244,63,94,0.25)}
+    .schema-ico.emerald{background:rgba(16,185,129,0.12);color:#34d399;border:1px solid rgba(16,185,129,0.25)}
+    .schema-ico.amber{background:rgba(245,158,11,0.15);color:#fbbf24;border:1px solid rgba(245,158,11,0.3)}
+    .schema-body{flex:1;min-width:0}
+    .schema-name{font-size:14.5px;font-weight:800;color:#f3f4f6;margin-bottom:3px;line-height:1.3}
+    .schema-cat{font-size:11px;color:#9ca3af;font-weight:600}
+    .schema-price{font-size:14px;font-weight:800;color:#fbbf24;white-space:nowrap;padding-top:2px;text-align:right}
+    .schema-price span{font-size:11px;font-weight:600;opacity:.85}
+
+    .schema-lines{
+      border-top:1px solid #21262d;padding:10px 14px 12px;
+      display:grid;grid-template-columns:1fr 1fr;gap:8px 12px;
+    }
+    .line .k{font-size:10px;color:#6b7280;font-weight:600;margin-bottom:2px}
+    .line .v{font-size:12.5px;color:#e5e7eb;font-weight:700}
+    .line .v.muted{color:#6b7280}
+
+    .schema-foot{
+      border-top:1px solid #21262d;padding:10px 14px 12px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+    }
+
+    .stock-pill{
+      display:inline-flex;align-items:center;gap:5px;
+      font-size:11px;font-weight:800;padding:5px 10px;border-radius:20px;
+    }
+    .stock-pill.high{color:#22c55e;background:rgba(34,197,94,0.12);border:1px solid rgba(34,197,94,0.3)}
+    .stock-pill.low{color:#f87171;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3)}
+    .stock-pill.mid{color:#fbbf24;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3)}
+    .stock-pill svg{width:12px;height:12px;flex-shrink:0}
+
+    /* Locked button — view only, not clickable */
+    .btn-locked{
+      display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      border:1px solid rgba(148,163,184,0.35);
+      border-radius:12px;padding:10px 14px;
+      background:linear-gradient(145deg,#3f4654,#2a303c);
+      color:#c5cad3;
+      font-family:inherit;font-size:12px;font-weight:800;
+      cursor:default;pointer-events:none;user-select:none;
+      box-shadow:inset 0 1px 0 rgba(255,255,255,0.06);
+      white-space:nowrap;
+    }
+    .btn-locked svg{width:14px;height:14px;flex-shrink:0;opacity:0.9}
+
+    .info-card{
+      background:rgba(22,27,34,0.95);border:1px solid #30363d;border-radius:16px;
+      padding:16px;margin-top:8px;margin-bottom:10px;
+    }
+    .info-card h3{font-size:13px;font-weight:800;color:#f3f4f6;margin-bottom:10px}
+    .step{display:flex;gap:10px;margin-bottom:10px}
+    .step:last-child{margin-bottom:0}
+    .step-n{
+      width:22px;height:22px;border-radius:50%;flex-shrink:0;
+      background:rgba(251,191,36,0.15);color:#fbbf24;font-size:11px;font-weight:800;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .step p{font-size:12.5px;color:#9ca3af;line-height:1.45}
+
+    .view-note{
+      text-align:center;font-size:11px;color:#6b7280;margin:4px 0 14px;line-height:1.4;
+    }
+
+    .bottom-nav{
+      position:fixed;bottom:0;left:0;right:0;background:#161b22;border-top:1px solid #21262d;
+      display:flex;justify-content:space-around;padding:8px 4px max(10px,env(safe-area-inset-bottom));z-index:40;
+    }
+    .nav-btn{
+      display:flex;flex-direction:column;align-items:center;gap:3px;
+      font-size:10px;font-weight:600;color:#6b7280;min-width:52px;max-width:72px;text-decoration:none;text-align:center;
+    }
+    .nav-btn.active{color:#fbbf24}
+    .nav-btn svg{width:22px;height:22px}
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <div class="top-left">
+      <a href="dashboard.html" class="back">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </a>
+      <div class="top-title" data-i18n="title">Schemas</div>
+    </div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="language">Language</span>
+      <select class="lang-select" id="languageSelect">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="hero-badge">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+        <span data-i18n="badge">Premium preview</span>
+      </div>
+      <h1 data-i18n="heroTitle">Elite capital schemas</h1>
+      <p data-i18n="heroSub">High-ticket plans for institutional-level digital growth. This gallery is for viewing only — investment access is locked.</p>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <div class="v">8</div>
+        <div class="l" data-i18n="statPlans">Premium plans</div>
+      </div>
+      <div class="stat">
+        <div class="v">22h</div>
+        <div class="l" data-i18n="statCycle">Return cycle</div>
+      </div>
+      <div class="stat">
+        <div class="v">$10k+</div>
+        <div class="l" data-i18n="statFrom">From</div>
+      </div>
+    </div>
+
+    <div class="section-title" data-i18n="allSchemas">Premium schemas</div>
+    <p class="view-note" data-i18n="viewOnly">View only · Locked for all members</p>
+
+    <div class="chips" id="chips">
+      <button type="button" class="chip active" data-cat="all" onclick="setCat(this)" data-i18n="catAll">All</button>
+      <button type="button" class="chip" data-cat="capital" onclick="setCat(this)" data-i18n="catCapital">Capital</button>
+      <button type="button" class="chip" data-cat="network" onclick="setCat(this)" data-i18n="catNetwork">Network</button>
+      <button type="button" class="chip" data-cat="commerce" onclick="setCat(this)" data-i18n="catCommerce">Commerce</button>
+      <button type="button" class="chip" data-cat="media" onclick="setCat(this)" data-i18n="catMedia">Media</button>
+    </div>
+
+    <div id="schemaList"></div>
+
+    <div class="info-card">
+      <h3 data-i18n="howTitle">How schemas work</h3>
+      <div class="step">
+        <div class="step-n">1</div>
+        <p data-i18n="how1">Browse premium schemas to understand entry levels and market momentum.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">2</div>
+        <p data-i18n="how2">Standard invest products remain available on the Invest page for your balance.</p>
+      </div>
+      <div class="step">
+        <div class="step-n">3</div>
+        <p data-i18n="how3">When a cycle completes on an active investment, profit is credited to Profit Wallet.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="dashboard.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+      <span data-i18n="navHome">Home</span>
+    </a>
+    <a href="deposit.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+      <span data-i18n="navDeposit">Deposit</span>
+    </a>
+    <a href="schemas.html" class="nav-btn active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      <span data-i18n="navSchemas">Schemas</span>
+    </a>
+    <a href="referral.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      <span data-i18n="navReferral">Referral</span>
+    </a>
+    <a href="settings.html" class="nav-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/></svg>
+      <span data-i18n="navSettings">Settings</span>
+    </a>
+  </div>
+
+<script>
+  var currentCat = 'all';
+
+  // Premium view-only schemas ($10k – $30k) — new names
+  var SCHEMAS = [
+    { id: 'nova-grid', name: 'Nova Grid Capital', cat: 'capital', price: 10000, cycle: '22h', color: 'gold', icon: 'N', momentum: 'high', change: 5.2 },
+    { id: 'aurora-vault', name: 'Aurora Vault Syndicate', cat: 'capital', price: 12500, cycle: '22h', color: 'violet', icon: 'A', momentum: 'mid', change: 1.1 },
+    { id: 'orbit-nexus', name: 'Orbit Nexus Protocol', cat: 'network', price: 15000, cycle: '22h', color: 'cyan', icon: 'O', momentum: 'high', change: 4.6 },
+    { id: 'prism-lane', name: 'Prism Lane Commerce', cat: 'commerce', price: 18000, cycle: '22h', color: 'emerald', icon: 'P', momentum: 'low', change: -0.8 },
+    { id: 'lumen-forge', name: 'Lumen Forge Media', cat: 'media', price: 20000, cycle: '22h', color: 'rose', icon: 'L', momentum: 'high', change: 6.0 },
+    { id: 'sovereign-arc', name: 'Sovereign Arc Holdings', cat: 'capital', price: 22000, cycle: '22h', color: 'amber', icon: 'S', momentum: 'mid', change: 0.4 },
+    { id: 'quantum-ridge', name: 'Quantum Ridge Network', cat: 'network', price: 26000, cycle: '22h', color: 'cyan', icon: 'Q', momentum: 'high', change: 3.8 },
+    { id: 'eclipse-prime', name: 'Eclipse Prime Empire', cat: 'commerce', price: 30000, cycle: '22h', color: 'violet', icon: 'E', momentum: 'low', change: -1.2 }
+  ];
+
+  var translations = {
+    en: {
+      language: 'Language',
+      title: 'Schemas',
+      badge: 'Premium preview',
+      heroTitle: 'Elite capital schemas',
+      heroSub: 'High-ticket plans for institutional-level digital growth. This section is for top investors — investment access is locked.',
+      statPlans: 'Premium plans',
+      statCycle: 'Return cycle',
+      statFrom: 'From',
+      allSchemas: 'Premium schemas',
+      viewOnly: 'View only · Locked for now',
+      catAll: 'All',
+      catCapital: 'Capital',
+      catNetwork: 'Network',
+      catCommerce: 'Commerce',
+      catMedia: 'Media',
+      howTitle: 'How schemas work',
+      how1: 'Browse premium schemas to understand entry levels and market momentum.',
+      how2: 'Standard invest products remain available on the Invest page for your balance.',
+      how3: 'When a cycle completes on an active investment, profit is credited to Profit Wallet.',
+      locked: 'Locked',
+      duration: 'Duration',
+      expected: 'Expected return',
+      entry: 'Entry',
+      hidden: '—',
+      stockHigh: 'High',
+      stockLow: 'Low',
+      stockMid: 'Stable',
+      cat_capital: 'Capital',
+      cat_network: 'Network',
+      cat_commerce: 'Commerce',
+      cat_media: 'Media',
+      navHome: 'Home',
+      navDeposit: 'Deposit',
+      navSchemas: 'Schemas',
+      navReferral: 'Referral',
+      navSettings: 'Settings'
+    },
+    de: {
+      language: 'Sprache',
+      title: 'Schemas',
+      badge: 'Premium-Vorschau',
+      heroTitle: 'Elite-Kapital-Schemas',
+      heroSub: 'High-Ticket-Pläne für digitales Wachstum auf institutioneller Ebene. Dieser Abschnitt ist für Top-Investoren - der Zugang zu Investitionen ist gesperrt.',
+      statPlans: 'Premium-Pläne',
+      statCycle: 'Ertragszyklus',
+      statFrom: 'Ab',
+      allSchemas: 'Premium-Schemas',
+      viewOnly: 'Nur Ansicht · Vorerst gesperrt',
+      catAll: 'Alle',
+      catCapital: 'Kapital',
+      catNetwork: 'Netzwerk',
+      catCommerce: 'Handel',
+      catMedia: 'Medien',
+      howTitle: 'So funktionieren Schemas',
+      how1: 'Sehen Sie sich Premium-Schemas an, um Einstiege und Marktbewegung zu verstehen.',
+      how2: 'Standard-Investitionen bleiben auf der Invest-Seite für Ihr Guthaben verfügbar.',
+      how3: 'Nach Abschluss eines Zyklus wird der Gewinn dem Profit-Guthaben gutgeschrieben.',
+      locked: 'Gesperrt',
+      duration: 'Dauer',
+      expected: 'Erwartete Rendite',
+      entry: 'Einstieg',
+      hidden: '—',
+      stockHigh: 'Hoch',
+      stockLow: 'Tief',
+      stockMid: 'Stabil',
+      cat_capital: 'Kapital',
+      cat_network: 'Netzwerk',
+      cat_commerce: 'Handel',
+      cat_media: 'Medien',
+      navHome: 'Start',
+      navDeposit: 'Einzahlen',
+      navSchemas: 'Schemas',
+      navReferral: 'Empfehlung',
+      navSettings: 'Einstellungen'
+    }
+  };
+
+  function currentLang() {
+    return (localStorage.getItem('lang') === 'de') ? 'de' : 'en';
+  }
+
+  function t(key) {
+    var dict = translations[currentLang()] || translations.en;
+    return dict[key] || translations.en[key] || key;
+  }
+
+  function formatMoney(n) {
+    n = Number(n);
+    if (isNaN(n)) n = 0;
+    return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function lockIcon() {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  }
+
+  function stockPill(s) {
+    var m = s.momentum || 'mid';
+    var ch = Number(s.change) || 0;
+    var cls = m === 'high' ? 'high' : (m === 'low' ? 'low' : 'mid');
+    var label = m === 'high' ? t('stockHigh') : (m === 'low' ? t('stockLow') : t('stockMid'));
+    var arrowUp = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+    var arrowDown = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M19 12l-7 7-7-7"/></svg>';
+    var arrowFlat = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14"/></svg>';
+    var icon = m === 'high' ? arrowUp : (m === 'low' ? arrowDown : arrowFlat);
+    var pct = (ch >= 0 ? '+' : '') + ch.toFixed(1) + '%';
+    return '<div class="stock-pill ' + cls + '">' + icon + label + ' ' + pct + '</div>';
+  }
+
+  function setLanguage(lang) {
+    if (lang !== 'de') lang = 'en';
+    localStorage.setItem('lang', lang);
+    document.documentElement.lang = lang;
+    document.title = t('title') + ' – Digital Affiliate';
+    document.querySelectorAll('[data-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-i18n');
+      if (k) el.textContent = t(k);
+    });
+    render();
+  }
+
+  function setCat(btn) {
+    document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
+    btn.classList.add('active');
+    currentCat = btn.getAttribute('data-cat') || 'all';
+    render();
+  }
+
+  function render() {
+    var list = document.getElementById('schemaList');
+    var items = SCHEMAS.filter(function (s) {
+      return currentCat === 'all' || s.cat === currentCat;
+    });
+
+    var html = '';
+    items.forEach(function (s) {
+      html +=
+        '<div class="schema-card">' +
+          '<div class="schema-top">' +
+            '<div class="schema-ico ' + s.color + '">' + s.icon + '</div>' +
+            '<div class="schema-body">' +
+              '<div class="schema-name">' + s.name + '</div>' +
+              '<div class="schema-cat">' + t('cat_' + s.cat) + '</div>' +
+            '</div>' +
+            '<div class="schema-price"><span>$</span>' + Number(s.price).toLocaleString('en-US') + '</div>' +
+          '</div>' +
+          '<div class="schema-lines">' +
+            '<div class="line"><div class="k">' + t('entry') + '</div><div class="v">' + formatMoney(s.price) + '</div></div>' +
+            '<div class="line"><div class="k">' + t('duration') + '</div><div class="v">' + s.cycle + '</div></div>' +
+            '<div class="line"><div class="k">' + t('expected') + '</div><div class="v muted">' + t('hidden') + '</div></div>' +
+            '<div class="line"><div class="k">ROI</div><div class="v muted">' + t('hidden') + '</div></div>' +
+          '</div>' +
+          '<div class="schema-foot">' +
+            stockPill(s) +
+            '<div class="btn-locked">' + lockIcon() + t('locked') + '</div>' +
+          '</div>' +
+        '</div>';
+    });
+    list.innerHTML = html || '<div style="text-align:center;color:#6b7280;padding:24px;font-size:13px">—</div>';
+  }
+
+  document.getElementById('languageSelect').addEventListener('change', function () {
+    setLanguage(this.value);
+  });
+
+  window.setCat = setCat;
+
+  var saved = currentLang();
+  document.getElementById('languageSelect').value = saved;
+  setLanguage(saved);
+</script>
+</body>
+</html>

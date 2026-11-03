@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Terms – Digital Affiliate</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#080b12">
+  <link rel="icon" type="image/png" href="photo-output.png?v=2">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+    *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+
+    body{
+      font-family:'Plus Jakarta Sans',system-ui,sans-serif;
+      background:#070a10;
+      color:#e5e7eb;
+      min-height:100vh;
+      padding-bottom:48px;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    body::before{
+      content:'';
+      position:fixed;
+      inset:0;
+      z-index:-1;
+      background:
+        radial-gradient(ellipse at 10% -10%, rgba(251,191,36,0.16) 0%, transparent 42%),
+        radial-gradient(ellipse at 100% 30%, rgba(124,58,237,0.10) 0%, transparent 40%),
+        radial-gradient(ellipse at 50% 100%, rgba(34,197,94,0.05) 0%, transparent 40%),
+        #070a10;
+    }
+
+    .top-bar{
+      background:rgba(13,18,28,0.88);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+      padding:12px 16px;
+      padding-top:max(12px, env(safe-area-inset-top));
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border-bottom:1px solid rgba(255,255,255,0.06);
+      position:sticky;
+      top:0;
+      z-index:50;
+    }
+
+    .top-left{display:flex;align-items:center;gap:12px}
+
+    .back{
+      width:38px;
+      height:38px;
+      border-radius:12px;
+      background:rgba(28,33,40,0.9);
+      border:1px solid rgba(255,255,255,0.08);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#9ca3af;
+      text-decoration:none;
+    }
+    .back svg{width:18px;height:18px}
+
+    .top-title{
+      font-size:16px;
+      font-weight:800;
+      color:#f3f4f6;
+      letter-spacing:-0.2px;
+    }
+
+    .lang-wrap{display:flex;align-items:center;gap:6px}
+    .lang-label{font-size:11px;color:#9ca3af;font-weight:500}
+    .lang-select{
+      background:#0d1117;border:1px solid #30363d;color:#e5e7eb;
+      padding:6px 28px 6px 10px;border-radius:8px;font-size:12px;
+      font-family:inherit;appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 8px center;
+    }
+
+    .wrap{
+      max-width:540px;
+      margin:0 auto;
+      padding:22px 16px 40px;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      border-radius:22px;
+      padding:24px 20px 22px;
+      margin-bottom:18px;
+      background:
+        linear-gradient(160deg, rgba(251,191,36,0.10) 0%, rgba(13,18,28,0.95) 42%, #0b1018 100%);
+      border:1px solid rgba(251,191,36,0.18);
+      box-shadow:0 20px 50px rgba(0,0,0,0.35);
+    }
+
+    .hero::before{
+      content:'';
+      position:absolute;
+      width:180px;
+      height:180px;
+      right:-50px;
+      top:-60px;
+      border-radius:50%;
+      background:rgba(251,191,36,0.12);
+      filter:blur(30px);
+    }
+
+    .badge{
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      padding:6px 11px;
+      border-radius:999px;
+      font-size:11px;
+      font-weight:700;
+      letter-spacing:0.4px;
+      text-transform:uppercase;
+      color:#fbbf24;
+      background:rgba(251,191,36,0.12);
+      border:1px solid rgba(251,191,36,0.28);
+      margin-bottom:14px;
+    }
+
+    .badge-dot{
+      width:6px;height:6px;border-radius:50%;
+      background:#fbbf24;
+      box-shadow:0 0 0 4px rgba(251,191,36,0.15);
+    }
+
+    .hero h1{
+      position:relative;
+      font-size:26px;
+      font-weight:800;
+      color:#fff;
+      letter-spacing:-0.5px;
+      line-height:1.15;
+      margin-bottom:10px;
+    }
+
+    .hero p{
+      position:relative;
+      font-size:13.5px;
+      color:#b7bfcc;
+      line-height:1.65;
+      max-width:420px;
+    }
+
+    .section{
+      background:rgba(13,18,28,0.92);
+      border:1px solid rgba(255,255,255,0.06);
+      border-radius:18px;
+      padding:18px 16px;
+      margin-bottom:12px;
+      box-shadow:0 8px 24px rgba(0,0,0,0.18);
+    }
+
+    .section-head{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:10px;
+    }
+
+    .icon{
+      width:34px;
+      height:34px;
+      border-radius:11px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+      background:rgba(251,191,36,0.1);
+      border:1px solid rgba(251,191,36,0.2);
+      color:#fbbf24;
+    }
+    .icon svg{width:16px;height:16px}
+
+    .section h2{
+      font-size:14.5px;
+      font-weight:800;
+      color:#f3f4f6;
+      letter-spacing:-0.2px;
+    }
+
+    .section p{
+      font-size:13.5px;
+      color:#a8b0bd;
+      line-height:1.7;
+      margin-bottom:8px;
+    }
+    .section p:last-child{margin-bottom:0}
+
+    .special{
+      border-color:rgba(251,191,36,0.22);
+      background:
+        linear-gradient(180deg, rgba(251,191,36,0.07) 0%, rgba(13,18,28,0.96) 100%);
+    }
+
+    .special-box{
+      margin-top:10px;
+      padding:12px 13px;
+      border-radius:14px;
+      background:rgba(0,0,0,0.22);
+      border:1px solid rgba(251,191,36,0.18);
+    }
+
+    .special-box strong{
+      display:block;
+      color:#fbbf24;
+      font-size:12.5px;
+      font-weight:800;
+      margin-bottom:6px;
+    }
+
+    .special-box span{
+      display:block;
+      color:#d5dbe6;
+      font-size:13px;
+      line-height:1.65;
+    }
+
+    .footer{
+      text-align:center;
+      margin-top:22px;
+      color:#6b7280;
+      font-size:12px;
+      line-height:1.6;
+    }
+
+    .footer a{
+      color:#fbbf24;
+      text-decoration:none;
+      font-weight:700;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="top-left">
+      <a class="back" href="settings.html" aria-label="Back">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+      </a>
+      <div class="top-title" data-i18n="topTitle">Terms & Conditions</div>
+    </div>
+    <div class="lang-wrap">
+      <span class="lang-label" data-i18n="lang">Language</span>
+      <select class="lang-select" id="languageSelect" onchange="setLanguage(this.value)">
+        <option value="en">English</option>
+        <option value="de">Deutsch</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="hero">
+      <div class="badge"><span class="badge-dot"></span> Digital Affiliate</div>
+      <h1 data-i18n="heroTitle">Terms & Conditions</h1>
+      <p data-i18n="heroText">A simple guide to how the platform works. By using Digital Affiliate, you agree to these terms.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <h2 data-i18n="s1Title">Account</h2>
+      </div>
+      <p data-i18n="s1Text">You are responsible for your login details and everything that happens on your account. Keep your information accurate and secure.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1v22M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <h2 data-i18n="s2Title">Deposits</h2>
+      </div>
+      <p data-i18n="s2Text">Deposits are confirmed after payment is verified. Always use the payment details shown for your request and send the correct amount.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+        </div>
+        <h2 data-i18n="s3Title">Investments</h2>
+      </div>
+      <p data-i18n="s3Text">When you invest, the amount is taken from your eligible wallet based on the plan you choose. Returns follow the plan details shown when you confirm.</p>
+    </div>
+
+    <div class="section special">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <h2 data-i18n="s4Title">Withdrawals</h2>
+      </div>
+      <p data-i18n="s4Text">Withdrawals may include fees, and your payout details must be correct. Pending requests stay pending until they are approved or declined.</p>
+      <div class="special-box">
+        <strong data-i18n="s4RuleTitle">Responsible withdrawal rule</strong>
+        <span data-i18n="s4RuleText">When you withdraw, you must take out at least one quarter (25%) of your available Main Wallet balance. This helps confirm the request is genuine and responsible. Smaller requests may not be processed, subject to the platform minimum.</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        </div>
+        <h2 data-i18n="s5Title">Referrals & promos</h2>
+      </div>
+      <p data-i18n="s5Text">Referral bonuses and promo codes only apply under normal fair use. Misuse can lead to the reward being cancelled.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>
+        </div>
+        <h2 data-i18n="s6Title">Fair use</h2>
+      </div>
+      <p data-i18n="s6Text">Do not abuse the platform, submit false payment claims, or interfere with other users. Accounts may be restricted if rules are broken.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        </div>
+        <h2 data-i18n="s7Title">Support</h2>
+      </div>
+      <p data-i18n="s7Text">For help, use the support chat inside the platform. Our team will respond as soon as possible.</p>
+    </div>
+
+    <div class="section">
+      <div class="section-head">
+        <div class="icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 0L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        </div>
+        <h2 data-i18n="s8Title">Updates</h2>
+      </div>
+      <p data-i18n="s8Text">These terms may be updated from time to time. Continued use of Digital Affiliate means you accept the latest version.</p>
+    </div>
+
+    <div class="footer">
+      <span data-i18n="footer">Digital Affiliate · Terms of use</span><br>
+      <a href="settings.html" data-i18n="home">Back to Settings</a>
+    </div>
+  </div>
+
+  <script>
+    var translations = {
+      en: {
+        topTitle: 'Terms & Conditions',
+        lang: 'Language',
+        heroTitle: 'Terms & Conditions',
+        heroText: 'A simple guide to how the platform works. By using Digital Affiliate, you agree to these terms.',
+        s1Title: 'Account',
+        s1Text: 'You are responsible for your login details and everything that happens on your account. Keep your information accurate and secure.',
+        s2Title: 'Deposits',
+        s2Text: 'Deposits are confirmed after payment is verified. Always use the payment details shown for your request and send the correct amount.',
+        s3Title: 'Investments',
+        s3Text: 'When you invest, the amount is taken from your eligible wallet based on the plan you choose. Returns follow the plan details shown when you confirm.',
+        s4Title: 'Withdrawals',
+        s4Text: 'Withdrawals may include fees, and your payout details must be correct. Pending requests stay pending until they are approved or declined.',
+        s4RuleTitle: 'Responsible withdrawal rule',
+        s4RuleText: 'When you withdraw, you must take out at least one quarter (30%) of your available Main Wallet balance. This helps confirm the request is genuine and responsible. Smaller requests may not be processed, subject to the platform minimum.',
+        s5Title: 'Referrals & promos',
+        s5Text: 'Referral bonuses and promo codes only apply under normal fair use. Misuse can lead to the reward being cancelled.',
+        s6Title: 'Fair use',
+        s6Text: 'Do not abuse the platform, submit false payment claims, or interfere with other users. Accounts may be restricted if rules are broken.',
+        s7Title: 'Support',
+        s7Text: 'For help, use the support chat inside the platform. Our team will respond as soon as possible.',
+        s8Title: 'Updates',
+        s8Text: 'These terms may be updated from time to time. Continued use of Digital Affiliate means you accept the latest version.',
+        footer: 'Digital Affiliate · Terms of use',
+        home: 'Back to Settings'
+      },
+      de: {
+        topTitle: 'Nutzungsbedingungen',
+        lang: 'Sprache',
+        heroTitle: 'Nutzungsbedingungen',
+        heroText: 'Eine einfache Übersicht zur Nutzung der Plattform. Mit der Nutzung von Digital Affiliate akzeptieren Sie diese Bedingungen.',
+        s1Title: 'Konto',
+        s1Text: 'Sie sind für Ihre Zugangsdaten und alle Aktivitäten in Ihrem Konto verantwortlich. Halten Sie Ihre Angaben korrekt und sicher.',
+        s2Title: 'Einzahlungen',
+        s2Text: 'Einzahlungen werden bestätigt, sobald die Zahlung geprüft wurde. Nutzen Sie immer die angezeigten Zahlungsdaten und senden Sie den richtigen Betrag.',
+        s3Title: 'Investitionen',
+        s3Text: 'Wenn Sie investieren, wird der Betrag gemäß dem gewählten Plan von Ihrem verfügbaren Wallet abgebucht. Die Rendite richtet sich nach den Angaben bei der Bestätigung.',
+        s4Title: 'Auszahlungen',
+        s4Text: 'Auszahlungen können Gebühren enthalten, und Ihre Auszahlungsdaten müssen korrekt sein. Ausstehende Anfragen bleiben ausstehend, bis sie genehmigt oder abgelehnt werden.',
+        s4RuleTitle: 'Verantwortungsvolle Auszahlung',
+        s4RuleText: 'Bei einer Auszahlung müssen Sie mindestens ein Viertel (30%) Ihres verfügbaren Main-Wallet-Guthabens auszahlen. Das bestätigt, dass die Anfrage seriös und verantwortungsvoll ist. Kleinere Beträge können abgelehnt werden, vorbehaltlich des Plattform-Minimums.',
+        s5Title: 'Empfehlungen & Promos',
+        s5Text: 'Empfehlungsboni und Promo-Codes gelten nur bei normaler, fairer Nutzung. Missbrauch kann zur Stornierung der Belohnung führen.',
+        s6Title: 'Faire Nutzung',
+        s6Text: 'Missbrauchen Sie die Plattform nicht, reichen Sie keine falschen Zahlungsnachweise ein und stören Sie keine anderen Nutzer. Konten können bei Regelverstößen eingeschränkt werden.',
+        s7Title: 'Support',
+        s7Text: 'Hilfe erhalten Sie über den Support-Chat in der Plattform. Unser Team antwortet so schnell wie möglich.',
+        s8Title: 'Aktualisierungen',
+        s8Text: 'Diese Bedingungen können von Zeit zu Zeit aktualisiert werden. Die weitere Nutzung von Digital Affiliate bedeutet, dass Sie die neueste Version akzeptieren.',
+        footer: 'Digital Affiliate · Nutzungsbedingungen',
+        home: 'Zurück zu den Einstellungen'
+      }
+    };
+
+    function currentLang() {
+      return localStorage.getItem('lang') || 'en';
+    }
+
+    function setLanguage(lang) {
+      if (!translations[lang]) lang = 'en';
+      localStorage.setItem('lang', lang);
+      document.documentElement.lang = lang;
+      document.getElementById('languageSelect').value = lang;
+
+      document.querySelectorAll('[data-i18n]').forEach(function (el) {
+        var key = el.getAttribute('data-i18n');
+        if (translations[lang][key]) el.textContent = translations[lang][key];
+      });
+    }
+
+    var saved = currentLang();
+    document.getElementById('languageSelect').value = saved;
+    setLanguage(saved);
+  </script>
+</body>
+</html>
