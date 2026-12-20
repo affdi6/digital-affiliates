@@ -262,10 +262,10 @@
       <div class="details-card" id="detailsCard"></div>
 
       <div class="amount-card">
-        <label data-i18n="amount">How much do you want to withdraw? (min $800)</label>
+        <label data-i18n="amount">How much do you want to withdraw? (min $100)</label>
         <div class="amount-row">
           <span>$</span>
-          <input type="number" id="amountInput" min="800" step="0.01" placeholder="800.00" inputmode="decimal">
+          <input type="number" id="amountInput" min="100" step="0.01" placeholder="100.00" inputmode="decimal">
         </div>
         <div class="quick">
           <button type="button" onclick="setAmt(800)">$800</button>
@@ -324,7 +324,7 @@
   const supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
   var UNLOCK_MAIN = 300;
-  var MIN_WITHDRAW = 800;
+  var MIN_WITHDRAW = 100;
   var FEE_RATE = 0.103333;
 
   var mainBalance = 0;
